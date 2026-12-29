@@ -9,6 +9,11 @@
 
 	<body>
 		<release version="0.46.0" date="2026-12-29" description="Java 17 and dependency modernization">
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Breaking change: the macOS SPI passes arguments directly to lp for a configured IPP FaxOut queue using its phone option. Recipient names are no longer sent, the configured process executor is bypassed, and configured parameters must each be a single argument. A compatible fax queue is required; ordinary print queues and command success do not establish fax delivery (issue #55).
+				]]>
+			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
 					Requires Java 17 or newer. This is a breaking change for applications running older Java versions.

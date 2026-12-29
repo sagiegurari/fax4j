@@ -804,7 +804,11 @@
 	<br>
 	
 	<h3>org.fax4j.spi.mac.MacFaxClientSpi</h3>
-	This implementation will proxy the requests to mac native fax commands.<br>
+	This implementation submits to a separately configured CUPS IPP FaxOut queue supporting the phone option.
+	Ordinary print queues and macOS installations are not guaranteed to provide fax service.
+	Recipient names are not sent; queue acceptance does not confirm delivery.
+	Arguments are passed directly to the process, not through the configured process executor.
+	The command must name one executable and each configured parameter must be one argument.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
 	<table border="1">
@@ -849,13 +853,6 @@
 			<td>The phone parameter</td>
 			<td>phone</td>
 			<td>phone</td>
-			<td>false</td>
-		</tr>
-		<tr>
-			<td>org.fax4j.spi.mac.fax.to.parameter</td>
-			<td>The fax to parameter</td>
-			<td>faxTo</td>
-			<td>faxTo</td>
 			<td>false</td>
 		</tr>
 	</table>

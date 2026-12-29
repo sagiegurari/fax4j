@@ -36,11 +36,14 @@ Currently fax4j supports the following implementations:
 * HTTP
 * External Processes
 * Linux native fax API (requires linux efax utility)
-* Mac native fax API
+* macOS CUPS IPP FaxOut queue (requires a separately configured, compatible fax queue)
 * HylaFax (via gnu-hylafax library)
 
 And more...
 <br>
+<br>
+The macOS SPI submits `lp -d <fax-queue> -o phone=<number> -- <file>` as separate arguments. The queue must support IPP FaxOut and the `phone` option; this is not guaranteed by macOS or ordinary printers. The [CUPS IPP backend](https://github.com/apple/cups/blob/master/backend/ipp.c) maps `phone` to a FaxOut destination, but [options vary by printer](https://github.com/apple/cups/blob/master/doc/help/options.html). Verify the queue and driver with the device vendor before use. A successful command only confirms queue acceptance, not delivery. Recipient names are not sent. The configured command must be one executable, and each configured parameter must be one argument; multi-token values are no longer supported. This changes the legacy command and bypasses the custom process executor for this SPI; use a vendor-specific integration or fax service when FaxOut is unavailable.
+
 <br>
 In addition the fax4j library also provides the fax bridge API which is a context specific faxing API.<br>
 The fax bridge enables to transform emails servers, web servers and more into an online fax service.<br>
