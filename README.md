@@ -78,6 +78,7 @@ You can see more examples and a tutorial at: [javadocs](https://sagiegurari.gith
 Building requires Java 17 or newer and Maven. On Windows, install CMake and Visual Studio 2022 with the C++ desktop workload, then run `build_windows.bat`. Maven builds the JNI DLL for both `x64` and `Win32` using the Visual Studio 17 2022 generator and Release configuration. The native builds use the static MSVC runtime.
 
 The jar contains `org/fax4j/spi/windows/native/windows/x86_64/fax4j.dll` and `org/fax4j/spi/windows/native/windows/x86/fax4j.dll`. The Windows executable remains Win32 and uses the Win32 DLL.
+When JNI is enabled, fax4j first tries the JVM's `java.library.path`, then extracts the bundled DLL matching `os.arch`. Unsupported platforms and load failures are logged before falling back to the executable.
 
 ### Publishing
 

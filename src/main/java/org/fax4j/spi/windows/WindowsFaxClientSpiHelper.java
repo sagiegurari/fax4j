@@ -45,8 +45,7 @@ public final class WindowsFaxClientSpiHelper {
                 try {
                     executableFile = extractExecutable(
                             WindowsFaxClientSpiHelper.class.getResourceAsStream("fax4j.exe"),
-                            WindowsFaxClientSpiHelper.class.getResourceAsStream(
-                                    "/org/fax4j/spi/windows/native/windows/x86/fax4j.dll"),
+                            WindowsFaxClientSpiHelper.class.getResourceAsStream(getNativeLibraryResourceName("x86")),
                             IOHelper.getFax4jInternalTemporaryDirectory());
                 } catch (IOException exception) {
                     throw new FaxException("Unable to extract Windows executable resources.", exception);
@@ -62,7 +61,7 @@ public final class WindowsFaxClientSpiHelper {
     }
 
     static String getNativeLibraryResourceName(String architecture) {
-        String arch = architecture == null ? "" : architecture.toLowerCase(Locale.ROOT);
+        String arch = architecture == null ? "" : architecture.trim().toLowerCase(Locale.ROOT);
         if ("amd64".equals(arch) || "x86_64".equals(arch)) {
             return "/org/fax4j/spi/windows/native/windows/x86_64/fax4j.dll";
         }
@@ -115,38 +114,58 @@ public final class WindowsFaxClientSpiHelper {
     static void loadNativeLibrary(Logger logger, String osName, String architecture) {
         synchronized (WindowsFaxClientSpiHelper.NATIVE_LOCK) {
             if (!WindowsFaxClientSpiHelper.nativeLibraryLoaded) {
-                String resource = null;
-                try {
-                    resource = getNativeLibraryResourceName(architecture);
-                    File dllFile = extractNativeLibrary(WindowsFaxClientSpiHelper.class.getResourceAsStream(resource),
-                            IOHelper.getFax4jInternalTemporaryDirectory());
+                WindowsFaxClientSpiHelper.nativeLibraryLoaded = tryLoadNativeLibrary(logger, osName, architecture,
+                        new NativeLibraryAccess() {
+                            @Override
+                            public void loadLibrary() {
+                                System.loadLibrary("fax4j");
+                            }
 
-                    // load native library
-                    System.load(dllFile.getAbsolutePath());
-                    logger.logDebug(new Object[] { "Loaded native library runtime path." }, null);
+                            @Override
+                            public InputStream getResource(String name) {
+                                return WindowsFaxClientSpiHelper.class.getResourceAsStream(name);
+                            }
 
-                    // set flag
-                    WindowsFaxClientSpiHelper.nativeLibraryLoaded = true;
-                } catch (Throwable throwable) {
-                    logger.logError(new Object[] { "Error while loading bundled native library. OS: ", osName,
-                            ", os.arch: ", architecture, ", resource: ",
-                            resource == null ? "unavailable" : resource }, throwable);
-                }
-
-                if (!WindowsFaxClientSpiHelper.nativeLibraryLoaded) {
-                    try {
-                        // load native library
-                        System.loadLibrary("fax4j");
-                        logger.logDebug(new Object[] { "Loaded native library from native path." }, null);
-
-                        // set flag
-                        WindowsFaxClientSpiHelper.nativeLibraryLoaded = true;
-                    } catch (Throwable throwable) {
-                        logger.logError(new Object[] { "Error while loading native library from native path." },
-                                throwable);
-                    }
-                }
+                            @Override
+                            public void load(String path) {
+                                System.load(path);
+                            }
+                        });
             }
+        }
+    }
+
+    interface NativeLibraryAccess {
+        void loadLibrary();
+
+        InputStream getResource(String name);
+
+        void load(String path);
+    }
+
+    static boolean tryLoadNativeLibrary(Logger logger, String osName, String architecture, NativeLibraryAccess access) {
+        String resource = null;
+        try {
+            if (osName == null || !osName.trim().toLowerCase(Locale.ROOT).startsWith("windows")) {
+                throw new IllegalArgumentException("Unsupported operating system: " + osName);
+            }
+            resource = getNativeLibraryResourceName(architecture);
+            try {
+                access.loadLibrary();
+                logger.logDebug(new Object[] { "Loaded native library from native path." }, null);
+                return true;
+            } catch (UnsatisfiedLinkError | SecurityException exception) {
+                logger.logDebug(new Object[] { "Unable to load native library from native path." }, exception);
+            }
+            File dll = extractNativeLibrary(access.getResource(resource), IOHelper.getFax4jInternalTemporaryDirectory());
+            access.load(dll.getAbsolutePath());
+            logger.logDebug(new Object[] { "Loaded bundled native library." }, null);
+            return true;
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError | SecurityException exception) {
+            logger.logError(new Object[] { "Error while loading native library. OS: ", osName,
+                    ", os.arch: ", architecture, ", resource: ", resource == null ? "unavailable" : resource },
+                    exception);
+            return false;
         }
     }
 
