@@ -11,7 +11,7 @@
 		<release version="0.46.0" date="2026-12-29" description="Java 17 and dependency modernization">
 			<action dev="Sagie Gur-Ari" type="fix">
 				<![CDATA[
-					Breaking change: the macOS SPI passes arguments directly to lp for a configured IPP FaxOut queue using its phone option. Recipient names are no longer sent, the configured process executor is bypassed, and configured parameters must each be a single argument. A compatible fax queue is required; ordinary print queues and command success do not establish fax delivery (issue #55).
+					Breaking change: the macOS SPI passes arguments directly to lp for a configured IPP FaxOut queue, by default: lp -d <queue> -o phone=<number> -- <file>. Recipient names are no longer sent, the configured process executor is bypassed, and configured parameters must each be a single argument. A compatible fax queue is required; ordinary print queues and command success do not establish fax delivery. Live FaxOut queue operation has not been verified (Refs #55).
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
@@ -41,12 +41,12 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="fix">
 				<![CDATA[
-					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner. Builds Release JNI DLLs for x86 and x86_64 with a static MSVC runtime, packages them separately, and verifies their architectures, exports, and runtime dependencies in CI. The Win32 executable continues to use the x86 DLL.
+					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner. Builds Release JNI DLLs for x86 and x86_64 with a static MSVC runtime and packages them at org/fax4j/spi/windows/native/windows/{x86,x86_64}/fax4j.dll, with fax4j.exe at org/fax4j/spi/windows/fax4j.exe. CI verifies their architectures, exports, and runtime dependencies. The loader tries java.library.path first, then extracts the DLL matching the OS and architecture; the Win32 executable continues to use the x86 DLL.
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="fix">
 				<![CDATA[
-					Maps every documented WinFax queue status, including JS_DELETING, using the FAX_JOB_ENTRY QueueStatus code. Preserves raw queue and device Status codes and their symbolic names on the FaxJob for monitor-event diagnostics. The public FAX_JOB_ENTRY used by FaxGetJob has no ExtendedStatus or ExtendedStatusString fields.
+					Maps every documented WinFax queue status, including JS_DELETING, using the FAX_JOB_ENTRY QueueStatus code. Preserves raw queue and device Status codes and their symbolic names on the FaxJob for monitor-event diagnostics. The public FAX_JOB_ENTRY used by FaxGetJob has no ExtendedStatus or ExtendedStatusString fields. Live Windows fax queue operation has not been verified (Refs #12).
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
@@ -56,7 +56,12 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
-					Stages signed releases to the Maven Central Portal for manual publication, including both Windows-built native DLLs and the executable.
+					The publish workflow builds and verifies the Windows native artifacts and stages signed releases to the Maven Central Portal for manual publication. The workflow has not yet been verified end-to-end.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Runs Linux and Windows builds and macOS SPI tests on Java 17 and 21 for both push and pull_request events. Dependabot checks Maven and GitHub Actions dependencies daily.
 				]]>
 			</action>
 		</release>
