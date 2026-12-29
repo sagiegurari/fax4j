@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CLICOLOR_FORCE: 1
+  NO_COLOR: 1
   RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
 
 jobs:
@@ -126,9 +126,9 @@ jobs:
         run: |
           $zip = "target/fax4j-$env:VERSION-full.zip"
           gh release upload $env:RELEASE_TAG $zip --clobber --repo ${{ github.repository }}
-          $assets = gh release view $env:RELEASE_TAG --repo ${{ github.repository }} --json assets | ConvertFrom-Json
+          $assetNames = gh release view $env:RELEASE_TAG --repo ${{ github.repository }} --json assets --jq '.assets[].name'
           $assetName = "fax4j-$env:VERSION-full.zip"
-          if ($assets.assets.name -notcontains $assetName) {
+          if ($assetNames -notcontains $assetName) {
             throw "Release $env:RELEASE_TAG does not contain $assetName"
           }
           Write-Host "Attached $assetName to release $env:RELEASE_TAG"
