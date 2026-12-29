@@ -7,8 +7,8 @@ import org.fax4j.bridge.FaxBridgeFlowHelper.FlowResponse;
 import org.fax4j.bridge.process.Process2FaxBridge;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -38,9 +38,9 @@ public class FaxBridgeFlowHelperTest {
 
         file.delete();
 
-        Assert.assertNotNull(response);
-        Assert.assertNotNull(response.getFaxJob());
-        Assert.assertTrue(response.isContinueFlow());
+        Assertions.assertNotNull(response);
+        Assertions.assertNotNull(response.getFaxJob());
+        Assertions.assertTrue(response.isContinueFlow());
     }
 
     /**
@@ -66,8 +66,8 @@ public class FaxBridgeFlowHelperTest {
 
         file.delete();
 
-        Assert.assertNotNull(response);
-        Assert.assertNotNull(response.getFaxJob());
-        Assert.assertTrue(response.isContinueFlow());
+        Assertions.assertNotNull(response);
+        Assertions.assertNotNull(response.getFaxJob());
+        Assertions.assertTrue(response.isContinueFlow());
     }
 }

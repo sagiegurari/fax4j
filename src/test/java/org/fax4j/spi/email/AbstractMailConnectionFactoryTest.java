@@ -4,9 +4,9 @@ import java.util.Iterator;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.Connection;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -23,7 +23,7 @@ public class AbstractMailConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new AbstractMailConnectionFactory() {
             @Override
@@ -58,14 +58,14 @@ public class AbstractMailConnectionFactoryTest {
      */
     @Test
     public void initializeValidTest() throws Exception {
-        Assert.assertNotNull(this.connectionFactory.mailConnectionProperties);
-        Assert.assertNotSame(Integer.valueOf(0),
+        Assertions.assertNotNull(this.connectionFactory.mailConnectionProperties);
+        Assertions.assertNotSame(Integer.valueOf(0),
                 Integer.valueOf(this.connectionFactory.mailConnectionProperties.size()));
-        Assert.assertEquals("TEST_USER", this.connectionFactory.userName);
-        Assert.assertEquals("TEST_PASSWORD", this.connectionFactory.password);
-        Assert.assertEquals("TEST_TRANSPORT_PROTOCOL", this.connectionFactory.transportProtocol);
-        Assert.assertEquals("TEST_TRANSPORT_HOST", this.connectionFactory.transportHost);
-        Assert.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.transportPort));
+        Assertions.assertEquals("TEST_USER", this.connectionFactory.userName);
+        Assertions.assertEquals("TEST_PASSWORD", this.connectionFactory.password);
+        Assertions.assertEquals("TEST_TRANSPORT_PROTOCOL", this.connectionFactory.transportProtocol);
+        Assertions.assertEquals("TEST_TRANSPORT_HOST", this.connectionFactory.transportHost);
+        Assertions.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.transportPort));
     }
 
     /**
@@ -100,7 +100,7 @@ public class AbstractMailConnectionFactoryTest {
                 configuration);
         factory.initialize(faxClientSpi);
 
-        Assert.assertEquals("smtp", factory.transportProtocol);
+        Assertions.assertEquals("smtp", factory.transportProtocol);
     }
 
     /**
@@ -112,13 +112,13 @@ public class AbstractMailConnectionFactoryTest {
     @Test
     public void initializeMailConfigurationTest() throws Exception {
         Properties properties = this.connectionFactory.mailConnectionProperties;
-        Assert.assertNotNull(properties);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(properties.size()));
+        Assertions.assertNotNull(properties);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(properties.size()));
         Iterator<Object> iterator = properties.keySet().iterator();
         String key = null;
         while (iterator.hasNext()) {
             key = (String) iterator.next();
-            Assert.assertEquals(-1, key.indexOf("org.fax4j."));
+            Assertions.assertEquals(-1, key.indexOf("org.fax4j."));
         }
     }
 
@@ -131,9 +131,9 @@ public class AbstractMailConnectionFactoryTest {
     @Test
     public void createConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
+        Assertions.assertNotNull(holder);
     }
 
     /**
@@ -145,9 +145,9 @@ public class AbstractMailConnectionFactoryTest {
     @Test
     public void releaseConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
+        Assertions.assertNotNull(holder);
         this.connectionFactory.releaseConnection(connection);
     }
 }

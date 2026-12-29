@@ -5,8 +5,10 @@ import java.util.Map;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.spi.FaxJobImpl;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -23,7 +25,7 @@ public class AbstractRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.parser = new AbstractRequestParser<String>() {
             @Override
@@ -49,10 +51,12 @@ public class AbstractRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeAgainTest() throws Exception {
-        this.parser.initialize(new HashMap<String, String>());
-        this.parser.initialize(new HashMap<String, String>());
+        assertThrows(FaxException.class, () -> {
+            this.parser.initialize(new HashMap<String, String>());
+            this.parser.initialize(new HashMap<String, String>());
+        });
     }
 
     /**
@@ -61,9 +65,10 @@ public class AbstractRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFileInfoFromInputDataNotInitializedTest() throws Exception {
-        this.parser.getFileInfoFromInputData("abc");
+        assertThrows(FaxException.class, () ->
+            this.parser.getFileInfoFromInputData("abc"));
     }
 
     /**
@@ -84,9 +89,10 @@ public class AbstractRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobFromInputDataNotInitializedTest() throws Exception {
-        this.parser.updateFaxJobFromInputData("NullFaxJobTest", new FaxJobImpl());
+        assertThrows(FaxException.class, () ->
+            this.parser.updateFaxJobFromInputData("NullFaxJobTest", new FaxJobImpl()));
     }
 
     /**

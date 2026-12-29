@@ -7,9 +7,11 @@ import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.spi.process.ExitCodeProcessOutputValidator;
 import org.fax4j.spi.process.ProcessOutputValidator;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -28,7 +30,7 @@ public class MacFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.command = "echo";
 
@@ -49,16 +51,18 @@ public class MacFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeImplMissingPrintQueueNameTest() throws Exception {
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.spi.mac.submit.command", this.command);
-        configuration.setProperty("org.fax4j.spi.mac.print.queue.parameter", "testp2");
-        configuration.setProperty("org.fax4j.spi.mac.print.queue.name", "");
-        configuration.setProperty("org.fax4j.spi.mac.general.parameters", "testp4");
-        configuration.setProperty("org.fax4j.spi.mac.phone.parameter", "testp5");
-        configuration.setProperty("org.fax4j.spi.mac.fax.to.parameter", "testp6");
-        TestUtil.createFaxClientSpi(MacFaxClientSpi.class.getName(), configuration);
+        assertThrows(FaxException.class, () -> {
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.spi.mac.submit.command", this.command);
+            configuration.setProperty("org.fax4j.spi.mac.print.queue.parameter", "testp2");
+            configuration.setProperty("org.fax4j.spi.mac.print.queue.name", "");
+            configuration.setProperty("org.fax4j.spi.mac.general.parameters", "testp4");
+            configuration.setProperty("org.fax4j.spi.mac.phone.parameter", "testp5");
+            configuration.setProperty("org.fax4j.spi.mac.fax.to.parameter", "testp6");
+            TestUtil.createFaxClientSpi(MacFaxClientSpi.class.getName(), configuration);
+        });
     }
 
     /**
@@ -83,8 +87,8 @@ public class MacFaxClientSpiTest {
         faxJob.setTargetName("TARGET_NAME");
         faxJob.setFilePath("test_file");
         String output = this.faxClientSpi.createSubmitFaxCommand(faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("lp -d testp3 -o phone=123123123 faxTo=\"TARGET_NAME\" \"test_file\"", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("lp -d testp3 -o phone=123123123 faxTo=\"TARGET_NAME\" \"test_file\"", output);
     }
 
     /**
@@ -96,8 +100,8 @@ public class MacFaxClientSpiTest {
     @Test
     public void createMacProcessOutputValidatorTest() throws Exception {
         ProcessOutputValidator output = this.faxClientSpi.createMacProcessOutputValidator();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(ExitCodeProcessOutputValidator.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(ExitCodeProcessOutputValidator.class, output.getClass());
     }
 
     /**
@@ -113,8 +117,8 @@ public class MacFaxClientSpiTest {
         faxJob.setTargetName("TARGET_NAME");
         faxJob.setFilePath("test_file");
         String output = this.faxClientSpi.createSubmitFaxCommand(faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(
                 this.command + " testp2 testp3 testp4 testp5=123123123 testp6=\"TARGET_NAME\" \"test_file\"", output);
     }
 

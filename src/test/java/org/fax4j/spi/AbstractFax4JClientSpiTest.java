@@ -17,9 +17,11 @@ import org.fax4j.test.TestUtil.TestFaxMonitorEventListener;
 import org.fax4j.util.IOHelper;
 import org.fax4j.util.LibraryConfigurationLoader;
 import org.fax4j.util.ReflectionHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -33,7 +35,7 @@ public class AbstractFax4JClientSpiTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         Properties configuration = new Properties();
         configuration.setProperty("prop1", "  value1  ");
@@ -50,7 +52,7 @@ public class AbstractFax4JClientSpiTest {
     @Test
     public void getLoggerTest() throws Exception {
         Logger output = this.faxClientSpi.getLogger();
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
     }
 
     /**
@@ -62,8 +64,8 @@ public class AbstractFax4JClientSpiTest {
     @Test
     public void getConfigurationValueExistingPropertyTest() throws Exception {
         String output = this.faxClientSpi.getConfigurationValue("prop1");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value1", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("value1", output);
     }
 
     /**
@@ -75,7 +77,7 @@ public class AbstractFax4JClientSpiTest {
     @Test
     public void getConfigurationValueMissingPropertyTest() throws Exception {
         String output = this.faxClientSpi.getConfigurationValue("prop2");
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -90,8 +92,8 @@ public class AbstractFax4JClientSpiTest {
         this.faxClientSpi.addFaxClientActionEventListener(listener);
         this.faxClientSpi.createFaxJob();
         FaxClientActionEventID faxEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxEventID);
-        Assert.assertEquals(FaxClientActionEventID.CREATE_FAX_JOB, faxEventID);
+        Assertions.assertNotNull(faxEventID);
+        Assertions.assertEquals(FaxClientActionEventID.CREATE_FAX_JOB, faxEventID);
     }
 
     /**
@@ -117,8 +119,8 @@ public class AbstractFax4JClientSpiTest {
         file.delete();
 
         FaxClientActionEventID faxEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxEventID);
-        Assert.assertEquals(FaxClientActionEventID.SUBMIT_FAX_JOB, faxEventID);
+        Assertions.assertNotNull(faxEventID);
+        Assertions.assertEquals(FaxClientActionEventID.SUBMIT_FAX_JOB, faxEventID);
     }
 
     /**
@@ -135,8 +137,8 @@ public class AbstractFax4JClientSpiTest {
         faxJob.setID("123");
         this.faxClientSpi.suspendFaxJob(faxJob);
         FaxClientActionEventID faxEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxEventID);
-        Assert.assertEquals(FaxClientActionEventID.SUSPEND_FAX_JOB, faxEventID);
+        Assertions.assertNotNull(faxEventID);
+        Assertions.assertEquals(FaxClientActionEventID.SUSPEND_FAX_JOB, faxEventID);
     }
 
     /**
@@ -153,8 +155,8 @@ public class AbstractFax4JClientSpiTest {
         faxJob.setID("123");
         this.faxClientSpi.resumeFaxJob(faxJob);
         FaxClientActionEventID faxEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxEventID);
-        Assert.assertEquals(FaxClientActionEventID.RESUME_FAX_JOB, faxEventID);
+        Assertions.assertNotNull(faxEventID);
+        Assertions.assertEquals(FaxClientActionEventID.RESUME_FAX_JOB, faxEventID);
     }
 
     /**
@@ -171,8 +173,8 @@ public class AbstractFax4JClientSpiTest {
         faxJob.setID("123");
         this.faxClientSpi.cancelFaxJob(faxJob);
         FaxClientActionEventID faxEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxEventID);
-        Assert.assertEquals(FaxClientActionEventID.CANCEL_FAX_JOB, faxEventID);
+        Assertions.assertNotNull(faxEventID);
+        Assertions.assertEquals(FaxClientActionEventID.CANCEL_FAX_JOB, faxEventID);
     }
 
     /**
@@ -210,7 +212,7 @@ public class AbstractFax4JClientSpiTest {
         Thread.sleep(120);
 
         FaxJobStatus faxJobStatus = listener.getLastFaxJobStatus();
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
     }
 
     /**
@@ -222,7 +224,7 @@ public class AbstractFax4JClientSpiTest {
     @Test
     public void pollForFaxJobStatuesNullInputTest() throws Exception {
         FaxJobStatus[] output = this.faxClientSpi.pollForFaxJobStatues(null);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -234,7 +236,7 @@ public class AbstractFax4JClientSpiTest {
     @Test
     public void pollForFaxJobStatuesEmptyInputTest() throws Exception {
         FaxJobStatus[] output = this.faxClientSpi.pollForFaxJobStatues(new FaxJob[0]);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -250,10 +252,10 @@ public class AbstractFax4JClientSpiTest {
             faxJobs[index] = new FaxJobImpl();
         }
         FaxJobStatus[] output = this.faxClientSpi.pollForFaxJobStatues(faxJobs);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         for (int index = 0; index < faxJobs.length; index++) {
-            Assert.assertNotNull(output[index]);
-            Assert.assertEquals(FaxJobStatus.UNKNOWN, output[index]);
+            Assertions.assertNotNull(output[index]);
+            Assertions.assertEquals(FaxJobStatus.UNKNOWN, output[index]);
         }
     }
 
@@ -271,10 +273,10 @@ public class AbstractFax4JClientSpiTest {
             faxJobs[index].setID(String.valueOf(index));
         }
         FaxJobStatus[] output = this.faxClientSpi.pollForFaxJobStatues(faxJobs);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         for (int index = 0; index < faxJobs.length; index++) {
-            Assert.assertNotNull(output[index]);
-            Assert.assertEquals(FaxJobStatus.PENDING, output[index]);
+            Assertions.assertNotNull(output[index]);
+            Assertions.assertEquals(FaxJobStatus.PENDING, output[index]);
         }
     }
 
@@ -284,18 +286,20 @@ public class AbstractFax4JClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNoTargetAddressErrorTest() throws Exception {
-        String string = "My Text Data";
-        File file = File.createTempFile("temp_", ".txt");
-        file.deleteOnExit();
-        IOHelper.writeTextFile(string, file);
+        assertThrows(FaxException.class, () -> {
+            String string = "My Text Data";
+            File file = File.createTempFile("temp_", ".txt");
+            file.deleteOnExit();
+            IOHelper.writeTextFile(string, file);
 
-        TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
-        this.faxClientSpi.addFaxClientActionEventListener(listener);
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setFile(file);
-        this.faxClientSpi.submitFaxJob(faxJob);
+            TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
+            this.faxClientSpi.addFaxClientActionEventListener(listener);
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setFile(file);
+            this.faxClientSpi.submitFaxJob(faxJob);
+        });
     }
 
     /**
@@ -304,13 +308,15 @@ public class AbstractFax4JClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNoFileErrorTest() throws Exception {
-        TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
-        this.faxClientSpi.addFaxClientActionEventListener(listener);
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setTargetAddress("123");
-        this.faxClientSpi.submitFaxJob(faxJob);
+        assertThrows(FaxException.class, () -> {
+            TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
+            this.faxClientSpi.addFaxClientActionEventListener(listener);
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setTargetAddress("123");
+            this.faxClientSpi.submitFaxJob(faxJob);
+        });
     }
 
     /**
@@ -319,14 +325,16 @@ public class AbstractFax4JClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobFileDoesNotExistErrorTest() throws Exception {
-        TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
-        this.faxClientSpi.addFaxClientActionEventListener(listener);
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setTargetAddress("123");
-        faxJob.setFilePath("./no_file.txt");
-        this.faxClientSpi.submitFaxJob(faxJob);
+        assertThrows(FaxException.class, () -> {
+            TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
+            this.faxClientSpi.addFaxClientActionEventListener(listener);
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setTargetAddress("123");
+            faxJob.setFilePath("./no_file.txt");
+            this.faxClientSpi.submitFaxJob(faxJob);
+        });
     }
 
     /**
@@ -335,13 +343,15 @@ public class AbstractFax4JClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobFileIsDirectoryErrorTest() throws Exception {
-        TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
-        this.faxClientSpi.addFaxClientActionEventListener(listener);
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setTargetAddress("123");
-        faxJob.setFilePath(".");
-        this.faxClientSpi.submitFaxJob(faxJob);
+        assertThrows(FaxException.class, () -> {
+            TestFaxClientActionEventListener listener = new TestFaxClientActionEventListener();
+            this.faxClientSpi.addFaxClientActionEventListener(listener);
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setTargetAddress("123");
+            faxJob.setFilePath(".");
+            this.faxClientSpi.submitFaxJob(faxJob);
+        });
     }
 }

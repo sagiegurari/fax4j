@@ -6,9 +6,9 @@ import java.io.ByteArrayOutputStream;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestFaxModemAdapter;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
@@ -26,7 +26,7 @@ public class RXTXCommPortConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new RXTXCommPortConnectionFactory() {
             @Override
@@ -58,9 +58,9 @@ public class RXTXCommPortConnectionFactoryTest {
     @Test
     public void createResourceImplTest() throws Exception {
         CommPortAdapter adapter = this.connectionFactory.createResourceImpl();
-        Assert.assertNotNull(adapter);
-        Assert.assertTrue(adapter.isOpen());
-        Assert.assertNotNull(adapter.getInputStream());
-        Assert.assertNotNull(adapter.getOutputStream());
+        Assertions.assertNotNull(adapter);
+        Assertions.assertTrue(adapter.isOpen());
+        Assertions.assertNotNull(adapter.getInputStream());
+        Assertions.assertNotNull(adapter.getOutputStream());
     }
 }

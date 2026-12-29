@@ -5,9 +5,11 @@ import org.fax4j.FaxJob;
 import org.fax4j.Provider;
 import org.fax4j.common.Fax4JProvider;
 import org.fax4j.spi.FaxJobImpl;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -24,7 +26,7 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.policy = new AbstractVendorPolicy(Fax4JProvider.FAX4J_PROVIDER) {
             @Override
@@ -50,24 +52,26 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void nullProviderTest() throws Exception {
-        this.policy = new AbstractVendorPolicy(null) {
-            @Override
-            protected void initializeImpl() {
-                // empty
-            }
+        assertThrows(FaxException.class, () -> {
+            this.policy = new AbstractVendorPolicy(null) {
+                @Override
+                protected void initializeImpl() {
+                    // empty
+                }
 
-            @Override
-            protected boolean invokePolicyForRequestImpl(Object requestDataHolder) {
-                return true;
-            }
+                @Override
+                protected boolean invokePolicyForRequestImpl(Object requestDataHolder) {
+                    return true;
+                }
 
-            @Override
-            protected boolean invokePolicyForResponseImpl(Object requestDataHolder, FaxJob faxJob) {
-                return true;
-            }
-        };
+                @Override
+                protected boolean invokePolicyForResponseImpl(Object requestDataHolder, FaxJob faxJob) {
+                    return true;
+                }
+            };
+        });
     }
 
     /**
@@ -76,10 +80,12 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeAgainTest() throws Exception {
-        this.policy.initialize(new Object());
-        this.policy.initialize(new Object());
+        assertThrows(FaxException.class, () -> {
+            this.policy.initialize(new Object());
+            this.policy.initialize(new Object());
+        });
     }
 
     /**
@@ -88,9 +94,10 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeNullFlowOwnerTest() throws Exception {
-        this.policy.initialize(null);
+        assertThrows(FaxException.class, () ->
+            this.policy.initialize(null));
     }
 
     /**
@@ -102,7 +109,7 @@ public class AbstractVendorPolicyTest {
     @Test
     public void getProviderTest() throws Exception {
         Provider output = this.policy.getProvider();
-        Assert.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
+        Assertions.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
     }
 
     /**
@@ -114,12 +121,12 @@ public class AbstractVendorPolicyTest {
     @Test
     public void getFlowOwnerTest() throws Exception {
         Object output = this.policy.getFlowOwner();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
         Object owner = new Object();
         this.policy.initialize(owner);
         output = this.policy.getFlowOwner();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(owner, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(owner, output);
     }
 
     /**
@@ -128,9 +135,10 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void invokePolicyForRequestNullRequestDataHolderTest() throws Exception {
-        this.policy.invokePolicyForRequest(null);
+        assertThrows(FaxException.class, () ->
+            this.policy.invokePolicyForRequest(null));
     }
 
     /**
@@ -142,7 +150,7 @@ public class AbstractVendorPolicyTest {
     @Test
     public void invokePolicyForRequestValidTest() throws Exception {
         boolean output = this.policy.invokePolicyForRequest(new Object());
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -151,9 +159,10 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void invokePolicyForResponseNullRequestDataHolderTest() throws Exception {
-        this.policy.invokePolicyForResponse(null, new FaxJobImpl());
+        assertThrows(FaxException.class, () ->
+            this.policy.invokePolicyForResponse(null, new FaxJobImpl()));
     }
 
     /**
@@ -162,9 +171,10 @@ public class AbstractVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void invokePolicyForResponseNullFaxJobTest() throws Exception {
-        this.policy.invokePolicyForResponse(new Object(), null);
+        assertThrows(FaxException.class, () ->
+            this.policy.invokePolicyForResponse(new Object(), null));
     }
 
     /**
@@ -176,6 +186,6 @@ public class AbstractVendorPolicyTest {
     @Test
     public void invokePolicyForResponseValidTest() throws Exception {
         boolean output = this.policy.invokePolicyForResponse(new Object(), new FaxJobImpl());
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 }

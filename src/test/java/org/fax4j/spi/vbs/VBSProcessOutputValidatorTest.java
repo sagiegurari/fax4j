@@ -6,9 +6,11 @@ import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -27,7 +29,7 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.validator = new VBSProcessOutputValidator();
         this.faxClientSpi = TestUtil.createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
@@ -51,10 +53,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputNoFaxOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("abc", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("abc", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -63,10 +67,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputNullMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -75,10 +81,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputEmptyMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\n", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\n", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -87,10 +95,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputWithMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\n", ".vbs(13, ", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\n", ".vbs(13, ", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -99,10 +109,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputNullOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -111,10 +123,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputEmptyOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -123,10 +137,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidExitCodeTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=true", "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=true", "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -135,10 +151,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidNullOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -147,10 +165,12 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidEmptyOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -159,11 +179,13 @@ public class VBSProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputActiveXErrorTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false",
-                "ActiveX component can't create object", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false",
+                    "ActiveX component can't create object", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -177,8 +199,8 @@ public class VBSProcessOutputValidatorTest {
         int lineNumber = 15;
         String errorPut = "TEST.vbs(" + lineNumber + ", ";
         Object output = this.validator.getVBSFailedLineErrorMessage(errorPut);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(" error found at line " + lineNumber + ", ", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(" error found at line " + lineNumber + ", ", output);
     }
 
     /**
@@ -191,8 +213,8 @@ public class VBSProcessOutputValidatorTest {
     public void getVBSFailedLineErrorMessageNotFoundTest() throws Exception {
         String errorPut = "TEST";
         Object output = this.validator.getVBSFailedLineErrorMessage(errorPut);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("", output);
     }
 
     /**
@@ -204,7 +226,7 @@ public class VBSProcessOutputValidatorTest {
     @Test
     public void getVBSFailedLineErrorMessageNullTest() throws Exception {
         Object output = this.validator.getVBSFailedLineErrorMessage(null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("", output);
     }
 }

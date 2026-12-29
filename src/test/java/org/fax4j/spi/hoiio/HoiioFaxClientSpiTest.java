@@ -19,9 +19,11 @@ import org.fax4j.spi.http.JSONHTTPResponseHandler;
 import org.fax4j.spi.http.MultiPartFaxJob2HTTPRequestConverter;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.ReflectionHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -40,7 +42,7 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.hoiio.app.id", "testappid");
@@ -57,11 +59,13 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeImplMissingApplicationIDTest() throws Exception {
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.spi.hoiio.app.id", "testappid");
-        TestUtil.createFaxClientSpi(HoiioFaxClientSpi.class.getName(), configuration);
+        assertThrows(FaxException.class, () -> {
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.spi.hoiio.app.id", "testappid");
+            TestUtil.createFaxClientSpi(HoiioFaxClientSpi.class.getName(), configuration);
+        });
     }
 
     /**
@@ -70,11 +74,13 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeImplMissingAccessTokenTest() throws Exception {
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.spi.hoiio.access.token", "testaccesstoken");
-        TestUtil.createFaxClientSpi(HoiioFaxClientSpi.class.getName(), configuration);
+        assertThrows(FaxException.class, () -> {
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.spi.hoiio.access.token", "testaccesstoken");
+            TestUtil.createFaxClientSpi(HoiioFaxClientSpi.class.getName(), configuration);
+        });
     }
 
     /**
@@ -86,10 +92,10 @@ public class HoiioFaxClientSpiTest {
     @Test
     public void createHTTPClientConfigurationTest() throws Exception {
         HTTPClientConfiguration output = this.faxClientSpi.createHTTPClientConfiguration();
-        Assert.assertEquals("secure.hoiio.com", output.getHostName());
-        Assert.assertTrue(output.isSSL());
-        Assert.assertEquals(HTTPMethod.POST, output.getMethod(FaxActionType.SUBMIT_FAX_JOB));
-        Assert.assertEquals(HTTPMethod.POST, output.getMethod(FaxActionType.GET_FAX_JOB_STATUS));
+        Assertions.assertEquals("secure.hoiio.com", output.getHostName());
+        Assertions.assertTrue(output.isSSL());
+        Assertions.assertEquals(HTTPMethod.POST, output.getMethod(FaxActionType.SUBMIT_FAX_JOB));
+        Assertions.assertEquals(HTTPMethod.POST, output.getMethod(FaxActionType.GET_FAX_JOB_STATUS));
     }
 
     /**
@@ -102,7 +108,7 @@ public class HoiioFaxClientSpiTest {
     public void createFaxJob2HTTPRequestConverterTest() throws Exception {
         FaxJob2HTTPRequestConverter output = (FaxJob2HTTPRequestConverter) ReflectionHelper.invokeMethod(
                 HTTPFaxClientSpi.class, this.faxClientSpi, "createFaxJob2HTTPRequestConverter", null, null);
-        Assert.assertEquals(MultiPartFaxJob2HTTPRequestConverter.class, output.getClass());
+        Assertions.assertEquals(MultiPartFaxJob2HTTPRequestConverter.class, output.getClass());
     }
 
     /**
@@ -115,29 +121,29 @@ public class HoiioFaxClientSpiTest {
     public void createHTTPResponseHandlerTest() throws Exception {
         HTTPResponseHandler output = (HTTPResponseHandler) ReflectionHelper.invokeMethod(HTTPFaxClientSpi.class,
                 this.faxClientSpi, "createHTTPResponseHandler", null, null);
-        Assert.assertEquals(JSONHTTPResponseHandler.class, output.getClass());
-        Assert.assertEquals("txn_ref",
+        Assertions.assertEquals(JSONHTTPResponseHandler.class, output.getClass());
+        Assertions.assertEquals("txn_ref",
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output, "getPathToResponseData",
                         new Class[] { FaxActionType.class }, new Object[] { FaxActionType.SUBMIT_FAX_JOB }));
-        Assert.assertEquals("status",
+        Assertions.assertEquals("status",
                 ReflectionHelper.getField(AbstractMappingHTTPResponseHandler.class, "errorDetectionPath").get(output));
-        Assert.assertEquals("error_",
+        Assertions.assertEquals("error_",
                 ReflectionHelper.getField(AbstractMappingHTTPResponseHandler.class, "errorDetectionValue").get(output));
-        Assert.assertNull(
+        Assertions.assertNull(
                 ReflectionHelper.getField(AbstractMappingHTTPResponseHandler.class, "errorMessagePath").get(output));
-        Assert.assertEquals("fax_status",
+        Assertions.assertEquals("fax_status",
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output, "getPathToResponseData",
                         new Class[] { FaxActionType.class }, new Object[] { FaxActionType.GET_FAX_JOB_STATUS }));
-        Assert.assertEquals(FaxJobStatus.IN_PROGRESS,
+        Assertions.assertEquals(FaxJobStatus.IN_PROGRESS,
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output,
                         "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "ongoing" }));
-        Assert.assertEquals(FaxJobStatus.ERROR,
+        Assertions.assertEquals(FaxJobStatus.ERROR,
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output,
                         "getFaxJobStatusFromStatusString", new Class[] { String.class },
                         new Object[] { "unanswered" }));
-        Assert.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
+        Assertions.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
                 output, "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "failed" }));
-        Assert.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
+        Assertions.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
                 output, "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "busy" }));
     }
 
@@ -147,11 +153,13 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void suspendFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
-        this.faxClientSpi.suspendFaxJobImpl(faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
+            this.faxClientSpi.suspendFaxJobImpl(faxJob);
+        });
     }
 
     /**
@@ -160,11 +168,13 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void resumeFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
-        this.faxClientSpi.resumeFaxJobImpl(faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
+            this.faxClientSpi.resumeFaxJobImpl(faxJob);
+        });
     }
 
     /**
@@ -173,11 +183,13 @@ public class HoiioFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void cancelFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
-        this.faxClientSpi.cancelFaxJobImpl(faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
+            this.faxClientSpi.cancelFaxJobImpl(faxJob);
+        });
     }
 
     /**
@@ -188,19 +200,19 @@ public class HoiioFaxClientSpiTest {
      */
     @Test
     public void initializeImplConfiguredValuesTest() throws Exception {
-        Assert.assertEquals("file",
+        Assertions.assertEquals("file",
                 ReflectionHelper.getField(MultiPartFaxJob2HTTPRequestConverter.class, "submitFileContentParameter")
                         .get(this.converter));
-        Assert.assertEquals("dest",
+        Assertions.assertEquals("dest",
                 ReflectionHelper.getField(MultiPartFaxJob2HTTPRequestConverter.class, "submitTargetAddressParameter")
                         .get(this.converter));
-        Assert.assertEquals("caller_id",
+        Assertions.assertEquals("caller_id",
                 ReflectionHelper.getField(MultiPartFaxJob2HTTPRequestConverter.class, "submitSenderFaxNumberParameter")
                         .get(this.converter));
-        Assert.assertEquals("txn_ref",
+        Assertions.assertEquals("txn_ref",
                 ReflectionHelper.getField(MultiPartFaxJob2HTTPRequestConverter.class, "getStatusFaxJobIDParameter")
                         .get(this.converter));
-        Assert.assertFalse(
+        Assertions.assertFalse(
                 ((Boolean) ReflectionHelper.getField(MultiPartFaxJob2HTTPRequestConverter.class, "addFileNamePart")
                         .get(this.converter)).booleanValue());
     }
@@ -220,32 +232,32 @@ public class HoiioFaxClientSpiTest {
         faxJob.setTargetName("SOME NAME");// this should not be in the output request
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.SUBMIT_FAX_JOB, faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertNull(output.getParametersText());
-        Assert.assertEquals("/open/fax/send", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertNull(output.getParametersText());
+        Assertions.assertEquals("/open/fax/send", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
+        Assertions.assertNotNull(parts);
         int foundPartsAmount = 0;
         for (int index = 0; index < parts.length; index++) {
             ContentPart<?> part = parts[index];
             if (part.getName().equals("file")) {
-                Assert.assertEquals("myfile.txt", ((File) part.getContent()).getName());
+                Assertions.assertEquals("myfile.txt", ((File) part.getContent()).getName());
                 foundPartsAmount++;
             } else if (part.getName().equals("dest")) {
-                Assert.assertEquals("TEST_TARGET_ADDRESS", part.getContent());
+                Assertions.assertEquals("TEST_TARGET_ADDRESS", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("caller_id")) {
-                Assert.assertEquals("TEST_SENDER_FAX_NUMBER", part.getContent());
+                Assertions.assertEquals("TEST_SENDER_FAX_NUMBER", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("app_id")) {
-                Assert.assertEquals("testappid", part.getContent());
+                Assertions.assertEquals("testappid", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("access_token")) {
-                Assert.assertEquals("testaccesstoken", part.getContent());
+                Assertions.assertEquals("testaccesstoken", part.getContent());
                 foundPartsAmount++;
             }
         }
-        Assert.assertEquals(5, foundPartsAmount);
+        Assertions.assertEquals(5, foundPartsAmount);
     }
 
     /**
@@ -261,26 +273,26 @@ public class HoiioFaxClientSpiTest {
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.GET_FAX_JOB_STATUS,
                 faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertNull(output.getParametersText());
-        Assert.assertEquals("/open/fax/query_status", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertNull(output.getParametersText());
+        Assertions.assertEquals("/open/fax/query_status", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
-        Assert.assertEquals(3, parts.length);
+        Assertions.assertNotNull(parts);
+        Assertions.assertEquals(3, parts.length);
         int foundPartsAmount = 0;
         for (int index = 0; index < parts.length; index++) {
             ContentPart<?> part = parts[index];
             if (part.getName().equals("txn_ref")) {
-                Assert.assertEquals("12345", part.getContent());
+                Assertions.assertEquals("12345", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("app_id")) {
-                Assert.assertEquals("testappid", part.getContent());
+                Assertions.assertEquals("testappid", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("access_token")) {
-                Assert.assertEquals("testaccesstoken", part.getContent());
+                Assertions.assertEquals("testaccesstoken", part.getContent());
                 foundPartsAmount++;
             }
         }
-        Assert.assertEquals(3, foundPartsAmount);
+        Assertions.assertEquals(3, foundPartsAmount);
     }
 }

@@ -14,9 +14,11 @@ import org.fax4j.spi.http.HTTPRequest;
 import org.fax4j.spi.http.HTTPRequest.ContentPart;
 import org.fax4j.spi.http.HTTPRequest.ContentPartType;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -37,7 +39,7 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.configuration = new HashMap<String, String>();
         this.configuration.put("org.fax4j.bridge.http.request.parser.multi.part.file.content.parameter", "test_file");
@@ -80,14 +82,14 @@ public class MultiPartHTTPRequestParserTest {
      */
     @Test
     public void initializeImplConfiguredValuesTest() throws Exception {
-        Assert.assertEquals("test_file", this.parser.fileContentParameter);
-        Assert.assertEquals("test_filename", this.parser.fileNameParameter);
-        Assert.assertEquals("test_priority", this.parser.priorityParameter);
-        Assert.assertEquals("test_targetaddress", this.parser.targetAddressParameter);
-        Assert.assertEquals("test_targetname", this.parser.targetNameParameter);
-        Assert.assertEquals("test_sendername", this.parser.senderNameParameter);
-        Assert.assertEquals("test_senderfaxnumber", this.parser.senderFaxNumberParameter);
-        Assert.assertEquals("test_senderemail", this.parser.senderEMailParameter);
+        Assertions.assertEquals("test_file", this.parser.fileContentParameter);
+        Assertions.assertEquals("test_filename", this.parser.fileNameParameter);
+        Assertions.assertEquals("test_priority", this.parser.priorityParameter);
+        Assertions.assertEquals("test_targetaddress", this.parser.targetAddressParameter);
+        Assertions.assertEquals("test_targetname", this.parser.targetNameParameter);
+        Assertions.assertEquals("test_sendername", this.parser.senderNameParameter);
+        Assertions.assertEquals("test_senderfaxnumber", this.parser.senderFaxNumberParameter);
+        Assertions.assertEquals("test_senderemail", this.parser.senderEMailParameter);
     }
 
     /**
@@ -109,14 +111,14 @@ public class MultiPartHTTPRequestParserTest {
         this.configuration.put("org.fax4j.bridge.http.request.parser.multi.part.sender.email.parameter", "");
         this.parser = new MultiPartHTTPRequestParser();
         this.parser.initialize(this.configuration);
-        Assert.assertEquals("file", this.parser.fileContentParameter);
-        Assert.assertEquals("filename", this.parser.fileNameParameter);
-        Assert.assertEquals("priority", this.parser.priorityParameter);
-        Assert.assertEquals("targetaddress", this.parser.targetAddressParameter);
-        Assert.assertEquals("targetname", this.parser.targetNameParameter);
-        Assert.assertEquals("sendername", this.parser.senderNameParameter);
-        Assert.assertEquals("senderfaxnumber", this.parser.senderFaxNumberParameter);
-        Assert.assertEquals("senderemail", this.parser.senderEMailParameter);
+        Assertions.assertEquals("file", this.parser.fileContentParameter);
+        Assertions.assertEquals("filename", this.parser.fileNameParameter);
+        Assertions.assertEquals("priority", this.parser.priorityParameter);
+        Assertions.assertEquals("targetaddress", this.parser.targetAddressParameter);
+        Assertions.assertEquals("targetname", this.parser.targetNameParameter);
+        Assertions.assertEquals("sendername", this.parser.senderNameParameter);
+        Assertions.assertEquals("senderfaxnumber", this.parser.senderFaxNumberParameter);
+        Assertions.assertEquals("senderemail", this.parser.senderEMailParameter);
     }
 
     /**
@@ -130,14 +132,14 @@ public class MultiPartHTTPRequestParserTest {
         this.configuration = new HashMap<String, String>();
         this.parser = new MultiPartHTTPRequestParser();
         this.parser.initialize(this.configuration);
-        Assert.assertEquals("file", this.parser.fileContentParameter);
-        Assert.assertEquals("filename", this.parser.fileNameParameter);
-        Assert.assertEquals("priority", this.parser.priorityParameter);
-        Assert.assertEquals("targetaddress", this.parser.targetAddressParameter);
-        Assert.assertEquals("targetname", this.parser.targetNameParameter);
-        Assert.assertEquals("sendername", this.parser.senderNameParameter);
-        Assert.assertEquals("senderfaxnumber", this.parser.senderFaxNumberParameter);
-        Assert.assertEquals("senderemail", this.parser.senderEMailParameter);
+        Assertions.assertEquals("file", this.parser.fileContentParameter);
+        Assertions.assertEquals("filename", this.parser.fileNameParameter);
+        Assertions.assertEquals("priority", this.parser.priorityParameter);
+        Assertions.assertEquals("targetaddress", this.parser.targetAddressParameter);
+        Assertions.assertEquals("targetname", this.parser.targetNameParameter);
+        Assertions.assertEquals("sendername", this.parser.senderNameParameter);
+        Assertions.assertEquals("senderfaxnumber", this.parser.senderFaxNumberParameter);
+        Assertions.assertEquals("senderemail", this.parser.senderEMailParameter);
     }
 
     /**
@@ -149,17 +151,17 @@ public class MultiPartHTTPRequestParserTest {
     @Test
     public void getContentPartsAsMapValidDataTest() throws Exception {
         Map<String, ContentPart<?>> output = this.parser.getContentPartsAsMap(this.httpRequest);
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals(IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals(IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
                 (byte[]) output.get(this.parser.fileContentParameter).getContent());
-        Assert.assertEquals("TEST_FILE_NAME", output.get(this.parser.fileNameParameter).getContent());
-        Assert.assertEquals(FaxJobPriority.HIGH_PRIORITY.toString(),
+        Assertions.assertEquals("TEST_FILE_NAME", output.get(this.parser.fileNameParameter).getContent());
+        Assertions.assertEquals(FaxJobPriority.HIGH_PRIORITY.toString(),
                 output.get(this.parser.priorityParameter).getContent());
-        Assert.assertEquals("TEST_TARGET_ADDRESS", output.get(this.parser.targetAddressParameter).getContent());
-        Assert.assertEquals("TEST_TARGET_NAME", output.get(this.parser.targetNameParameter).getContent());
-        Assert.assertEquals("TEST_SENDER_NAME", output.get(this.parser.senderNameParameter).getContent());
-        Assert.assertEquals("TEST_SENDER_FAX_NUMBER", output.get(this.parser.senderFaxNumberParameter).getContent());
-        Assert.assertEquals("TEST_SENDER_EMAIL", output.get(this.parser.senderEMailParameter).getContent());
+        Assertions.assertEquals("TEST_TARGET_ADDRESS", output.get(this.parser.targetAddressParameter).getContent());
+        Assertions.assertEquals("TEST_TARGET_NAME", output.get(this.parser.targetNameParameter).getContent());
+        Assertions.assertEquals("TEST_SENDER_NAME", output.get(this.parser.senderNameParameter).getContent());
+        Assertions.assertEquals("TEST_SENDER_FAX_NUMBER", output.get(this.parser.senderFaxNumberParameter).getContent());
+        Assertions.assertEquals("TEST_SENDER_EMAIL", output.get(this.parser.senderEMailParameter).getContent());
     }
 
     /**
@@ -168,10 +170,12 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentPartsAsMapUnsupportedTypeTest() throws Exception {
-        this.httpRequest.setContent("123");
-        this.parser.getContentPartsAsMap(this.httpRequest);
+        assertThrows(FaxException.class, () -> {
+            this.httpRequest.setContent("123");
+            this.parser.getContentPartsAsMap(this.httpRequest);
+        });
     }
 
     /**
@@ -184,12 +188,12 @@ public class MultiPartHTTPRequestParserTest {
     public void updateFaxJobFromInputDataImplValidDataTest() throws Exception {
         FaxJob faxJob = new FaxJobImpl();
         this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
-        Assert.assertEquals(FaxJobPriority.HIGH_PRIORITY, faxJob.getPriority());
-        Assert.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
-        Assert.assertEquals("TEST_TARGET_NAME", faxJob.getTargetName());
-        Assert.assertEquals("TEST_SENDER_NAME", faxJob.getSenderName());
-        Assert.assertEquals("TEST_SENDER_FAX_NUMBER", faxJob.getSenderFaxNumber());
-        Assert.assertEquals("TEST_SENDER_EMAIL", faxJob.getSenderEmail());
+        Assertions.assertEquals(FaxJobPriority.HIGH_PRIORITY, faxJob.getPriority());
+        Assertions.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
+        Assertions.assertEquals("TEST_TARGET_NAME", faxJob.getTargetName());
+        Assertions.assertEquals("TEST_SENDER_NAME", faxJob.getSenderName());
+        Assertions.assertEquals("TEST_SENDER_FAX_NUMBER", faxJob.getSenderFaxNumber());
+        Assertions.assertEquals("TEST_SENDER_EMAIL", faxJob.getSenderEmail());
     }
 
     /**
@@ -206,12 +210,12 @@ public class MultiPartHTTPRequestParserTest {
         this.httpRequest.setContent(content);
         FaxJob faxJob = new FaxJobImpl();
         this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
-        Assert.assertNull(faxJob.getPriority());
-        Assert.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
-        Assert.assertNull(faxJob.getTargetName());
-        Assert.assertNull(faxJob.getSenderName());
-        Assert.assertNull(faxJob.getSenderFaxNumber());
-        Assert.assertNull(faxJob.getSenderEmail());
+        Assertions.assertNull(faxJob.getPriority());
+        Assertions.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
+        Assertions.assertNull(faxJob.getTargetName());
+        Assertions.assertNull(faxJob.getSenderName());
+        Assertions.assertNull(faxJob.getSenderFaxNumber());
+        Assertions.assertNull(faxJob.getSenderEmail());
     }
 
     /**
@@ -233,12 +237,12 @@ public class MultiPartHTTPRequestParserTest {
         this.httpRequest.setContent(content);
         FaxJob faxJob = new FaxJobImpl();
         this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
-        Assert.assertNull(faxJob.getPriority());
-        Assert.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
-        Assert.assertNull(faxJob.getTargetName());
-        Assert.assertNull(faxJob.getSenderName());
-        Assert.assertNull(faxJob.getSenderFaxNumber());
-        Assert.assertNull(faxJob.getSenderEmail());
+        Assertions.assertNull(faxJob.getPriority());
+        Assertions.assertEquals("TEST_TARGET_ADDRESS", faxJob.getTargetAddress());
+        Assertions.assertNull(faxJob.getTargetName());
+        Assertions.assertNull(faxJob.getSenderName());
+        Assertions.assertNull(faxJob.getSenderFaxNumber());
+        Assertions.assertNull(faxJob.getSenderEmail());
     }
 
     /**
@@ -247,23 +251,25 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobFromInputDataImplEmptyTargetAddressTest() throws Exception {
-        List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
-        list.add(new ContentPart<byte[]>("test_file", IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
-                ContentPartType.BINARY));
-        list.add(new ContentPart<String>("test_filename", "TEST_FILE_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_priority", FaxJobPriority.HIGH_PRIORITY.toString(),
-                ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_targetaddress", "", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_targetname", "TEST_TARGET_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_sendername", "TEST_SENDER_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_senderfaxnumber", "TEST_SENDER_FAX_NUMBER", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_senderemail", "TEST_SENDER_EMAIL", ContentPartType.STRING));
-        ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
-        this.httpRequest.setContent(content);
-        FaxJob faxJob = new FaxJobImpl();
-        this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
+        assertThrows(FaxException.class, () -> {
+            List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
+            list.add(new ContentPart<byte[]>("test_file", IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
+                    ContentPartType.BINARY));
+            list.add(new ContentPart<String>("test_filename", "TEST_FILE_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_priority", FaxJobPriority.HIGH_PRIORITY.toString(),
+                    ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_targetaddress", "", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_targetname", "TEST_TARGET_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_sendername", "TEST_SENDER_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_senderfaxnumber", "TEST_SENDER_FAX_NUMBER", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_senderemail", "TEST_SENDER_EMAIL", ContentPartType.STRING));
+            ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
+            this.httpRequest.setContent(content);
+            FaxJob faxJob = new FaxJobImpl();
+            this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
+        });
     }
 
     /**
@@ -272,22 +278,24 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobFromInputDataImplNullTargetAddressPartTest() throws Exception {
-        List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
-        list.add(new ContentPart<byte[]>("test_file", IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
-                ContentPartType.BINARY));
-        list.add(new ContentPart<String>("test_filename", "TEST_FILE_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_priority", FaxJobPriority.HIGH_PRIORITY.toString(),
-                ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_targetname", "TEST_TARGET_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_sendername", "TEST_SENDER_NAME", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_senderfaxnumber", "TEST_SENDER_FAX_NUMBER", ContentPartType.STRING));
-        list.add(new ContentPart<String>("test_senderemail", "TEST_SENDER_EMAIL", ContentPartType.STRING));
-        ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
-        this.httpRequest.setContent(content);
-        FaxJob faxJob = new FaxJobImpl();
-        this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
+        assertThrows(FaxException.class, () -> {
+            List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
+            list.add(new ContentPart<byte[]>("test_file", IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null),
+                    ContentPartType.BINARY));
+            list.add(new ContentPart<String>("test_filename", "TEST_FILE_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_priority", FaxJobPriority.HIGH_PRIORITY.toString(),
+                    ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_targetname", "TEST_TARGET_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_sendername", "TEST_SENDER_NAME", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_senderfaxnumber", "TEST_SENDER_FAX_NUMBER", ContentPartType.STRING));
+            list.add(new ContentPart<String>("test_senderemail", "TEST_SENDER_EMAIL", ContentPartType.STRING));
+            ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
+            this.httpRequest.setContent(content);
+            FaxJob faxJob = new FaxJobImpl();
+            this.parser.updateFaxJobFromInputDataImpl(this.httpRequest, faxJob);
+        });
     }
 
     /**
@@ -299,9 +307,9 @@ public class MultiPartHTTPRequestParserTest {
     @Test
     public void getFileInfoFromInputDataImplValidDataBinaryTest() throws Exception {
         FileInfo output = this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("TEST_FILE_NAME", output.getName());
-        Assert.assertArrayEquals(IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null), output.getContent());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("TEST_FILE_NAME", output.getName());
+        Assertions.assertArrayEquals(IOHelper.convertStringToBinary("TEST_FILE_CONTENT", null), output.getContent());
     }
 
     /**
@@ -318,8 +326,8 @@ public class MultiPartHTTPRequestParserTest {
         ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
         this.httpRequest.setContent(content);
         FileInfo output = this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(file, output.getFile());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(file, output.getFile());
     }
 
     /**
@@ -328,13 +336,15 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFileInfoFromInputDataImplNullFileDataTest() throws Exception {
-        List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
-        ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
-        this.httpRequest.setContent(content);
-        FileInfo output = this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
-        Assert.assertNull(output);
+        assertThrows(FaxException.class, () -> {
+            List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
+            ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
+            this.httpRequest.setContent(content);
+            FileInfo output = this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
+            Assertions.assertNull(output);
+        });
     }
 
     /**
@@ -343,13 +353,15 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFileInfoFromInputDataImplUnsupportedTypeTest() throws Exception {
-        List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
-        list.add(new ContentPart<String>("test_file", "test", ContentPartType.STRING));
-        ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
-        this.httpRequest.setContent(content);
-        this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
+        assertThrows(FaxException.class, () -> {
+            List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
+            list.add(new ContentPart<String>("test_file", "test", ContentPartType.STRING));
+            ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
+            this.httpRequest.setContent(content);
+            this.parser.getFileInfoFromInputDataImpl(this.httpRequest);
+        });
     }
 
     /**
@@ -362,7 +374,7 @@ public class MultiPartHTTPRequestParserTest {
     public void getContentPartAsStringNullPartTest() throws Exception {
         Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
         String output = this.parser.getContentPartAsString(map, "parameter1");
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -379,8 +391,8 @@ public class MultiPartHTTPRequestParserTest {
         this.httpRequest.setContent(content);
         Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
         String output = this.parser.getContentPartAsString(map, "parameter1");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("", output);
     }
 
     /**
@@ -397,8 +409,8 @@ public class MultiPartHTTPRequestParserTest {
         this.httpRequest.setContent(content);
         Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
         String output = this.parser.getContentPartAsString(map, "parameter1");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value1", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("value1", output);
     }
 
     /**
@@ -415,8 +427,8 @@ public class MultiPartHTTPRequestParserTest {
         this.httpRequest.setContent(content);
         Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
         String output = this.parser.getContentPartAsString(map, "parameter1");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value1", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("value1", output);
     }
 
     /**
@@ -425,15 +437,17 @@ public class MultiPartHTTPRequestParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentPartAsStringUnsupportedPartTypeTest() throws Exception {
-        List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
-        list.add(new ContentPart<File>("parameter1", new File("test.test"), ContentPartType.FILE));
-        ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
-        this.httpRequest.setContent(content);
-        Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
-        String output = this.parser.getContentPartAsString(map, "parameter1");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value1", output);
+        assertThrows(FaxException.class, () -> {
+            List<ContentPart<?>> list = new LinkedList<HTTPRequest.ContentPart<?>>();
+            list.add(new ContentPart<File>("parameter1", new File("test.test"), ContentPartType.FILE));
+            ContentPart<?>[] content = list.toArray(new ContentPart<?>[list.size()]);
+            this.httpRequest.setContent(content);
+            Map<String, ContentPart<?>> map = this.parser.getContentPartsAsMap(this.httpRequest);
+            String output = this.parser.getContentPartAsString(map, "parameter1");
+            Assertions.assertNotNull(output);
+            Assertions.assertEquals("value1", output);
+        });
     }
 }

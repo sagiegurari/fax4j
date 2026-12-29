@@ -6,8 +6,10 @@ import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -26,7 +28,7 @@ public class ExitCodeProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.validator = new ExitCodeProcessOutputValidator();
         this.faxClientSpi = TestUtil.createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
@@ -50,9 +52,11 @@ public class ExitCodeProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("out", "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("out", "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 }

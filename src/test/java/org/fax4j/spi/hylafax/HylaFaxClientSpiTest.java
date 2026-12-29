@@ -6,9 +6,9 @@ import java.util.Properties;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestHylaFAXClientConnectionFactory;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -22,7 +22,7 @@ public class HylaFaxClientSpiTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.hylafax.connection.factory.class.name",
@@ -47,7 +47,7 @@ public class HylaFaxClientSpiTest {
     @Test
     public void getHylaFAXClientTest() throws Exception {
         HylaFAXClient client = this.faxClientSpi.getHylaFAXClient();
-        Assert.assertNotNull(client);
+        Assertions.assertNotNull(client);
     }
 
     /**
@@ -59,8 +59,8 @@ public class HylaFaxClientSpiTest {
     @Test
     public void createFaxJobImplTest() throws Exception {
         HylaFaxJob faxJob = (HylaFaxJob) this.faxClientSpi.createFaxJobImpl();
-        Assert.assertNotNull(faxJob);
-        Assert.assertNotNull(faxJob.getHylaFaxJob());
+        Assertions.assertNotNull(faxJob);
+        Assertions.assertNotNull(faxJob.getHylaFaxJob());
     }
 
     /**
@@ -84,8 +84,8 @@ public class HylaFaxClientSpiTest {
         this.faxClientSpi.submitFaxJob(faxJob);
 
         String faxJobID = faxJob.getID();
-        Assert.assertNotNull(faxJobID);
-        Assert.assertEquals(123, Long.parseLong(faxJobID));
+        Assertions.assertNotNull(faxJobID);
+        Assertions.assertEquals(123, Long.parseLong(faxJobID));
     }
 
     /**

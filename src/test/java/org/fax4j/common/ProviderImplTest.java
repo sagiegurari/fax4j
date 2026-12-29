@@ -2,8 +2,10 @@ package org.fax4j.common;
 
 import org.fax4j.FaxException;
 import org.fax4j.Provider;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -22,8 +24,8 @@ public class ProviderImplTest {
         String name = "abc";
         String description = "123";
         ProviderImpl provider = new ProviderImpl(name, description);
-        Assert.assertEquals(name, provider.getName());
-        Assert.assertEquals(description, provider.getDescription());
+        Assertions.assertEquals(name, provider.getName());
+        Assertions.assertEquals(description, provider.getDescription());
     }
 
     /**
@@ -32,10 +34,12 @@ public class ProviderImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void providerImplWithEmptyNameTest() throws Exception {
-        Provider provider = new ProviderImpl(null, "123");
-        Assert.assertEquals("123", provider.getDescription());
+        assertThrows(FaxException.class, () -> {
+            Provider provider = new ProviderImpl(null, "123");
+            Assertions.assertEquals("123", provider.getDescription());
+        });
     }
 
     /**
@@ -48,8 +52,8 @@ public class ProviderImplTest {
     public void providerImplWithEmptyDescriptionTest() throws Exception {
         String name = "abc";
         ProviderImpl provider = new ProviderImpl(name, null);
-        Assert.assertEquals(name, provider.getName());
-        Assert.assertEquals("", provider.getDescription());
+        Assertions.assertEquals(name, provider.getName());
+        Assertions.assertEquals("", provider.getDescription());
     }
 
     /**
@@ -62,7 +66,7 @@ public class ProviderImplTest {
     public void equalsValidTest() throws Exception {
         Provider provider1 = new ProviderImpl("abc", "123");
         Provider provider2 = new ProviderImpl("a" + "bc", "1" + "23");
-        Assert.assertTrue(provider1.equals(provider2));
+        Assertions.assertTrue(provider1.equals(provider2));
     }
 
     /**
@@ -75,7 +79,7 @@ public class ProviderImplTest {
     public void equalsDiffNameTest() throws Exception {
         Provider provider1 = new ProviderImpl("abc", "123");
         Provider provider2 = new ProviderImpl("abcd", "1" + "23");
-        Assert.assertFalse(provider1.equals(provider2));
+        Assertions.assertFalse(provider1.equals(provider2));
     }
 
     /**
@@ -88,7 +92,7 @@ public class ProviderImplTest {
     public void equalsDiffDescriptionTest() throws Exception {
         Provider provider1 = new ProviderImpl("abc", "123");
         Provider provider2 = new ProviderImpl("abc", "1234");
-        Assert.assertFalse(provider1.equals(provider2));
+        Assertions.assertFalse(provider1.equals(provider2));
     }
 
     /**
@@ -100,7 +104,7 @@ public class ProviderImplTest {
     @Test
     public void getNameTest() throws Exception {
         ProviderImpl provider = new ProviderImpl("name", null);
-        Assert.assertEquals("name", provider.getName());
+        Assertions.assertEquals("name", provider.getName());
     }
 
     /**
@@ -112,7 +116,7 @@ public class ProviderImplTest {
     @Test
     public void getDescriptionTest() throws Exception {
         ProviderImpl provider = new ProviderImpl("name", "desc");
-        Assert.assertEquals("desc", provider.getDescription());
+        Assertions.assertEquals("desc", provider.getDescription());
     }
 
     /**
@@ -125,8 +129,8 @@ public class ProviderImplTest {
     public void toStringTest() throws Exception {
         ProviderImpl provider = new ProviderImpl("name", "desc");
         String output = provider.toString();
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
     }
 
     /**
@@ -139,6 +143,6 @@ public class ProviderImplTest {
     public void hashCodeTest() throws Exception {
         ProviderImpl provider1 = new ProviderImpl("name", "desc");
         ProviderImpl provider2 = new ProviderImpl("name", "desc");
-        Assert.assertEquals(provider1.hashCode(), provider2.hashCode());
+        Assertions.assertEquals(provider1.hashCode(), provider2.hashCode());
     }
 }

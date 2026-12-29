@@ -4,9 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 import org.fax4j.FaxException;
 import org.fax4j.spi.http.EmptyHTTPResponseHandler;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -33,7 +35,7 @@ public class ServiceFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Map<String, String> map = new HashMap<String, String>();
         map.put("CLASS_NAME_KEY_TEST", EmptyHTTPResponseHandler.class.getName());
@@ -46,9 +48,10 @@ public class ServiceFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createServiceNullConfigurationTest() throws Exception {
-        ServiceFactory.createService("abc", "abc", null, null);
+        assertThrows(FaxException.class, () ->
+            ServiceFactory.createService("abc", "abc", null, null));
     }
 
     /**
@@ -57,9 +60,10 @@ public class ServiceFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createServiceNullClassNameKeyStringTest() throws Exception {
-        ServiceFactory.createService((String) null, "abc", this.configurationHolder, null);
+        assertThrows(FaxException.class, () ->
+            ServiceFactory.createService((String) null, "abc", this.configurationHolder, null));
     }
 
     /**
@@ -68,9 +72,10 @@ public class ServiceFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createServiceNullClassNameKeyEnumTest() throws Exception {
-        ServiceFactory.createService((Enum<?>) null, "abc", this.configurationHolder, null);
+        assertThrows(FaxException.class, () ->
+            ServiceFactory.createService((Enum<?>) null, "abc", this.configurationHolder, null));
     }
 
     /**
@@ -79,9 +84,10 @@ public class ServiceFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createServiceClassNameNotFoundTest() throws Exception {
-        ServiceFactory.createService("123", null, this.configurationHolder, null);
+        assertThrows(FaxException.class, () ->
+            ServiceFactory.createService("123", null, this.configurationHolder, null));
     }
 
     /**
@@ -93,8 +99,8 @@ public class ServiceFactoryTest {
     @Test
     public void createServiceStringTest() throws Exception {
         Service output = ServiceFactory.createService("CLASS_NAME_KEY_TEST", null, this.configurationHolder, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
     }
 
     /**
@@ -107,8 +113,8 @@ public class ServiceFactoryTest {
     public void createServiceEnumTest() throws Exception {
         Service output = ServiceFactory.createService(ServiceFactoryTestEnum.CLASS_NAME_KEY_TEST, null,
                 this.configurationHolder, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
     }
 
     /**
@@ -121,7 +127,7 @@ public class ServiceFactoryTest {
     public void createServiceUseDefaultTest() throws Exception {
         Service output = ServiceFactory.createService("CLASS_NAME_KEY_TEST123",
                 EmptyHTTPResponseHandler.class.getName(), this.configurationHolder, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
     }
 }

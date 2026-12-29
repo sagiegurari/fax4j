@@ -5,8 +5,10 @@ import org.fax4j.FaxException;
 import org.fax4j.spi.http.HTTPRequest.ContentPart;
 import org.fax4j.spi.http.HTTPRequest.ContentType;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -25,7 +27,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setResource("abc");
         String output = request.getResource();
-        Assert.assertEquals("abc", output);
+        Assertions.assertEquals("abc", output);
     }
 
     /**
@@ -39,7 +41,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setResource(null);
         String output = request.getResource();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -53,7 +55,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setParametersText("abc");
         String output = request.getParametersText();
-        Assert.assertEquals("abc", output);
+        Assertions.assertEquals("abc", output);
     }
 
     /**
@@ -67,7 +69,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setParametersText(null);
         String output = request.getParametersText();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -83,7 +85,7 @@ public class HTTPRequestTest {
         properties.setProperty("key", "value");
         request.setHeaderProperties(properties);
         Properties output = request.getHeaderProperties();
-        Assert.assertEquals(properties.size(), output.size());
+        Assertions.assertEquals(properties.size(), output.size());
     }
 
     /**
@@ -97,7 +99,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setHeaderProperties(null);
         Properties output = request.getHeaderProperties();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -110,7 +112,7 @@ public class HTTPRequestTest {
     public void getContentTypeInitTest() throws Exception {
         HTTPRequest request = new HTTPRequest();
         ContentType output = request.getContentType();
-        Assert.assertEquals(ContentType.STRING, output);
+        Assertions.assertEquals(ContentType.STRING, output);
     }
 
     /**
@@ -124,7 +126,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent(new byte[0]);
         ContentType output = request.getContentType();
-        Assert.assertEquals(ContentType.BINARY, output);
+        Assertions.assertEquals(ContentType.BINARY, output);
     }
 
     /**
@@ -138,7 +140,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent("");
         ContentType output = request.getContentType();
-        Assert.assertEquals(ContentType.STRING, output);
+        Assertions.assertEquals(ContentType.STRING, output);
     }
 
     /**
@@ -152,7 +154,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent(new ContentPart[0]);
         ContentType output = request.getContentType();
-        Assert.assertEquals(ContentType.MULTI_PART, output);
+        Assertions.assertEquals(ContentType.MULTI_PART, output);
     }
 
     /**
@@ -166,7 +168,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent("123".getBytes(IOHelper.getDefaultEncoding()));
         byte[] output = request.getContentAsBinary();
-        Assert.assertArrayEquals("123".getBytes(IOHelper.getDefaultEncoding()), output);
+        Assertions.assertArrayEquals("123".getBytes(IOHelper.getDefaultEncoding()), output);
     }
 
     /**
@@ -180,7 +182,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent((byte[]) null);
         byte[] output = request.getContentAsBinary();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -189,11 +191,13 @@ public class HTTPRequestTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentBinaryDataViaStringTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setContent((byte[]) null);
-        request.getContentAsString();
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setContent((byte[]) null);
+            request.getContentAsString();
+        });
     }
 
     /**
@@ -202,11 +206,13 @@ public class HTTPRequestTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentBinaryDataViaPartsTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setContent((byte[]) null);
-        request.getContentAsParts();
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setContent((byte[]) null);
+            request.getContentAsParts();
+        });
     }
 
     /**
@@ -220,7 +226,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent("123");
         String output = request.getContentAsString();
-        Assert.assertEquals("123", output);
+        Assertions.assertEquals("123", output);
     }
 
     /**
@@ -234,7 +240,7 @@ public class HTTPRequestTest {
         HTTPRequest request = new HTTPRequest();
         request.setContent((String) null);
         String output = request.getContentAsString();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -243,11 +249,13 @@ public class HTTPRequestTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentStringDataViaBinaryTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setContent((String) null);
-        request.getContentAsBinary();
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setContent((String) null);
+            request.getContentAsBinary();
+        });
     }
 
     /**
@@ -256,10 +264,12 @@ public class HTTPRequestTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getContentStringDataViaPartsTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setContent((String) null);
-        request.getContentAsParts();
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setContent((String) null);
+            request.getContentAsParts();
+        });
     }
 }

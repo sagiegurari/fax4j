@@ -5,9 +5,11 @@ import org.fax4j.FaxException;
 import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -24,7 +26,7 @@ public class DefaultProcessExecutorTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.processExecutor = new DefaultProcessExecutor();
     }
@@ -40,9 +42,9 @@ public class DefaultProcessExecutorTest {
         final String command = "echo";
         FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
         ProcessOutput processOutput = this.processExecutor.executeProcess(faxClientSpi, command);
-        Assert.assertNotNull(processOutput);
-        Assert.assertEquals(0, processOutput.getExitCode());
-        Assert.assertNotNull(processOutput.getOutputText());
+        Assertions.assertNotNull(processOutput);
+        Assertions.assertEquals(0, processOutput.getExitCode());
+        Assertions.assertNotNull(processOutput.getOutputText());
     }
 
     /**
@@ -51,9 +53,10 @@ public class DefaultProcessExecutorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void executeProcessNullFaxClientSPITest() throws Exception {
-        this.processExecutor.executeProcess(null, "123");
+        assertThrows(FaxException.class, () ->
+            this.processExecutor.executeProcess(null, "123"));
     }
 
     /**
@@ -62,10 +65,12 @@ public class DefaultProcessExecutorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void executeProcessNullCommandTest() throws Exception {
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
-        this.processExecutor.executeProcess(faxClientSpi, null);
+        assertThrows(FaxException.class, () -> {
+            FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+            this.processExecutor.executeProcess(faxClientSpi, null);
+        });
     }
 
     /**
@@ -74,10 +79,12 @@ public class DefaultProcessExecutorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void executeProcessEmptyCommandTest() throws Exception {
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
-        this.processExecutor.executeProcess(faxClientSpi, null);
+        assertThrows(FaxException.class, () -> {
+            FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+            this.processExecutor.executeProcess(faxClientSpi, null);
+        });
     }
 
     /**
@@ -90,13 +97,13 @@ public class DefaultProcessExecutorTest {
     public void parseCommandTest() throws Exception {
         String command = "\"a b c\"   \"1 2 3\" A   B   C \"D\"  \" abc def  \"  ";
         List<String> commandList = this.processExecutor.parseCommand(null, command);
-        Assert.assertNotNull(commandList);
-        Assert.assertEquals("a b c", commandList.get(0));
-        Assert.assertEquals("1 2 3", commandList.get(1));
-        Assert.assertEquals("A", commandList.get(2));
-        Assert.assertEquals("B", commandList.get(3));
-        Assert.assertEquals("C", commandList.get(4));
-        Assert.assertEquals("D", commandList.get(5));
-        Assert.assertEquals(" abc def  ", commandList.get(6));
+        Assertions.assertNotNull(commandList);
+        Assertions.assertEquals("a b c", commandList.get(0));
+        Assertions.assertEquals("1 2 3", commandList.get(1));
+        Assertions.assertEquals("A", commandList.get(2));
+        Assertions.assertEquals("B", commandList.get(3));
+        Assertions.assertEquals("C", commandList.get(4));
+        Assertions.assertEquals("D", commandList.get(5));
+        Assertions.assertEquals(" abc def  ", commandList.get(6));
     }
 }

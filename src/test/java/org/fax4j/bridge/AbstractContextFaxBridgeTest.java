@@ -5,9 +5,11 @@ import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.TestRequestParser;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -24,7 +26,7 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new AbstractContextFaxBridge<String>() {
             @Override
@@ -54,8 +56,8 @@ public class AbstractContextFaxBridgeTest {
     @Test
     public void submitFaxJobValidTest() throws Exception {
         FaxJob faxJob = this.faxBridge.submitFaxJob("");
-        Assert.assertNotNull(faxJob);
-        Assert.assertNotNull(faxJob.getFile());
+        Assertions.assertNotNull(faxJob);
+        Assertions.assertNotNull(faxJob.getFile());
     }
 
     /**
@@ -64,9 +66,10 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullRequestTest() throws Exception {
-        this.faxBridge.submitFaxJob(null);
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.submitFaxJob(null));
     }
 
     /**
@@ -75,9 +78,10 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFileInfoTest() throws Exception {
-        this.faxBridge.submitFaxJob("NullFileInfoTest");
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.submitFaxJob("NullFileInfoTest"));
     }
 
     /**
@@ -86,9 +90,10 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFaxJobTest() throws Exception {
-        this.faxBridge.submitFaxJob("NullFaxJobTest");
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.submitFaxJob("NullFaxJobTest"));
     }
 
     /**
@@ -117,8 +122,8 @@ public class AbstractContextFaxBridgeTest {
         configuration.setProperty("test.parser.class.name", "");
         this.faxBridge.initialize("test", configuration, new Object());
         RequestParser<String> parser = this.faxBridge.createRequestParser();
-        Assert.assertNotNull(parser);
-        Assert.assertEquals(TestRequestParser.class, parser.getClass());
+        Assertions.assertNotNull(parser);
+        Assertions.assertEquals(TestRequestParser.class, parser.getClass());
     }
 
     /**
@@ -146,8 +151,8 @@ public class AbstractContextFaxBridgeTest {
         configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
         this.faxBridge.initialize("test", configuration, new Object());
         RequestParser<String> parser = this.faxBridge.createRequestParser();
-        Assert.assertNotNull(parser);
-        Assert.assertEquals(TestRequestParser.class, parser.getClass());
+        Assertions.assertNotNull(parser);
+        Assertions.assertEquals(TestRequestParser.class, parser.getClass());
     }
 
     /**
@@ -156,25 +161,27 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeInvalidParserClassNameTest() throws Exception {
-        this.faxBridge = new AbstractContextFaxBridge<String>() {
-            @Override
-            protected String getRequestParserConfigurationKey() {
-                return "test.parser.class.name";
-            }
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new AbstractContextFaxBridge<String>() {
+                @Override
+                protected String getRequestParserConfigurationKey() {
+                    return "test.parser.class.name";
+                }
 
-            @Override
-            protected String getDefaultParserClassName() {
-                return TestRequestParser.class.getName();
-            }
-        };
+                @Override
+                protected String getDefaultParserClassName() {
+                    return TestRequestParser.class.getName();
+                }
+            };
 
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        configuration.setProperty("test.parser.class.name", "abc");
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            configuration.setProperty("test.parser.class.name", "abc");
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -183,24 +190,26 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeNullParserTest() throws Exception {
-        this.faxBridge = new AbstractContextFaxBridge<String>() {
-            @Override
-            protected String getRequestParserConfigurationKey() {
-                return "test.parser.class.name";
-            }
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new AbstractContextFaxBridge<String>() {
+                @Override
+                protected String getRequestParserConfigurationKey() {
+                    return "test.parser.class.name";
+                }
 
-            @Override
-            protected String getDefaultParserClassName() {
-                return null;
-            }
-        };
+                @Override
+                protected String getDefaultParserClassName() {
+                    return null;
+                }
+            };
 
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -209,24 +218,26 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeNullConfigurationKeyTest() throws Exception {
-        this.faxBridge = new AbstractContextFaxBridge<String>() {
-            @Override
-            protected String getRequestParserConfigurationKey() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new AbstractContextFaxBridge<String>() {
+                @Override
+                protected String getRequestParserConfigurationKey() {
+                    return null;
+                }
 
-            @Override
-            protected String getDefaultParserClassName() {
-                return TestRequestParser.class.getName();
-            }
-        };
+                @Override
+                protected String getDefaultParserClassName() {
+                    return TestRequestParser.class.getName();
+                }
+            };
 
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -235,28 +246,30 @@ public class AbstractContextFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeCreateParserReturnsNullTest() throws Exception {
-        this.faxBridge = new AbstractContextFaxBridge<String>() {
-            @Override
-            protected RequestParser<String> createRequestParser() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new AbstractContextFaxBridge<String>() {
+                @Override
+                protected RequestParser<String> createRequestParser() {
+                    return null;
+                }
 
-            @Override
-            protected String getRequestParserConfigurationKey() {
-                return null;
-            }
+                @Override
+                protected String getRequestParserConfigurationKey() {
+                    return null;
+                }
 
-            @Override
-            protected String getDefaultParserClassName() {
-                return TestRequestParser.class.getName();
-            }
-        };
+                @Override
+                protected String getDefaultParserClassName() {
+                    return TestRequestParser.class.getName();
+                }
+            };
 
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 }

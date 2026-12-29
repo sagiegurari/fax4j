@@ -10,9 +10,11 @@ import org.fax4j.test.TestUtil.TestCommPortConnectionFactory;
 import org.fax4j.test.TestUtil.TestFaxModemAdapter;
 import org.fax4j.util.Connection;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -28,7 +30,7 @@ public class CommFaxClientSpiTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         this.configuration = new Properties();
         this.configuration.setProperty("org.fax4j.spi.comm.port.name", "COM1");
@@ -51,7 +53,7 @@ public class CommFaxClientSpiTest {
         this.configuration.setProperty("org.fax4j.spi.comm.connection.factory.class.name", "");
         this.faxClientSpi = (CommFaxClientSpi) TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(),
                 this.configuration);
-        Assert.assertEquals(RXTXCommPortConnectionFactory.class,
+        Assertions.assertEquals(RXTXCommPortConnectionFactory.class,
                 this.faxClientSpi.createCommPortConnectionFactory().getClass());
     }
 
@@ -61,10 +63,12 @@ public class CommFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeImplNoFaxModemAdapterClassNameTest() throws Exception {
-        this.configuration.setProperty("org.fax4j.spi.comm.fax.modem.class.name", "");
-        TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(), this.configuration);
+        assertThrows(FaxException.class, () -> {
+            this.configuration.setProperty("org.fax4j.spi.comm.fax.modem.class.name", "");
+            TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(), this.configuration);
+        });
     }
 
     /**
@@ -76,9 +80,9 @@ public class CommFaxClientSpiTest {
     @Test
     public void getCommPortConnectionTest() throws Exception {
         Connection<CommPortAdapter> connection = this.faxClientSpi.getCommPortConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         CommPortAdapter adapter = connection.getResource();
-        Assert.assertTrue(adapter.isOpen());
+        Assertions.assertTrue(adapter.isOpen());
     }
 
     /**
@@ -90,11 +94,11 @@ public class CommFaxClientSpiTest {
     @Test
     public void releaseCommPortConnectionTest() throws Exception {
         Connection<CommPortAdapter> connection = this.faxClientSpi.getCommPortConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         CommPortAdapter adapter = connection.getResource();
-        Assert.assertTrue(adapter.isOpen());
+        Assertions.assertTrue(adapter.isOpen());
         this.faxClientSpi.releaseCommPortConnection();
-        Assert.assertFalse(adapter.isOpen());
+        Assertions.assertFalse(adapter.isOpen());
     }
 
     /**
@@ -115,7 +119,7 @@ public class CommFaxClientSpiTest {
         faxJob.setFile(file);
         this.faxClientSpi.submitFaxJob(faxJob);
         String faxJobID = faxJob.getID();
-        Assert.assertNotNull(faxJobID);
-        Assert.assertEquals("123", faxJobID);
+        Assertions.assertNotNull(faxJobID);
+        Assertions.assertEquals("123", faxJobID);
     }
 }

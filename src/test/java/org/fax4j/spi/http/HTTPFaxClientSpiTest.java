@@ -10,9 +10,11 @@ import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestHTTPClient;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -31,7 +33,7 @@ public class HTTPFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.configuration = new Properties();
         this.configuration.setProperty("org.fax4j.spi.http.client.class.name", TestHTTPClient.class.getName());
@@ -85,8 +87,8 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getHTTPClientTest() throws Exception {
         HTTPClient httpClient = this.faxClientSpi.getHTTPClient();
-        Assert.assertNotNull(httpClient);
-        Assert.assertEquals(TestHTTPClient.class, httpClient.getClass());
+        Assertions.assertNotNull(httpClient);
+        Assertions.assertEquals(TestHTTPClient.class, httpClient.getClass());
     }
 
     /**
@@ -98,9 +100,9 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getHTTPClientConfigurationTest() throws Exception {
         HTTPClientConfiguration httpClientConfiguration = this.faxClientSpi.getHTTPClientConfiguration();
-        Assert.assertNotNull(httpClientConfiguration);
-        Assert.assertEquals("localhost", httpClientConfiguration.getHostName());
-        Assert.assertFalse(httpClientConfiguration.isSSL());
+        Assertions.assertNotNull(httpClientConfiguration);
+        Assertions.assertEquals("localhost", httpClientConfiguration.getHostName());
+        Assertions.assertFalse(httpClientConfiguration.isSSL());
     }
 
     /**
@@ -112,8 +114,8 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getFaxJob2HTTPRequestConverterTest() throws Exception {
         FaxJob2HTTPRequestConverter output = this.faxClientSpi.getFaxJob2HTTPRequestConverter();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(TemplateFaxJob2HTTPRequestConverter.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(TemplateFaxJob2HTTPRequestConverter.class, output.getClass());
     }
 
     /**
@@ -125,8 +127,8 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getHTTPResponseHandlerTest() throws Exception {
         HTTPResponseHandler output = this.faxClientSpi.getHTTPResponseHandler();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(EmptyHTTPResponseHandler.class, output.getClass());
     }
 
     /**
@@ -138,8 +140,8 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getHTTPResourceTest() throws Exception {
         String resource = this.faxClientSpi.getHTTPResource(FaxActionType.SUBMIT_FAX_JOB);
-        Assert.assertNotNull(resource);
-        Assert.assertEquals("${target.name}", resource);
+        Assertions.assertNotNull(resource);
+        Assertions.assertEquals("${target.name}", resource);
     }
 
     /**
@@ -151,8 +153,8 @@ public class HTTPFaxClientSpiTest {
     @Test
     public void getHTTPURLParametersTest() throws Exception {
         String value = this.faxClientSpi.getHTTPURLParameters();
-        Assert.assertNotNull(value);
-        Assert.assertEquals("param1=value1&param2=value2&target.name=${target.name}", value);
+        Assertions.assertNotNull(value);
+        Assertions.assertEquals("param1=value1&param2=value2&target.name=${target.name}", value);
     }
 
     /**
@@ -172,9 +174,9 @@ public class HTTPFaxClientSpiTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String text = output.getContentAsString();
-        Assert.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("submit")));
+        Assertions.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("submit")));
     }
 
     /**
@@ -194,9 +196,9 @@ public class HTTPFaxClientSpiTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String text = output.getContentAsString();
-        Assert.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("suspend")));
+        Assertions.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("suspend")));
     }
 
     /**
@@ -216,9 +218,9 @@ public class HTTPFaxClientSpiTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String text = output.getContentAsString();
-        Assert.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("resume")));
+        Assertions.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("resume")));
     }
 
     /**
@@ -238,9 +240,9 @@ public class HTTPFaxClientSpiTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String text = output.getContentAsString();
-        Assert.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("cancel")));
+        Assertions.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("cancel")));
     }
 
     /**
@@ -261,9 +263,9 @@ public class HTTPFaxClientSpiTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String text = output.getContentAsString();
-        Assert.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("getstatus")));
+        Assertions.assertSame(Integer.valueOf(0), Integer.valueOf(text.indexOf("getstatus")));
     }
 
     /**
@@ -330,11 +332,13 @@ public class HTTPFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitHTTPRequestNoHttpRequestTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
-        this.faxClientSpi.submitHTTPRequest(faxJob, null, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
+            this.faxClientSpi.submitHTTPRequest(faxJob, null, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -348,7 +352,7 @@ public class HTTPFaxClientSpiTest {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setID("123");
         FaxJobStatus output = this.faxClientSpi.getFaxJobStatusImpl(faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, output);
     }
 }

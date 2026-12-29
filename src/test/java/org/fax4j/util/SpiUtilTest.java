@@ -8,8 +8,8 @@ import org.fax4j.FaxJob;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.util.SpiUtil.TemplateParameterEncoder;
 import org.fax4j.util.SpiUtil.URLTemplateParameterEncoder;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -30,9 +30,9 @@ public class SpiUtilTest {
         source.setProperty("p2", "v2");
         Map<String, String> target = new HashMap<String, String>();
         SpiUtil.copyPropertiesToMap(source, target);
-        Assert.assertEquals(2, target.size());
-        Assert.assertEquals("v1", target.get("p1"));
-        Assert.assertEquals("v2", target.get("p2"));
+        Assertions.assertEquals(2, target.size());
+        Assertions.assertEquals("v1", target.get("p1"));
+        Assertions.assertEquals("v2", target.get("p2"));
     }
 
     /**
@@ -53,13 +53,13 @@ public class SpiUtilTest {
         faxJob.setSenderEmail("TEST_SENDER_EMAIL");
         TemplateParameterEncoder encoder = null;
         String output = SpiUtil.formatTemplate(template, faxJob, encoder, false, true);
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST_FILE_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST_TARGET_ADDRESS\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST_TARGET_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST_SENDER_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST_SENDER_FAX_NUMBER\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST_SENDER_EMAIL\n")));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST_FILE_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST_TARGET_ADDRESS\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST_TARGET_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST_SENDER_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST_SENDER_FAX_NUMBER\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST_SENDER_EMAIL\n")));
     }
 
     /**
@@ -80,13 +80,13 @@ public class SpiUtilTest {
         faxJob.setSenderEmail("TEST SENDER_EMAIL");
         TemplateParameterEncoder encoder = new URLTemplateParameterEncoder();
         String output = SpiUtil.formatTemplate(template, faxJob, encoder, false, true);
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST%20FILE_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST%20TARGET_ADDRESS\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST%20TARGET_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST%20SENDER_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST%20SENDER_FAX_NUMBER\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST%20SENDER_EMAIL\n")));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST%20FILE_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST%20TARGET_ADDRESS\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST%20TARGET_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST%20SENDER_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST%20SENDER_FAX_NUMBER\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST%20SENDER_EMAIL\n")));
     }
 
     /**
@@ -104,8 +104,8 @@ public class SpiUtilTest {
         faxJob.setFilePath(path);
         TemplateParameterEncoder encoder = null;
         String output = SpiUtil.formatTemplate(template, faxJob, encoder, false, true);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(path, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(path, output);
     }
 
     /**
@@ -122,8 +122,8 @@ public class SpiUtilTest {
         faxJob.setFilePath(path);
         TemplateParameterEncoder encoder = null;
         String output = SpiUtil.formatTemplate(template, faxJob, encoder, false, false);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("TEST_FILE_NAME", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("TEST_FILE_NAME", output);
     }
 
     /**
@@ -139,8 +139,8 @@ public class SpiUtilTest {
         String value = "my_value_test";
         TemplateParameterEncoder encoder = null;
         String output = SpiUtil.replaceTemplateParameter(template, parameter, value, encoder);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("1:" + value + ":2", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("1:" + value + ":2", output);
     }
 
     /**
@@ -156,9 +156,9 @@ public class SpiUtilTest {
         String value = "my value test";
         TemplateParameterEncoder encoder = new URLTemplateParameterEncoder();
         String output = SpiUtil.replaceTemplateParameter(template, parameter, value, encoder);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String encodedValue = value.replaceAll(" ", "+");
-        Assert.assertEquals("1:" + encodedValue + ":2", output);
+        Assertions.assertEquals("1:" + encodedValue + ":2", output);
     }
 
     /**
@@ -171,9 +171,9 @@ public class SpiUtilTest {
     public void urlEncodeTest() throws Exception {
         String value = "my value test";
         String output = SpiUtil.urlEncode(value);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String encodedValue = value.replaceAll(" ", "+");
-        Assert.assertEquals(encodedValue, output);
+        Assertions.assertEquals(encodedValue, output);
     }
 
     /**
@@ -186,11 +186,11 @@ public class SpiUtilTest {
     public void urlDecodeTest() throws Exception {
         String value = "my value test";
         String output = SpiUtil.urlEncode(value);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
         String encodedValue = value.replaceAll(" ", "+");
-        Assert.assertEquals(encodedValue, output);
+        Assertions.assertEquals(encodedValue, output);
         output = SpiUtil.urlDecode(output);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(value, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(value, output);
     }
 }

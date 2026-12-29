@@ -19,8 +19,10 @@ import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.PredefinedMailFaxClientSpiTest;
 import org.fax4j.util.Connection;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -43,7 +45,7 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      */
     @Test
     public void connectionFactoryClassNameMissingValueTest() throws Exception {
-        Assert.assertEquals(this.faxClientSpi.createMailConnectionFactoryImpl(null).getClass(),
+        Assertions.assertEquals(this.faxClientSpi.createMailConnectionFactoryImpl(null).getClass(),
                 MailConnectionFactoryImpl.class);
     }
 
@@ -53,10 +55,12 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void mailAddressTemplateMissingValueTest() throws Exception {
-        this.configuration.setProperty("org.fax4j.spi.mail.address.template", "");
-        TestUtil.createFaxClientSpi(MailFaxClientSpi.class.getName(), this.configuration);
+        assertThrows(FaxException.class, () -> {
+            this.configuration.setProperty("org.fax4j.spi.mail.address.template", "");
+            TestUtil.createFaxClientSpi(MailFaxClientSpi.class.getName(), this.configuration);
+        });
     }
 
     /**
@@ -65,10 +69,12 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void mailSubjectTemplateMissingValueTest() throws Exception {
-        this.configuration.setProperty("org.fax4j.spi.mail.subject.template", "");
-        TestUtil.createFaxClientSpi(MailFaxClientSpi.class.getName(), this.configuration);
+        assertThrows(FaxException.class, () -> {
+            this.configuration.setProperty("org.fax4j.spi.mail.subject.template", "");
+            TestUtil.createFaxClientSpi(MailFaxClientSpi.class.getName(), this.configuration);
+        });
     }
 
     /**
@@ -80,12 +86,12 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
     @Test
     public void createMailConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.faxClientSpi.createMailConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
-        Assert.assertNotNull(holder.getSession());
-        Assert.assertNotNull(holder.getTransport());
-        Assert.assertTrue(holder.getTransport().isConnected());
+        Assertions.assertNotNull(holder);
+        Assertions.assertNotNull(holder.getSession());
+        Assertions.assertNotNull(holder.getTransport());
+        Assertions.assertTrue(holder.getTransport().isConnected());
     }
 
     /**
@@ -97,14 +103,14 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
     @Test
     public void closeMailConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.faxClientSpi.createMailConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
-        Assert.assertNotNull(holder.getSession());
-        Assert.assertNotNull(holder.getTransport());
-        Assert.assertTrue(holder.getTransport().isConnected());
+        Assertions.assertNotNull(holder);
+        Assertions.assertNotNull(holder.getSession());
+        Assertions.assertNotNull(holder.getTransport());
+        Assertions.assertTrue(holder.getTransport().isConnected());
         this.faxClientSpi.closeMailConnection(connection);
-        Assert.assertFalse(holder.getTransport().isConnected());
+        Assertions.assertFalse(holder.getTransport().isConnected());
     }
 
     /**
@@ -116,12 +122,12 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
     @Test
     public void getMailConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.faxClientSpi.getMailConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
-        Assert.assertNotNull(holder.getSession());
-        Assert.assertNotNull(holder.getTransport());
-        Assert.assertTrue(holder.getTransport().isConnected());
+        Assertions.assertNotNull(holder);
+        Assertions.assertNotNull(holder.getSession());
+        Assertions.assertNotNull(holder.getTransport());
+        Assertions.assertTrue(holder.getTransport().isConnected());
     }
 
     /**
@@ -137,7 +143,7 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
         IOHelper.writeTextFile("abc", file);
 
         Connection<MailResourcesHolder> connection = this.faxClientSpi.getMailConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         Message message = new MimeMessage(connection.getResource().getSession());
         message.addRecipient(RecipientType.TO, new InternetAddress("aaa@aaa"));
         DataSource source = new FileDataSource(file);
@@ -158,9 +164,10 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void sendMailNullMessageTest() throws Exception {
-        this.faxClientSpi.sendMail(null, null, null);
+        assertThrows(FaxException.class, () ->
+            this.faxClientSpi.sendMail(null, null, null));
     }
 
     /**
@@ -182,16 +189,16 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
         faxJob.setFilePath(file.getPath());
 
         Connection<MailResourcesHolder> connection = this.faxClientSpi.getMailConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
         Message message = this.faxClientSpi.createSubmitFaxJobMessage(faxJob, holder);
-        Assert.assertNotNull(message);
-        Assert.assertEquals("aaa@aaaaaa.com", message.getFrom()[0].toString());
+        Assertions.assertNotNull(message);
+        Assertions.assertEquals("aaa@aaaaaa.com", message.getFrom()[0].toString());
         String value = MessageFormat.format(this.faxClientSpi.mailAddressTemplate, new Object[] { "123" });
-        Assert.assertEquals(value, message.getRecipients(RecipientType.TO)[0].toString());
+        Assertions.assertEquals(value, message.getRecipients(RecipientType.TO)[0].toString());
         value = MessageFormat.format(this.faxClientSpi.mailSubjectTemplate, new Object[] { "123" });
-        Assert.assertEquals(value, message.getSubject());
-        Assert.assertEquals(file,
+        Assertions.assertEquals(value, message.getSubject());
+        Assertions.assertEquals(file,
                 ((FileDataSource) ((Multipart) message.getContent()).getBodyPart(0).getDataHandler().getDataSource())
                         .getFile());
 
@@ -225,12 +232,14 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void suspendFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
 
-        this.faxClientSpi.suspendFaxJobImpl(faxJob);
+            this.faxClientSpi.suspendFaxJobImpl(faxJob);
+        });
     }
 
     /**
@@ -239,12 +248,14 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void resumeFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
 
-        this.faxClientSpi.resumeFaxJobImpl(faxJob);
+            this.faxClientSpi.resumeFaxJobImpl(faxJob);
+        });
     }
 
     /**
@@ -253,11 +264,13 @@ public class MailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void cancelFaxJobImplTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
 
-        this.faxClientSpi.cancelFaxJobImpl(faxJob);
+            this.faxClientSpi.cancelFaxJobImpl(faxJob);
+        });
     }
 }

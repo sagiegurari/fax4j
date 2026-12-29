@@ -21,12 +21,14 @@ import org.fax4j.test.TestUtil.TestFaxClientActionEventListener;
 import org.fax4j.test.TestUtil.TestFaxMonitorEventListener;
 import org.fax4j.util.IOHelper;
 import org.fax4j.util.ReflectionHelper;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
- * 
+ *
  * @author Sagie Gur-Ari
  */
 public class FaxClientTest {
@@ -71,10 +73,12 @@ public class FaxClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void constructorEmptySPITest() throws Exception {
-        FaxClient client = new FaxClient(null);
-        Assert.assertEquals(client.getProvider().getName(), Fax4JProvider.FAX4J_PROVIDER.getName());
+        assertThrows(FaxException.class, () -> {
+            FaxClient client = new FaxClient(null);
+            Assertions.assertEquals(client.getProvider().getName(), Fax4JProvider.FAX4J_PROVIDER.getName());
+        });
     }
 
     /**
@@ -83,108 +87,110 @@ public class FaxClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void constructorEmptySPILoggerTest() throws Exception {
-        FaxClientSpi faxClientSpi = new FaxClientSpi() {
-            /**
-             * Returns the internal logger.
-             * 
-             * @return The internal logger
-             */
-            public Logger getLogger() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            FaxClientSpi faxClientSpi = new FaxClientSpi() {
+                /**
+                 * Returns the internal logger.
+                 * 
+                 * @return The internal logger
+                 */
+                public Logger getLogger() {
+                    return null;
+                }
 
-            public FaxJob createFaxJob() {
-                return null;
-            }
+                public FaxJob createFaxJob() {
+                    return null;
+                }
 
-            public void submitFaxJob(FaxJob faxJob) {
-                // empty
-            }
+                public void submitFaxJob(FaxJob faxJob) {
+                    // empty
+                }
 
-            public void suspendFaxJob(FaxJob faxJob) {
-                // empty
-            }
+                public void suspendFaxJob(FaxJob faxJob) {
+                    // empty
+                }
 
-            public void resumeFaxJob(FaxJob faxJob) {
-                // empty
-            }
+                public void resumeFaxJob(FaxJob faxJob) {
+                    // empty
+                }
 
-            public void cancelFaxJob(FaxJob faxJob) {
-                // empty
-            }
+                public void cancelFaxJob(FaxJob faxJob) {
+                    // empty
+                }
 
-            public FaxJobStatus getFaxJobStatus(FaxJob faxJob) {
-                return null;
-            }
+                public FaxJobStatus getFaxJobStatus(FaxJob faxJob) {
+                    return null;
+                }
 
-            public void addFaxClientActionEventListener(FaxClientActionEventListener listener) {
-                // empty
-            }
+                public void addFaxClientActionEventListener(FaxClientActionEventListener listener) {
+                    // empty
+                }
 
-            public void removeFaxClientActionEventListener(FaxClientActionEventListener listener) {
-                // empty
-            }
+                public void removeFaxClientActionEventListener(FaxClientActionEventListener listener) {
+                    // empty
+                }
 
-            public void removeAllFaxClientActionEventListeners() {
-                // empty
-            }
+                public void removeAllFaxClientActionEventListeners() {
+                    // empty
+                }
 
-            public void addFaxMonitorEventListener(FaxMonitorEventListener listener) {
-                // empty
-            }
+                public void addFaxMonitorEventListener(FaxMonitorEventListener listener) {
+                    // empty
+                }
 
-            public void removeFaxMonitorEventListener(FaxMonitorEventListener listener) {
-                // empty
-            }
+                public void removeFaxMonitorEventListener(FaxMonitorEventListener listener) {
+                    // empty
+                }
 
-            public void removeAllFaxMonitorEventListeners() {
-                // empty
-            }
+                public void removeAllFaxMonitorEventListeners() {
+                    // empty
+                }
 
-            public Provider getProvider() {
-                return null;
-            }
+                public Provider getProvider() {
+                    return null;
+                }
 
-            public void initialize(Map<String, String> configuration, Logger logger, FaxJobMonitor faxJobMonitor) {
-                // empty
-            }
+                public void initialize(Map<String, String> configuration, Logger logger, FaxJobMonitor faxJobMonitor) {
+                    // empty
+                }
 
-            public String getConfigurationValue(String key) {
-                return null;
-            }
+                public String getConfigurationValue(String key) {
+                    return null;
+                }
 
-            public void fireFaxMonitorEvent(FaxMonitorEventID id, FaxJob faxJob, FaxJobStatus faxJobStatus) {
-                // empty
-            }
+                public void fireFaxMonitorEvent(FaxMonitorEventID id, FaxJob faxJob, FaxJobStatus faxJobStatus) {
+                    // empty
+                }
 
-            public FaxJobMonitor getFaxJobMonitor() {
-                return null;
-            }
+                public FaxJobMonitor getFaxJobMonitor() {
+                    return null;
+                }
 
-            public FaxJobStatus[] pollForFaxJobStatues(FaxJob[] faxJobs) {
-                return null;
-            }
+                public FaxJobStatus[] pollForFaxJobStatues(FaxJob[] faxJobs) {
+                    return null;
+                }
 
-            public boolean isFaxMonitorEventsSupported() {
-                return false;
-            }
+                public boolean isFaxMonitorEventsSupported() {
+                    return false;
+                }
 
-            public Map<String, String> getConfiguration() {
-                return null;
-            }
+                public Map<String, String> getConfiguration() {
+                    return null;
+                }
 
-            public String getConfigurationValue(Enum<?> key) {
-                return this.getConfigurationValue(key.toString());
-            }
+                public String getConfigurationValue(Enum<?> key) {
+                    return this.getConfigurationValue(key.toString());
+                }
 
-            public String getPropertyPart() {
-                return null;
-            }
-        };
-        FaxClient client = new FaxClient(faxClientSpi);
-        Assert.assertEquals(client.getProvider().getName(), Fax4JProvider.FAX4J_PROVIDER.getName());
+                public String getPropertyPart() {
+                    return null;
+                }
+            };
+            FaxClient client = new FaxClient(faxClientSpi);
+            Assertions.assertEquals(client.getProvider().getName(), Fax4JProvider.FAX4J_PROVIDER.getName());
+        });
     }
 
     /**
@@ -199,8 +205,8 @@ public class FaxClientTest {
                 .createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
         FaxClient faxClient = new FaxClient(faxClientSpi);
         Provider provider = faxClient.getProvider();
-        Assert.assertNotNull(provider);
-        Assert.assertEquals(faxClientSpi.getProvider(), provider);
+        Assertions.assertNotNull(provider);
+        Assertions.assertEquals(faxClientSpi.getProvider(), provider);
     }
 
     /**
@@ -218,8 +224,8 @@ public class FaxClientTest {
         faxClient.addFaxClientActionEventListener(listener);
         faxClient.createFaxJob();
         FaxClientActionEventID faxClientActionEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxClientActionEventID);
-        Assert.assertEquals(FaxClientActionEventID.CREATE_FAX_JOB, faxClientActionEventID);
+        Assertions.assertNotNull(faxClientActionEventID);
+        Assertions.assertEquals(FaxClientActionEventID.CREATE_FAX_JOB, faxClientActionEventID);
     }
 
     /**
@@ -248,8 +254,8 @@ public class FaxClientTest {
         file.delete();
 
         FaxClientActionEventID faxClientActionEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxClientActionEventID);
-        Assert.assertEquals(FaxClientActionEventID.SUBMIT_FAX_JOB, faxClientActionEventID);
+        Assertions.assertNotNull(faxClientActionEventID);
+        Assertions.assertEquals(FaxClientActionEventID.SUBMIT_FAX_JOB, faxClientActionEventID);
     }
 
     /**
@@ -269,8 +275,8 @@ public class FaxClientTest {
         faxJob.setID("123");
         faxClient.suspendFaxJob(faxJob);
         FaxClientActionEventID faxClientActionEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxClientActionEventID);
-        Assert.assertEquals(FaxClientActionEventID.SUSPEND_FAX_JOB, faxClientActionEventID);
+        Assertions.assertNotNull(faxClientActionEventID);
+        Assertions.assertEquals(FaxClientActionEventID.SUSPEND_FAX_JOB, faxClientActionEventID);
     }
 
     /**
@@ -290,8 +296,8 @@ public class FaxClientTest {
         faxJob.setID("123");
         faxClient.resumeFaxJob(faxJob);
         FaxClientActionEventID faxClientActionEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxClientActionEventID);
-        Assert.assertEquals(FaxClientActionEventID.RESUME_FAX_JOB, faxClientActionEventID);
+        Assertions.assertNotNull(faxClientActionEventID);
+        Assertions.assertEquals(FaxClientActionEventID.RESUME_FAX_JOB, faxClientActionEventID);
     }
 
     /**
@@ -311,8 +317,8 @@ public class FaxClientTest {
         faxJob.setID("123");
         faxClient.cancelFaxJob(faxJob);
         FaxClientActionEventID faxClientActionEventID = listener.getLastFaxEventID();
-        Assert.assertNotNull(faxClientActionEventID);
-        Assert.assertEquals(FaxClientActionEventID.CANCEL_FAX_JOB, faxClientActionEventID);
+        Assertions.assertNotNull(faxClientActionEventID);
+        Assertions.assertEquals(FaxClientActionEventID.CANCEL_FAX_JOB, faxClientActionEventID);
     }
 
     /**
@@ -353,6 +359,6 @@ public class FaxClientTest {
         Thread.sleep(120);
 
         FaxJobStatus faxJobStatus = listener.getLastFaxJobStatus();
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
     }
 }

@@ -5,9 +5,9 @@ import org.fax4j.FaxJob;
 import org.fax4j.Provider;
 import org.fax4j.common.Fax4JProvider;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -24,7 +24,7 @@ public class AbstractFax4JBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new AbstractFax4JBridge() {
             @Override
@@ -53,7 +53,7 @@ public class AbstractFax4JBridgeTest {
     @Test
     public void getProviderTest() throws Exception {
         Provider output = this.faxBridge.getProvider();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
     }
 }

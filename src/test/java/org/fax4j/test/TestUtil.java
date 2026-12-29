@@ -50,10 +50,13 @@ import org.fax4j.spi.http.ApacheHTTPClient;
 import org.fax4j.spi.http.HTTPRequest;
 import org.fax4j.spi.hylafax.HylaFAXClientConnectionFactoryImpl;
 import org.fax4j.util.AbstractFax4JConnectionFactory;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+
+import static org.mockito.Mockito.mockStatic;
 
 /**
  * Helper for JUnit test cases.
@@ -116,8 +119,8 @@ public final class TestUtil {
         Properties updatedConfiguration = TestUtil.createFaxClientSpiConfiguration(className, configuration);
 
         FaxClientSpi faxClientSpi = FaxClientSpiFactory.createFaxClientSpi("test", updatedConfiguration);
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(className, faxClientSpi.getClass().getName());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(className, faxClientSpi.getClass().getName());
 
         return faxClientSpi;
     }
@@ -304,12 +307,12 @@ public final class TestUtil {
             } else {
                 FaxJobStatus lastStatus = FaxJobStatus.valueOf(status);
                 switch (lastStatus) {
-                case PENDING:
-                    jobStatus = FaxJobStatus.IN_PROGRESS;
-                    break;
-                default:
-                    jobStatus = FaxJobStatus.UNKNOWN;
-                    break;
+                    case PENDING:
+                        jobStatus = FaxJobStatus.IN_PROGRESS;
+                        break;
+                    default:
+                        jobStatus = FaxJobStatus.UNKNOWN;
+                        break;
                 }
             }
             status = jobStatus.name();
@@ -342,7 +345,7 @@ public final class TestUtil {
          * @throws Exception
          *             Any exception
          */
-        @Before
+        @BeforeEach
         public void setUp() throws Exception {
             this.configuration = new Properties();
             this.configuration.setProperty("org.fax4j.spi.mail.persistent.connection", "true");
@@ -385,7 +388,7 @@ public final class TestUtil {
          */
         @Test
         public void mailAddressTemplateTest() throws Exception {
-            Assert.assertEquals(this.mailAddressTemplate, this.faxClientSpi.getMailAddressTemplate());
+            Assertions.assertEquals(this.mailAddressTemplate, this.faxClientSpi.getMailAddressTemplate());
         }
 
         /**
@@ -396,7 +399,7 @@ public final class TestUtil {
          */
         @Test
         public void mailSubjectTemplateTest() throws Exception {
-            Assert.assertEquals(this.mailSubjectTemplate, this.faxClientSpi.getMailSubjectTemplate());
+            Assertions.assertEquals(this.mailSubjectTemplate, this.faxClientSpi.getMailSubjectTemplate());
         }
     }
 
@@ -781,8 +784,9 @@ public final class TestUtil {
         protected HttpClient createHttpClient() {
             HttpClient httpClient = Mockito.mock(HttpClient.class);
             try {
-                Mockito.when(Integer.valueOf(httpClient.executeMethod((HttpMethod) null)))
-                        .thenReturn(Integer.valueOf(200));
+                try (MockedStatic<Integer> mockInteger1 = mockStatic(Integer.class)) {
+                    mockInteger1.when(() -> Integer.valueOf(httpClient.executeMethod((HttpMethod) null))).thenReturn(Integer.valueOf(200));
+                }
             } catch (Exception exception) {
                 throw new RuntimeException(exception);
             }

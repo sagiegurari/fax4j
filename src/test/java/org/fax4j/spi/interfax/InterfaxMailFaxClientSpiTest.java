@@ -9,7 +9,9 @@ import org.fax4j.spi.interfax.InterfaxMailFaxClientSpi.FaxClientSpiConfiguration
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.PredefinedMailFaxClientSpiTest;
 import org.fax4j.util.IOHelper;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -32,11 +34,13 @@ public class InterfaxMailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createSubmitFaxJobMessageNullFromTest() throws Exception {
-        InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
-        FaxJob faxJob = new FaxJobImpl();
-        interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        assertThrows(FaxException.class, () -> {
+            InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
+            FaxJob faxJob = new FaxJobImpl();
+            interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        });
     }
 
     /**
@@ -45,12 +49,14 @@ public class InterfaxMailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createSubmitFaxJobMessageEmptyFromTest() throws Exception {
-        InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setSenderEmail("");
-        interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        assertThrows(FaxException.class, () -> {
+            InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setSenderEmail("");
+            interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        });
     }
 
     /**

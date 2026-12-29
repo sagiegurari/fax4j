@@ -29,10 +29,12 @@ import org.fax4j.spi.windows.WindowsFaxClientSpi;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.TestFaxModemAdapter;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -48,7 +50,7 @@ public class AdapterFaxClientSpiTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.adapter.internal.spi.types", "empty");
@@ -74,7 +76,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyExistsTest() throws Exception {
         boolean output = this.faxClientSpi
                 .validateCondition(FaxClientSpiConfigurationConstants.PROPERTY_CONDITION.toString(), "p1");
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -87,7 +89,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyNotExistsTest() throws Exception {
         boolean output = this.faxClientSpi
                 .validateCondition(FaxClientSpiConfigurationConstants.PROPERTY_CONDITION.toString(), "p0");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -101,7 +103,7 @@ public class AdapterFaxClientSpiTest {
         String osName = System.getProperty("os.name");
         boolean output = this.faxClientSpi.validateCondition(FaxClientSpiConfigurationConstants.OS_CONDITION.toString(),
                 osName);
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -114,7 +116,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyOSInvalidTest() throws Exception {
         boolean output = this.faxClientSpi.validateCondition(FaxClientSpiConfigurationConstants.OS_CONDITION.toString(),
                 "abc123");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -127,7 +129,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyJavaClassValidTest() throws Exception {
         boolean output = this.faxClientSpi.validateCondition(
                 FaxClientSpiConfigurationConstants.JAVA_CLASS_CONDITION.toString(), String.class.getName());
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -140,7 +142,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyJavaClassInvalidTest() throws Exception {
         boolean output = this.faxClientSpi.validateCondition(
                 FaxClientSpiConfigurationConstants.JAVA_CLASS_CONDITION.toString(), "test.123.InvalidClass");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -153,7 +155,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyNativeLibValidTest() throws Exception {
         boolean output = this.faxClientSpi
                 .validateCondition(FaxClientSpiConfigurationConstants.NATIVE_LIB_CONDITION.toString(), "jawt");
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -166,7 +168,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyNativeLibInvalidTest() throws Exception {
         boolean output = this.faxClientSpi
                 .validateCondition(FaxClientSpiConfigurationConstants.NATIVE_LIB_CONDITION.toString(), "InvalidLib");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -183,7 +185,7 @@ public class AdapterFaxClientSpiTest {
             output = this.faxClientSpi
                     .validateCondition(FaxClientSpiConfigurationConstants.EXECUTABLE_CONDITION.toString(), "java.exe");
         }
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -196,7 +198,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyExecutableInvalidTest() throws Exception {
         boolean output = this.faxClientSpi.validateCondition(
                 FaxClientSpiConfigurationConstants.EXECUTABLE_CONDITION.toString(), "InvalidExecutable");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -213,7 +215,7 @@ public class AdapterFaxClientSpiTest {
             output = this.faxClientSpi
                     .validateCondition(FaxClientSpiConfigurationConstants.EXECUTABLE_CONDITION.toString(), "java.exe");
         }
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -226,7 +228,7 @@ public class AdapterFaxClientSpiTest {
     public void validateConditionPropertyStablePropertyInvalidTest() throws Exception {
         boolean output = this.faxClientSpi
                 .validateCondition(FaxClientSpiConfigurationConstants.STABLE_CONDITION.toString(), "some_value");
-        Assert.assertFalse(output);
+        Assertions.assertFalse(output);
     }
 
     /**
@@ -235,9 +237,10 @@ public class AdapterFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateConditionPropertyInvalidConditionTest() throws Exception {
-        this.faxClientSpi.validateCondition("invalid_condition", "");
+        assertThrows(FaxException.class, () ->
+            this.faxClientSpi.validateCondition("invalid_condition", ""));
     }
 
     /**
@@ -249,9 +252,9 @@ public class AdapterFaxClientSpiTest {
     @Test
     public void createFaxClientSpiConfigurationTest() throws Exception {
         Properties configuration = this.faxClientSpi.createFaxClientSpiConfiguration();
-        Assert.assertNotNull(configuration);
-        Assert.assertEquals(configuration.getProperty("p1"), "v1");
-        Assert.assertEquals(configuration.getProperty("testproperty"), "value123");
+        Assertions.assertNotNull(configuration);
+        Assertions.assertEquals(configuration.getProperty("p1"), "v1");
+        Assertions.assertEquals(configuration.getProperty("testproperty"), "value123");
     }
 
     /**
@@ -265,8 +268,8 @@ public class AdapterFaxClientSpiTest {
         Map<String, String> properties = this.emptyFaxClientSpi.getAllConfiguration();
         Iterator<?> iterator = properties.entrySet().iterator();
         String typeString = this.emptyFaxClientSpi.getConfigurationValue("org.fax4j.spi.adapter.internal.spi.types");
-        Assert.assertNotNull(typeString);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(typeString.length()));
+        Assertions.assertNotNull(typeString);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(typeString.length()));
         while (iterator.hasNext()) {
             Entry<?, ?> entry = (Entry<?, ?>) iterator.next();
             String key = (String) entry.getKey();
@@ -276,22 +279,22 @@ public class AdapterFaxClientSpiTest {
 
                 if ((!type.equals("test")) && (!type.equals("adapter"))) {
                     String value = (String) entry.getValue();
-                    Assert.assertNotNull(value);
-                    Assert.assertNotSame("No value found for property: " + key, Integer.valueOf(0),
-                            Integer.valueOf(value.length()));
+                    Assertions.assertNotNull(value);
+                    Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(value.length()),
+                            "No value found for property: " + key);
 
                     // ensure type is on types string
-                    Assert.assertNotSame("Type not found on types string: " + type, Integer.valueOf(-1),
-                            Integer.valueOf(typeString.indexOf(type)));
+                    Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(typeString.indexOf(type)),
+                            "Type not found on types string: " + type);
                     int index1 = typeString.indexOf(type + ";");
                     int index2 = typeString.indexOf(";" + type);
-                    Assert.assertTrue((index1 != -1) || (index2 != -1));
+                    Assertions.assertTrue((index1 != -1) || (index2 != -1));
 
                     // ensure condition exists
                     String conditionString = this.emptyFaxClientSpi
                             .getConfigurationValue("org.fax4j.spi.adapter.internal.spi.condition." + type);
-                    Assert.assertNotNull(conditionString);
-                    Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(conditionString.length()));
+                    Assertions.assertNotNull(conditionString);
+                    Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(conditionString.length()));
                 }
             }
         }
@@ -306,7 +309,7 @@ public class AdapterFaxClientSpiTest {
     @Test
     public void windowsConditionConfigurationTest() throws Exception {
         boolean isCI = ("true".equals(System.getenv("CI")));
-        Assume.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
+        Assumptions.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
 
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.proxy.enabled", "false");
@@ -314,8 +317,8 @@ public class AdapterFaxClientSpiTest {
 
         String condition = this.emptyFaxClientSpi
                 .getConfigurationValue("org.fax4j.spi.adapter.internal.spi.condition.windows");
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:windows")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("native-lib:winfax")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:windows")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("native-lib:winfax")));
         if (!TestUtil.isWindowsOS()) {
             condition = condition.replace("OS:windows", "OS:" + System.getProperty("os.name"));
             condition = condition.replace("native-lib:winfax", "native-lib:jawt");
@@ -325,8 +328,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(WindowsFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(WindowsFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -343,8 +346,8 @@ public class AdapterFaxClientSpiTest {
 
         String condition = this.emptyFaxClientSpi
                 .getConfigurationValue("org.fax4j.spi.adapter.internal.spi.condition.vbs");
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:windows")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("executable:cscript.exe")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:windows")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("executable:cscript.exe")));
         if (!TestUtil.isWindowsOS()) {
             condition = condition.replace("OS:windows", "OS:" + System.getProperty("os.name"));
             condition = condition.replace("executable:cscript.exe", "executable:/bin/echo");
@@ -354,8 +357,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(VBSFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(VBSFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -379,8 +382,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(MailFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(MailFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -400,8 +403,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(HTTPFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(HTTPFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -421,8 +424,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(ProcessFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(ProcessFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -439,8 +442,8 @@ public class AdapterFaxClientSpiTest {
 
         String condition = this.emptyFaxClientSpi
                 .getConfigurationValue("org.fax4j.spi.adapter.internal.spi.condition.linux");
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:linux")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("executable:efax")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:linux")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("executable:efax")));
         if (System.getProperty("os.name").indexOf("linux") == -1) {
             condition = condition.replace("OS:linux", "OS:" + System.getProperty("os.name"));
             if (TestUtil.isWindowsOS()) {
@@ -455,8 +458,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(LinuxFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(LinuxFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -473,7 +476,7 @@ public class AdapterFaxClientSpiTest {
 
         String condition = this.emptyFaxClientSpi
                 .getConfigurationValue("org.fax4j.spi.adapter.internal.spi.condition.mac");
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:mac")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(condition.indexOf("OS:mac")));
         if (System.getProperty("os.name").indexOf("mac") == -1) {
             condition = condition.replace("OS:mac", "OS:" + System.getProperty("os.name"));
             configuration.setProperty("org.fax4j.spi.adapter.internal.spi.condition.mac", condition);
@@ -483,8 +486,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(MacFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(MacFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -507,8 +510,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(HylaFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(HylaFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -529,8 +532,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(CommFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(CommFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -555,8 +558,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(type, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(type, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -643,8 +646,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(PhaxioFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(PhaxioFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -665,8 +668,8 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(HoiioFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(HoiioFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 
     /**
@@ -687,7 +690,7 @@ public class AdapterFaxClientSpiTest {
         AdapterFaxClientSpi spi = (AdapterFaxClientSpi) FaxClientSpiFactory.createFaxClientSpi("adapter",
                 configuration);
         FaxClientSpi internalFaxClientSpi = spi.getInternalFaxClientSpi();
-        Assert.assertNotNull(internalFaxClientSpi);
-        Assert.assertEquals(RFaxFaxClientSpi.class, internalFaxClientSpi.getClass());
+        Assertions.assertNotNull(internalFaxClientSpi);
+        Assertions.assertEquals(RFaxFaxClientSpi.class, internalFaxClientSpi.getClass());
     }
 }

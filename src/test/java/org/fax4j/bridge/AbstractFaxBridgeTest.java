@@ -17,9 +17,11 @@ import org.fax4j.test.TestUtil.TestEnum;
 import org.fax4j.test.TestUtil.TestVendorPolicy2;
 import org.fax4j.util.IOHelper;
 import org.fax4j.util.ReflectionHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -36,7 +38,7 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new AbstractFaxBridge() {
             public Provider getProvider() {
@@ -80,9 +82,10 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeAgainTest() throws Exception {
-        this.faxBridge.initialize("test", null, new Object());
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.initialize("test", null, new Object()));
     }
 
     /**
@@ -133,7 +136,7 @@ public class AbstractFaxBridgeTest {
         @SuppressWarnings("unchecked")
         Set<FaxMonitorEventListener> listeners = (Set<FaxMonitorEventListener>) ReflectionHelper
                 .getField(AbstractFaxClientSpi.class, "faxMonitorEventListeners").get(faxClientSpi);
-        Assert.assertEquals(1, listeners.size());
+        Assertions.assertEquals(1, listeners.size());
     }
 
     /**
@@ -142,28 +145,30 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeNullVendorPolicyTest() throws Exception {
-        this.faxBridge = new AbstractFaxBridge() {
-            public Provider getProvider() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new AbstractFaxBridge() {
+                public Provider getProvider() {
+                    return null;
+                }
 
-            @Override
-            protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
-                // empty
-            }
+                @Override
+                protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
+                    // empty
+                }
 
-            @Override
-            protected VendorPolicy createVendorPolicy() {
-                return null;
-            }
-        };
+                @Override
+                protected VendorPolicy createVendorPolicy() {
+                    return null;
+                }
+            };
 
-        Properties configuration = new Properties();
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -175,8 +180,8 @@ public class AbstractFaxBridgeTest {
     @Test
     public void getVendorPolicyTest() throws Exception {
         VendorPolicy output = this.faxBridge.getVendorPolicy();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(EmptyVendorPolicy.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(EmptyVendorPolicy.class, output.getClass());
     }
 
     /**
@@ -188,7 +193,7 @@ public class AbstractFaxBridgeTest {
     @Test
     public void createFaxJobValidTest() throws Exception {
         FaxJob faxJob = this.faxBridge.createFaxJob();
-        Assert.assertNotNull(faxJob);
+        Assertions.assertNotNull(faxJob);
     }
 
     /**
@@ -197,24 +202,26 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createFaxJobNotInitializedTest() throws Exception {
-        AbstractFaxBridge bridge = new AbstractFaxBridge() {
-            public Provider getProvider() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            AbstractFaxBridge bridge = new AbstractFaxBridge() {
+                public Provider getProvider() {
+                    return null;
+                }
 
-            @Override
-            protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
-                // empty
-            }
+                @Override
+                protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
+                    // empty
+                }
 
-            @Override
-            protected VendorPolicy createVendorPolicy() {
-                return new EmptyVendorPolicy();
-            }
-        };
-        bridge.createFaxJob();
+                @Override
+                protected VendorPolicy createVendorPolicy() {
+                    return new EmptyVendorPolicy();
+                }
+            };
+            bridge.createFaxJob();
+        });
     }
 
     /**
@@ -239,11 +246,13 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNoTargetAddressTest() throws Exception {
-        FaxJob faxJob = this.faxBridge.createFaxJob();
-        FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
-        this.faxBridge.submitFaxJob(faxJob, fileInfo);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = this.faxBridge.createFaxJob();
+            FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
+            this.faxBridge.submitFaxJob(faxJob, fileInfo);
+        });
     }
 
     /**
@@ -252,26 +261,28 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNotInitializedTest() throws Exception {
-        AbstractFaxBridge bridge = new AbstractFaxBridge() {
-            public Provider getProvider() {
-                return null;
-            }
+        assertThrows(FaxException.class, () -> {
+            AbstractFaxBridge bridge = new AbstractFaxBridge() {
+                public Provider getProvider() {
+                    return null;
+                }
 
-            @Override
-            protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
-                // empty
-            }
+                @Override
+                protected void updateFaxJobWithFileInfo(FaxJob faxJob, FileInfo fileInfo) {
+                    // empty
+                }
 
-            @Override
-            protected VendorPolicy createVendorPolicy() {
-                return new EmptyVendorPolicy();
-            }
-        };
-        FaxJob faxJob = new FaxJobImpl();
-        FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
-        bridge.submitFaxJob(faxJob, fileInfo);
+                @Override
+                protected VendorPolicy createVendorPolicy() {
+                    return new EmptyVendorPolicy();
+                }
+            };
+            FaxJob faxJob = new FaxJobImpl();
+            FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
+            bridge.submitFaxJob(faxJob, fileInfo);
+        });
     }
 
     /**
@@ -280,10 +291,12 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFaxJobTest() throws Exception {
-        FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
-        this.faxBridge.submitFaxJob(null, fileInfo);
+        assertThrows(FaxException.class, () -> {
+            FileInfo fileInfo = new FileInfo("abc.txt", new byte[10]);
+            this.faxBridge.submitFaxJob(null, fileInfo);
+        });
     }
 
     /**
@@ -292,10 +305,12 @@ public class AbstractFaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFileInfoTest() throws Exception {
-        FaxJob faxJob = this.faxBridge.createFaxJob();
-        this.faxBridge.submitFaxJob(faxJob, null);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = this.faxBridge.createFaxJob();
+            this.faxBridge.submitFaxJob(faxJob, null);
+        });
     }
 
     /**
@@ -306,8 +321,8 @@ public class AbstractFaxBridgeTest {
      */
     @Test
     public void getFaxClientTest() throws Exception {
-        Assert.assertNotNull(this.faxBridge.getFaxClient());
-        Assert.assertEquals(FaxClient.class, this.faxBridge.getFaxClient().getClass());
+        Assertions.assertNotNull(this.faxBridge.getFaxClient());
+        Assertions.assertEquals(FaxClient.class, this.faxBridge.getFaxClient().getClass());
     }
 
     /**
@@ -319,8 +334,8 @@ public class AbstractFaxBridgeTest {
     @Test
     public void getConfigurationValueEnumFoundTest() throws Exception {
         String output = this.faxBridge.getConfigurationValue(TestEnum.KEY1);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value1", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("value1", output);
     }
 
     /**
@@ -332,6 +347,6 @@ public class AbstractFaxBridgeTest {
     @Test
     public void getConfigurationValueEnumNotFoundTest() throws Exception {
         String output = this.faxBridge.getConfigurationValue(TestEnum.KEY_TEST);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 }

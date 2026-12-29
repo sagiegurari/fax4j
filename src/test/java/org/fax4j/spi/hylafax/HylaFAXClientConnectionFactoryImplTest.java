@@ -3,9 +3,9 @@ package org.fax4j.spi.hylafax;
 import gnu.hylafax.HylaFAXClient;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
@@ -23,7 +23,7 @@ public class HylaFAXClientConnectionFactoryImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new HylaFAXClientConnectionFactoryImpl() {
             /**
@@ -61,7 +61,7 @@ public class HylaFAXClientConnectionFactoryImplTest {
     @Test
     public void createResourceImplTest() throws Exception {
         HylaFAXClient client = this.connectionFactory.createResourceImpl();
-        Assert.assertNotNull(client);
+        Assertions.assertNotNull(client);
     }
 
     /**
@@ -73,7 +73,7 @@ public class HylaFAXClientConnectionFactoryImplTest {
     @Test
     public void releaseResourceImplTest() throws Exception {
         HylaFAXClient client = this.connectionFactory.createResourceImpl();
-        Assert.assertNotNull(client);
+        Assertions.assertNotNull(client);
         this.connectionFactory.releaseResourceImpl(client);
     }
 }

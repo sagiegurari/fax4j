@@ -3,9 +3,9 @@ package org.fax4j.common;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import org.fax4j.FaxException;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -22,7 +22,7 @@ public class LoggerTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.logger = new SimpleLogger();
     }
@@ -37,16 +37,16 @@ public class LoggerTest {
     public void setLogLevelTest() throws Exception {
         this.logger.setLogLevel(LogLevel.NONE);
         LogLevel level = this.logger.getLogLevel();
-        Assert.assertEquals(LogLevel.NONE, level);
+        Assertions.assertEquals(LogLevel.NONE, level);
         this.logger.setLogLevel(LogLevel.DEBUG);
         level = this.logger.getLogLevel();
-        Assert.assertEquals(LogLevel.DEBUG, level);
+        Assertions.assertEquals(LogLevel.DEBUG, level);
         this.logger.setLogLevel(LogLevel.INFO);
         level = this.logger.getLogLevel();
-        Assert.assertEquals(LogLevel.INFO, level);
+        Assertions.assertEquals(LogLevel.INFO, level);
         this.logger.setLogLevel(LogLevel.ERROR);
         level = this.logger.getLogLevel();
-        Assert.assertEquals(LogLevel.ERROR, level);
+        Assertions.assertEquals(LogLevel.ERROR, level);
     }
 
     /**
@@ -58,8 +58,8 @@ public class LoggerTest {
     @Test
     public void formatLogMessageNullValuesTest() throws Exception {
         String output = this.logger.formatLogMessage(LogLevel.ERROR, null, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("[fax4j][ERROR] ", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("[fax4j][ERROR] ", output);
     }
 
     /**
@@ -71,8 +71,8 @@ public class LoggerTest {
     @Test
     public void formatLogMessageOnlyMessageTest() throws Exception {
         String output = this.logger.formatLogMessage(LogLevel.ERROR, new Object[] { "a", "b" }, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("[fax4j][ERROR] ab", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("[fax4j][ERROR] ab", output);
     }
 
     /**
@@ -89,8 +89,8 @@ public class LoggerTest {
         String text = writer.toString();
 
         String output = this.logger.formatLogMessage(LogLevel.ERROR, null, throwable);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("[fax4j][ERROR] " + text, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("[fax4j][ERROR] " + text, output);
     }
 
     /**
@@ -107,8 +107,8 @@ public class LoggerTest {
         String text = writer.toString();
 
         String output = this.logger.formatLogMessage(LogLevel.ERROR, new Object[] { "a", "b" }, throwable);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("[fax4j][ERROR] ab" + Logger.SYSTEM_EOL + text, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("[fax4j][ERROR] ab" + Logger.SYSTEM_EOL + text, output);
     }
 
     /**
@@ -120,8 +120,8 @@ public class LoggerTest {
     @Test
     public void formatMessageTest() throws Exception {
         String output = this.logger.format(new Object[] { "a", "bc", "123" });
-        Assert.assertNotNull(output);
-        Assert.assertEquals("abc123", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("abc123", output);
     }
 
     /**
@@ -138,7 +138,7 @@ public class LoggerTest {
         String text = writer.toString();
 
         String output = this.logger.format(throwable);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(text, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(text, output);
     }
 }

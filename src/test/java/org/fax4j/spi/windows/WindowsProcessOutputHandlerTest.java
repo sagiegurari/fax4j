@@ -5,9 +5,9 @@ import org.fax4j.FaxJobStatus;
 import org.fax4j.common.FaxActionType;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -24,7 +24,7 @@ public class WindowsProcessOutputHandlerTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.processOutputHandler = new WindowsProcessOutputHandler();
     }
@@ -41,8 +41,8 @@ public class WindowsProcessOutputHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.processOutputHandler.updateFaxJob(null, faxJob, processOutput, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("123", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("123", output);
     }
 
     /**
@@ -56,8 +56,8 @@ public class WindowsProcessOutputHandlerTest {
         ProcessOutput processOutput = new ProcessOutput(
                 "TEST\nfax.operation.done=true\nfax.job.status=JS_PENDING\nTEST", null, 0);
         FaxJobStatus output = this.processOutputHandler.getFaxJobStatus(null, processOutput);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.PENDING, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.PENDING, output);
     }
 
     /**
@@ -72,6 +72,6 @@ public class WindowsProcessOutputHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.processOutputHandler.updateFaxJob(null, faxJob, processOutput, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 }

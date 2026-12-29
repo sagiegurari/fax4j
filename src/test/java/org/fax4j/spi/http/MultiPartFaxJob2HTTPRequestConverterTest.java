@@ -8,9 +8,9 @@ import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.spi.http.HTTPRequest.ContentPart;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestHTTPClient;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -31,7 +31,7 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.configuration = new Properties();
         this.configuration.setProperty("org.fax4j.spi.http.client.class.name", TestHTTPClient.class.getName());
@@ -81,21 +81,21 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
      */
     @Test
     public void initializeImplConfiguredValuesTest() throws Exception {
-        Assert.assertEquals("test_file", this.converter.submitFileContentParameter);
-        Assert.assertEquals("test_filename", this.converter.submitFileNameParameter);
-        Assert.assertEquals("test_targetaddress", this.converter.submitTargetAddressParameter);
-        Assert.assertEquals("test_targetname", this.converter.submitTargetNameParameter);
-        Assert.assertEquals("test_sendername", this.converter.submitSenderNameParameter);
-        Assert.assertEquals("test_senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
-        Assert.assertEquals("test_senderemail", this.converter.submitSenderEMailParameter);
-        Assert.assertEquals("test_suspend_faxjobid", this.converter.suspendFaxJobIDParameter);
-        Assert.assertEquals("test_resume_faxjobid", this.converter.resumeFaxJobIDParameter);
-        Assert.assertEquals("test_cancel_faxjobid", this.converter.cancelFaxJobIDParameter);
-        Assert.assertEquals("test_getstatus_faxjobid", this.converter.getStatusFaxJobIDParameter);
-        Assert.assertEquals(2, this.converter.additionalParameters.size());
-        Assert.assertEquals("VALUE1", this.converter.additionalParameters.get("KEY1"));
-        Assert.assertEquals("VALUE2", this.converter.additionalParameters.get("KEY2"));
-        Assert.assertTrue(this.converter.addFileNamePart);
+        Assertions.assertEquals("test_file", this.converter.submitFileContentParameter);
+        Assertions.assertEquals("test_filename", this.converter.submitFileNameParameter);
+        Assertions.assertEquals("test_targetaddress", this.converter.submitTargetAddressParameter);
+        Assertions.assertEquals("test_targetname", this.converter.submitTargetNameParameter);
+        Assertions.assertEquals("test_sendername", this.converter.submitSenderNameParameter);
+        Assertions.assertEquals("test_senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
+        Assertions.assertEquals("test_senderemail", this.converter.submitSenderEMailParameter);
+        Assertions.assertEquals("test_suspend_faxjobid", this.converter.suspendFaxJobIDParameter);
+        Assertions.assertEquals("test_resume_faxjobid", this.converter.resumeFaxJobIDParameter);
+        Assertions.assertEquals("test_cancel_faxjobid", this.converter.cancelFaxJobIDParameter);
+        Assertions.assertEquals("test_getstatus_faxjobid", this.converter.getStatusFaxJobIDParameter);
+        Assertions.assertEquals(2, this.converter.additionalParameters.size());
+        Assertions.assertEquals("VALUE1", this.converter.additionalParameters.get("KEY1"));
+        Assertions.assertEquals("VALUE2", this.converter.additionalParameters.get("KEY2"));
+        Assertions.assertTrue(this.converter.addFileNamePart);
     }
 
     /**
@@ -124,19 +124,19 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
                 this.configuration);
         this.converter = (MultiPartFaxJob2HTTPRequestConverter) this.faxClientSpi.getFaxJob2HTTPRequestConverter();
 
-        Assert.assertEquals("file", this.converter.submitFileContentParameter);
-        Assert.assertEquals("filename", this.converter.submitFileNameParameter);
-        Assert.assertEquals("targetaddress", this.converter.submitTargetAddressParameter);
-        Assert.assertEquals("targetname", this.converter.submitTargetNameParameter);
-        Assert.assertEquals("sendername", this.converter.submitSenderNameParameter);
-        Assert.assertEquals("senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
-        Assert.assertEquals("senderemail", this.converter.submitSenderEMailParameter);
-        Assert.assertEquals("faxjobid", this.converter.suspendFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.resumeFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.cancelFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.getStatusFaxJobIDParameter);
-        Assert.assertEquals(0, this.converter.additionalParameters.size());
-        Assert.assertTrue(this.converter.addFileNamePart);
+        Assertions.assertEquals("file", this.converter.submitFileContentParameter);
+        Assertions.assertEquals("filename", this.converter.submitFileNameParameter);
+        Assertions.assertEquals("targetaddress", this.converter.submitTargetAddressParameter);
+        Assertions.assertEquals("targetname", this.converter.submitTargetNameParameter);
+        Assertions.assertEquals("sendername", this.converter.submitSenderNameParameter);
+        Assertions.assertEquals("senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
+        Assertions.assertEquals("senderemail", this.converter.submitSenderEMailParameter);
+        Assertions.assertEquals("faxjobid", this.converter.suspendFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.resumeFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.cancelFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.getStatusFaxJobIDParameter);
+        Assertions.assertEquals(0, this.converter.additionalParameters.size());
+        Assertions.assertTrue(this.converter.addFileNamePart);
     }
 
     /**
@@ -165,19 +165,19 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
                 this.configuration);
         this.converter = (MultiPartFaxJob2HTTPRequestConverter) this.faxClientSpi.getFaxJob2HTTPRequestConverter();
 
-        Assert.assertEquals("file", this.converter.submitFileContentParameter);
-        Assert.assertEquals("filename", this.converter.submitFileNameParameter);
-        Assert.assertEquals("targetaddress", this.converter.submitTargetAddressParameter);
-        Assert.assertEquals("targetname", this.converter.submitTargetNameParameter);
-        Assert.assertEquals("sendername", this.converter.submitSenderNameParameter);
-        Assert.assertEquals("senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
-        Assert.assertEquals("senderemail", this.converter.submitSenderEMailParameter);
-        Assert.assertEquals("faxjobid", this.converter.suspendFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.resumeFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.cancelFaxJobIDParameter);
-        Assert.assertEquals("faxjobid", this.converter.getStatusFaxJobIDParameter);
-        Assert.assertEquals(0, this.converter.additionalParameters.size());
-        Assert.assertTrue(this.converter.addFileNamePart);
+        Assertions.assertEquals("file", this.converter.submitFileContentParameter);
+        Assertions.assertEquals("filename", this.converter.submitFileNameParameter);
+        Assertions.assertEquals("targetaddress", this.converter.submitTargetAddressParameter);
+        Assertions.assertEquals("targetname", this.converter.submitTargetNameParameter);
+        Assertions.assertEquals("sendername", this.converter.submitSenderNameParameter);
+        Assertions.assertEquals("senderfaxnumber", this.converter.submitSenderFaxNumberParameter);
+        Assertions.assertEquals("senderemail", this.converter.submitSenderEMailParameter);
+        Assertions.assertEquals("faxjobid", this.converter.suspendFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.resumeFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.cancelFaxJobIDParameter);
+        Assertions.assertEquals("faxjobid", this.converter.getStatusFaxJobIDParameter);
+        Assertions.assertEquals(0, this.converter.additionalParameters.size());
+        Assertions.assertTrue(this.converter.addFileNamePart);
     }
 
     /**
@@ -189,9 +189,9 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
     @Test
     public void createCommonHTTPRequestTest() throws Exception {
         HTTPRequest output = this.converter.createCommonHTTPRequest(this.faxClientSpi, FaxActionType.SUBMIT_FAX_JOB);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource1", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource1", output.getResource());
     }
 
     /**
@@ -211,44 +211,44 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
         faxJob.setSenderEmail("TEST_SENDER_EMAIL");
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.SUBMIT_FAX_JOB, faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource1", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource1", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
+        Assertions.assertNotNull(parts);
         int foundPartsAmount = 0;
         for (int index = 0; index < parts.length; index++) {
             ContentPart<?> part = parts[index];
             if (part.getName().equals(this.converter.submitFileContentParameter)) {
-                Assert.assertEquals("myfile.txt", ((File) part.getContent()).getName());
+                Assertions.assertEquals("myfile.txt", ((File) part.getContent()).getName());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitFileNameParameter)) {
-                Assert.assertEquals("myfile.txt", part.getContent());
+                Assertions.assertEquals("myfile.txt", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitTargetAddressParameter)) {
-                Assert.assertEquals("TEST_TARGET_ADDRESS", part.getContent());
+                Assertions.assertEquals("TEST_TARGET_ADDRESS", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitTargetNameParameter)) {
-                Assert.assertEquals("TEST_TARGET_NAME", part.getContent());
+                Assertions.assertEquals("TEST_TARGET_NAME", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitSenderNameParameter)) {
-                Assert.assertEquals("TEST_SENDER_NAME", part.getContent());
+                Assertions.assertEquals("TEST_SENDER_NAME", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitSenderFaxNumberParameter)) {
-                Assert.assertEquals("TEST_SENDER_FAX_NUMBER", part.getContent());
+                Assertions.assertEquals("TEST_SENDER_FAX_NUMBER", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals(this.converter.submitSenderEMailParameter)) {
-                Assert.assertEquals("TEST_SENDER_EMAIL", part.getContent());
+                Assertions.assertEquals("TEST_SENDER_EMAIL", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("KEY1")) {
-                Assert.assertEquals("VALUE1", part.getContent());
+                Assertions.assertEquals("VALUE1", part.getContent());
                 foundPartsAmount++;
             } else if (part.getName().equals("KEY2")) {
-                Assert.assertEquals("VALUE2", part.getContent());
+                Assertions.assertEquals("VALUE2", part.getContent());
                 foundPartsAmount++;
             }
         }
-        Assert.assertEquals(9, foundPartsAmount);
+        Assertions.assertEquals(9, foundPartsAmount);
     }
 
     /**
@@ -263,13 +263,13 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
         faxJob.setID("12345");
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.SUSPEND_FAX_JOB, faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource2", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource2", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
-        Assert.assertEquals(3, parts.length);
-        Assert.assertEquals("12345", parts[0].getContent());
+        Assertions.assertNotNull(parts);
+        Assertions.assertEquals(3, parts.length);
+        Assertions.assertEquals("12345", parts[0].getContent());
     }
 
     /**
@@ -284,13 +284,13 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
         faxJob.setID("12345");
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.RESUME_FAX_JOB, faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource3", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource3", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
-        Assert.assertEquals(3, parts.length);
-        Assert.assertEquals("12345", parts[0].getContent());
+        Assertions.assertNotNull(parts);
+        Assertions.assertEquals(3, parts.length);
+        Assertions.assertEquals("12345", parts[0].getContent());
     }
 
     /**
@@ -305,13 +305,13 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
         faxJob.setID("12345");
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.CANCEL_FAX_JOB, faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource4", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource4", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
-        Assert.assertEquals(3, parts.length);
-        Assert.assertEquals("12345", parts[0].getContent());
+        Assertions.assertNotNull(parts);
+        Assertions.assertEquals(3, parts.length);
+        Assertions.assertEquals("12345", parts[0].getContent());
     }
 
     /**
@@ -327,12 +327,12 @@ public class MultiPartFaxJob2HTTPRequestConverterTest {
         HTTPRequest output = this.converter.createHTTPRequest(this.faxClientSpi, FaxActionType.GET_FAX_JOB_STATUS,
                 faxJob);
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2", output.getParametersText());
-        Assert.assertEquals("resource5", output.getResource());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2", output.getParametersText());
+        Assertions.assertEquals("resource5", output.getResource());
         ContentPart<?>[] parts = output.getContentAsParts();
-        Assert.assertNotNull(parts);
-        Assert.assertEquals(3, parts.length);
-        Assert.assertEquals("12345", parts[0].getContent());
+        Assertions.assertNotNull(parts);
+        Assertions.assertEquals(3, parts.length);
+        Assertions.assertEquals("12345", parts[0].getContent());
     }
 }

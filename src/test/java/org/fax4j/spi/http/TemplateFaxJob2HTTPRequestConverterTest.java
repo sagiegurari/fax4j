@@ -9,9 +9,9 @@ import org.fax4j.spi.http.TemplateFaxJob2HTTPRequestConverter.FaxJob2HTTPRequest
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestHTTPClient;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -32,7 +32,7 @@ public class TemplateFaxJob2HTTPRequestConverterTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.configuration = new Properties();
         this.configuration.setProperty("org.fax4j.spi.http.client.class.name", TestHTTPClient.class.getName());
@@ -95,10 +95,10 @@ public class TemplateFaxJob2HTTPRequestConverterTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals("TEST_TARGET_NAME", output.getResource());
-        Assert.assertEquals("param1=value1&param2=value2&target.name=TEST_TARGET_NAME", output.getParametersText());
-        Assert.assertEquals(
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("TEST_TARGET_NAME", output.getResource());
+        Assertions.assertEquals("param1=value1&param2=value2&target.name=TEST_TARGET_NAME", output.getParametersText());
+        Assertions.assertEquals(
                 "submit\ntarget.address=\ntarget.name=TEST_TARGET_NAME\nsender.name=\nsender.fax.number=\nsender.email=\nCONTENT:\nTEST_DATA",
                 output.getContentAsString());
     }
@@ -126,13 +126,13 @@ public class TemplateFaxJob2HTTPRequestConverterTest {
 
         file.delete();
 
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST_DATA\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST_TARGET_ADDRESS\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST_TARGET_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST_SENDER_NAME\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST_SENDER_FAX_NUMBER\n")));
-        Assert.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST_SENDER_EMAIL\n")));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("1:TEST_DATA\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("2:TEST_TARGET_ADDRESS\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("3:TEST_TARGET_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("4:TEST_SENDER_NAME\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("5:TEST_SENDER_FAX_NUMBER\n")));
+        Assertions.assertNotSame(String.valueOf(-1), String.valueOf(output.indexOf("6:TEST_SENDER_EMAIL\n")));
     }
 
     /**
@@ -146,8 +146,8 @@ public class TemplateFaxJob2HTTPRequestConverterTest {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setTargetName("TEST_TARGET_NAME");
         String output = this.converter.formatHTTPResource(this.faxClientSpi, FaxActionType.SUBMIT_FAX_JOB, faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("TEST_TARGET_NAME", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("TEST_TARGET_NAME", output);
     }
 
     /**
@@ -161,7 +161,7 @@ public class TemplateFaxJob2HTTPRequestConverterTest {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setTargetName("TEST_TARGET_NAME");
         String output = this.converter.formatHTTPURLParameters(this.faxClientSpi, faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("param1=value1&param2=value2&target.name=TEST_TARGET_NAME", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("param1=value1&param2=value2&target.name=TEST_TARGET_NAME", output);
     }
 }

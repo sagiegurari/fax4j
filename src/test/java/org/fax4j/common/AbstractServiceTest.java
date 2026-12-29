@@ -5,9 +5,11 @@ import java.util.Map;
 import org.fax4j.FaxException;
 import org.fax4j.Provider;
 import org.fax4j.test.TestUtil.TestEnum;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -26,7 +28,7 @@ public class AbstractServiceTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.service = new AbstractService(Fax4JProvider.FAX4J_PROVIDER) {
             @Override
@@ -49,14 +51,16 @@ public class AbstractServiceTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initAbstractServiceNullProviderTest() throws Exception {
-        this.service = new AbstractService(null) {
-            @Override
-            protected void initializeImpl() {
-                // empty
-            }
-        };
+        assertThrows(FaxException.class, () -> {
+            this.service = new AbstractService(null) {
+                @Override
+                protected void initializeImpl() {
+                    // empty
+                }
+            };
+        });
     }
 
     /**
@@ -65,9 +69,10 @@ public class AbstractServiceTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeAgainTest() throws Exception {
-        this.service.initialize(this.configuration);
+        assertThrows(FaxException.class, () ->
+            this.service.initialize(this.configuration));
     }
 
     /**
@@ -79,8 +84,8 @@ public class AbstractServiceTest {
     @Test
     public void getProviderTest() throws Exception {
         Provider output = this.service.getProvider();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(Fax4JProvider.FAX4J_PROVIDER, output);
     }
 
     /**
@@ -92,7 +97,7 @@ public class AbstractServiceTest {
     @Test
     public void getLoggerTest() throws Exception {
         Logger output = this.service.getLogger();
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
     }
 
     /**
@@ -104,8 +109,8 @@ public class AbstractServiceTest {
     @Test
     public void getConfigurationTest() throws Exception {
         Map<String, String> output = this.service.getConfiguration();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(this.configuration, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(this.configuration, output);
     }
 
     /**
@@ -117,8 +122,8 @@ public class AbstractServiceTest {
     @Test
     public void getConfigurationValueStringTest() throws Exception {
         String output = this.service.getConfigurationValue("KEY2");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("value2", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("value2", output);
     }
 
     /**
@@ -130,7 +135,7 @@ public class AbstractServiceTest {
     @Test
     public void getConfigurationValueEnumTest() throws Exception {
         String output = this.service.getConfigurationValue(TestEnum.KEY1);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(TestEnum.KEY_TEST.name(), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(TestEnum.KEY_TEST.name(), output);
     }
 }

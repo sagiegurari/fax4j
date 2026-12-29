@@ -17,9 +17,11 @@ import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -36,7 +38,7 @@ public class EMail2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new EMail2FaxBridge();
 
@@ -52,15 +54,17 @@ public class EMail2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeInvalidParserClassNameTest() throws Exception {
-        this.faxBridge = new EMail2FaxBridge();
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new EMail2FaxBridge();
 
-        Properties configuration = new Properties();
-        configuration.setProperty(EMail2FaxBridge.MAIL_MESSAGE_PARSER_CLASS_NAME_PROPERTY_KEY, "123");
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+            Properties configuration = new Properties();
+            configuration.setProperty(EMail2FaxBridge.MAIL_MESSAGE_PARSER_CLASS_NAME_PROPERTY_KEY, "123");
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -87,8 +91,8 @@ public class EMail2FaxBridgeTest {
         message.setContent(multipart);
 
         FaxJob faxJob = this.faxBridge.submitFaxJob(message);
-        Assert.assertNotNull(faxJob);
-        Assert.assertNotNull(faxJob.getFile());
+        Assertions.assertNotNull(faxJob);
+        Assertions.assertNotNull(faxJob.getFile());
 
         file.delete();
     }
@@ -99,9 +103,10 @@ public class EMail2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullRequestTest() throws Exception {
-        this.faxBridge.submitFaxJob(null);
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.submitFaxJob(null));
     }
 
     /**
@@ -110,11 +115,13 @@ public class EMail2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFileInfoTest() throws Exception {
-        Message message = new MimeMessage((Session) null);
-        message.setSubject("fax:123456789");
-        message.setFrom(new InternetAddress("test@test.test"));
-        this.faxBridge.submitFaxJob(message);
+        assertThrows(FaxException.class, () -> {
+            Message message = new MimeMessage((Session) null);
+            message.setSubject("fax:123456789");
+            message.setFrom(new InternetAddress("test@test.test"));
+            this.faxBridge.submitFaxJob(message);
+        });
     }
 }

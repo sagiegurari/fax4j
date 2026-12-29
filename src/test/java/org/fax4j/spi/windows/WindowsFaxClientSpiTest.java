@@ -9,11 +9,13 @@ import org.fax4j.FaxJobStatus;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -30,7 +32,7 @@ public class WindowsFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @BeforeClass
+    @BeforeAll
     public static void beforeClass() throws Exception {
         // get target directory
         File directory = IOHelper.getFax4jInternalTemporaryDirectory();
@@ -59,7 +61,7 @@ public class WindowsFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.windows.use.jni", "false");
@@ -73,11 +75,13 @@ public class WindowsFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFaxJobStatusImplNoExistingFaxJobTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("-123132");
-        this.faxClientSpi.getFaxJobStatus(faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("-123132");
+            this.faxClientSpi.getFaxJobStatus(faxJob);
+        });
     }
 
     /**
@@ -118,7 +122,7 @@ public class WindowsFaxClientSpiTest {
      */
     public void nativeFlowTest() throws Exception {
         boolean isCI = ("true".equals(System.getenv("CI")));
-        Assume.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
+        Assumptions.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
 
         File file = File.createTempFile("temp_", ".txt");
         file.deleteOnExit();
@@ -133,10 +137,10 @@ public class WindowsFaxClientSpiTest {
         this.faxClientSpi.submitFaxJob(faxJob);
         file.delete();
         String faxJobID = faxJob.getID();
-        Assert.assertNotNull(faxJobID);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(faxJobID.length()));
+        Assertions.assertNotNull(faxJobID);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(faxJobID.length()));
         FaxJobStatus faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         boolean submitted = false;
         switch (faxJobStatus) {
         case IN_PROGRESS:
@@ -147,11 +151,11 @@ public class WindowsFaxClientSpiTest {
             submitted = false;
             break;
         }
-        Assert.assertTrue(submitted);
+        Assertions.assertTrue(submitted);
 
         this.faxClientSpi.suspendFaxJob(faxJob);
         faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         boolean suspended = false;
         switch (faxJobStatus) {
         case PENDING:
@@ -161,11 +165,11 @@ public class WindowsFaxClientSpiTest {
             suspended = false;
             break;
         }
-        Assert.assertTrue(suspended);
+        Assertions.assertTrue(suspended);
 
         this.faxClientSpi.resumeFaxJob(faxJob);
         faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         submitted = false;
         switch (faxJobStatus) {
         case IN_PROGRESS:
@@ -176,7 +180,7 @@ public class WindowsFaxClientSpiTest {
             submitted = false;
             break;
         }
-        Assert.assertTrue(submitted);
+        Assertions.assertTrue(submitted);
 
         this.faxClientSpi.cancelFaxJob(faxJob);
     }

@@ -1,7 +1,7 @@
 package org.fax4j.common;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -17,8 +17,8 @@ public class LogLevelTest {
      */
     @Test
     public void logLevelTest() throws Exception {
-        Assert.assertTrue(LogLevel.NONE.getValue() > LogLevel.ERROR.getValue());
-        Assert.assertTrue(LogLevel.ERROR.getValue() > LogLevel.INFO.getValue());
-        Assert.assertTrue(LogLevel.INFO.getValue() > LogLevel.DEBUG.getValue());
+        Assertions.assertTrue(LogLevel.NONE.getValue() > LogLevel.ERROR.getValue());
+        Assertions.assertTrue(LogLevel.ERROR.getValue() > LogLevel.INFO.getValue());
+        Assertions.assertTrue(LogLevel.INFO.getValue() > LogLevel.DEBUG.getValue());
     }
 }

@@ -1,7 +1,7 @@
 package org.fax4j.spi.http;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -20,7 +20,7 @@ public class HTTPResponseTest {
         HTTPResponse response = new HTTPResponse();
         response.setContent("123");
         String output = response.getContent();
-        Assert.assertEquals("123", output);
+        Assertions.assertEquals("123", output);
     }
 
     /**
@@ -34,6 +34,6 @@ public class HTTPResponseTest {
         HTTPResponse response = new HTTPResponse();
         response.setStatusCode(123);
         int output = response.getStatusCode();
-        Assert.assertEquals(123, output);
+        Assertions.assertEquals(123, output);
     }
 }

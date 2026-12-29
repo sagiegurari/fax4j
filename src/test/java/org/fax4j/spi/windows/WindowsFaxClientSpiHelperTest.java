@@ -6,8 +6,10 @@ import org.fax4j.FaxJob;
 import org.fax4j.FaxJobStatus;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -28,7 +30,7 @@ public class WindowsFaxClientSpiHelperTest {
         WindowsFaxClientSpi faxClientSpi = (WindowsFaxClientSpi) TestUtil
                 .createFaxClientSpi(WindowsFaxClientSpi.class.getName(), configuration);
         String output = WindowsFaxClientSpiHelper.getServerNameFromConfiguration(faxClientSpi);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -44,8 +46,8 @@ public class WindowsFaxClientSpiHelperTest {
         WindowsFaxClientSpi faxClientSpi = (WindowsFaxClientSpi) TestUtil
                 .createFaxClientSpi(WindowsFaxClientSpi.class.getName(), configuration);
         String output = WindowsFaxClientSpiHelper.getServerNameFromConfiguration(faxClientSpi);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("abc", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("abc", output);
     }
 
     /**
@@ -65,9 +67,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateFaxJobIDIntInvalidTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID(0);
+        assertThrows(FaxException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID(0));
     }
 
     /**
@@ -87,9 +90,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateFaxJobIDStringInvalidZeroTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID("0");
+        assertThrows(FaxException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID("0"));
     }
 
     /**
@@ -98,9 +102,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateFaxJobIDStringInvalidEmptyTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID("");
+        assertThrows(FaxException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID(""));
     }
 
     /**
@@ -109,9 +114,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateFaxJobIDStringInvalidNullStringTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID((String) null);
+        assertThrows(FaxException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID((String) null));
     }
 
     /**
@@ -120,9 +126,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = NumberFormatException.class)
+    @Test
     public void validateFaxJobIDStringInvalidNonNumericTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID("abc");
+        assertThrows(NumberFormatException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID("abc"));
     }
 
     /**
@@ -131,9 +138,10 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateFaxJobIDStringInvalidNullFaxJobTest() throws Exception {
-        WindowsFaxClientSpiHelper.validateFaxJobID((FaxJob) null);
+        assertThrows(FaxException.class, () ->
+            WindowsFaxClientSpiHelper.validateFaxJobID((FaxJob) null));
     }
 
     /**
@@ -160,7 +168,7 @@ public class WindowsFaxClientSpiHelperTest {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setID("123");
         int faxJobID = WindowsFaxClientSpiHelper.getFaxJobID(faxJob);
-        Assert.assertEquals(123, faxJobID);
+        Assertions.assertEquals(123, faxJobID);
     }
 
     /**
@@ -169,11 +177,13 @@ public class WindowsFaxClientSpiHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = NumberFormatException.class)
+    @Test
     public void getFaxJobIDInvalidTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("abc");
-        WindowsFaxClientSpiHelper.getFaxJobID(faxJob);
+        assertThrows(NumberFormatException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("abc");
+            WindowsFaxClientSpiHelper.getFaxJobID(faxJob);
+        });
     }
 
     /**
@@ -185,8 +195,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringNullTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString(null);
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -198,8 +208,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringEmptyStringTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString("");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -211,8 +221,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringUnknownValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString("abcd");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -225,8 +235,8 @@ public class WindowsFaxClientSpiHelperTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsPendingValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
                 .getFaxJobStatusFromWindowsFaxJobStatusString("JS_PENDING");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -238,8 +248,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsPausedValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString("JS_PAUSED");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -252,8 +262,8 @@ public class WindowsFaxClientSpiHelperTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsRetryingValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
                 .getFaxJobStatusFromWindowsFaxJobStatusString("JS_RETRYING");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -266,8 +276,8 @@ public class WindowsFaxClientSpiHelperTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsInProgressValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
                 .getFaxJobStatusFromWindowsFaxJobStatusString("JS_INPROGRESS");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.IN_PROGRESS, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.IN_PROGRESS, faxJobStatus);
     }
 
     /**
@@ -279,8 +289,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsFailedValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString("JS_FAILED");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 
     /**
@@ -292,8 +302,8 @@ public class WindowsFaxClientSpiHelperTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsNoLineValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusString("JS_NOLINE");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 
     /**
@@ -306,7 +316,7 @@ public class WindowsFaxClientSpiHelperTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsRetriesExceededValueTest() throws Exception {
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
                 .getFaxJobStatusFromWindowsFaxJobStatusString("JS_RETRIES_EXCEEDED");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 }

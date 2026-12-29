@@ -6,9 +6,11 @@ import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -25,7 +27,7 @@ public class FaxBridgeImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new FaxBridgeImpl();
 
@@ -41,14 +43,16 @@ public class FaxBridgeImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeInvalidVendorPolicyClassNameTest() throws Exception {
-        this.faxBridge = new FaxBridgeImpl();
-        Properties configuration = new Properties();
-        configuration.setProperty(FaxBridge.VENDOR_POLICY_CLASS_NAME, "BAD_VALUE");
-        configuration.setProperty("org.fax4j.proxy.enabled", "false");
-        configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
-        this.faxBridge.initialize("test", configuration, new Object());
+        assertThrows(FaxException.class, () -> {
+            this.faxBridge = new FaxBridgeImpl();
+            Properties configuration = new Properties();
+            configuration.setProperty(FaxBridge.VENDOR_POLICY_CLASS_NAME, "BAD_VALUE");
+            configuration.setProperty("org.fax4j.proxy.enabled", "false");
+            configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
+            this.faxBridge.initialize("test", configuration, new Object());
+        });
     }
 
     /**
@@ -64,12 +68,12 @@ public class FaxBridgeImplTest {
         FileInfo fileInfo = new FileInfo("abc.txt", content);
         this.faxBridge.updateFaxJobWithFileInfo(faxJob, fileInfo);
         File file = faxJob.getFile();
-        Assert.assertNotNull(file);
-        Assert.assertTrue(file.exists());
+        Assertions.assertNotNull(file);
+        Assertions.assertTrue(file.exists());
         String text = IOHelper.readTextFile(file);
-        Assert.assertNotNull(file);
+        Assertions.assertNotNull(file);
         byte[] textBytes = text.getBytes(IOHelper.getDefaultEncoding());
-        Assert.assertArrayEquals(content, textBytes);
+        Assertions.assertArrayEquals(content, textBytes);
 
         file.delete();
     }

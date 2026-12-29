@@ -5,8 +5,8 @@ import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.FaxClient2;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -26,10 +26,10 @@ public class FaxClientFactoryTest {
         configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
         configuration.setProperty("org.fax4j.proxy.enabled", "false");
         FaxClient faxClient = FaxClientFactory.createFaxClient("test", configuration);
-        Assert.assertNotNull(faxClient);
+        Assertions.assertNotNull(faxClient);
         FaxClientSpi faxClientSpi = faxClient.getFaxClientSpi();
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(EmptyFaxClientSpi.class, faxClientSpi.getClass());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(EmptyFaxClientSpi.class, faxClientSpi.getClass());
     }
 
     /**
@@ -44,10 +44,10 @@ public class FaxClientFactoryTest {
         configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
         configuration.setProperty("org.fax4j.client.class.name", FaxClient2.class.getName());
         FaxClient faxClient = FaxClientFactory.createFaxClient("test", configuration);
-        Assert.assertNotNull(faxClient);
+        Assertions.assertNotNull(faxClient);
         FaxClientSpi faxClientSpi = faxClient.getFaxClientSpi();
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(FaxClient2.class, faxClient.getClass());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(FaxClient2.class, faxClient.getClass());
     }
 
     /**
@@ -62,10 +62,10 @@ public class FaxClientFactoryTest {
         configuration.setProperty("org.fax4j.spi.type.map.test", EmptyFaxClientSpi.class.getName());
         configuration.setProperty("org.fax4j.client.class.name", "");
         FaxClient faxClient = FaxClientFactory.createFaxClient("test", configuration);
-        Assert.assertNotNull(faxClient);
+        Assertions.assertNotNull(faxClient);
         FaxClientSpi faxClientSpi = faxClient.getFaxClientSpi();
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(FaxClient.class, faxClient.getClass());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(FaxClient.class, faxClient.getClass());
     }
 
     /**
@@ -81,9 +81,9 @@ public class FaxClientFactoryTest {
         }
 
         FaxClient faxClient = FaxClientFactory.createFaxClient();
-        Assert.assertNotNull(faxClient);
+        Assertions.assertNotNull(faxClient);
         FaxClientSpi faxClientSpi = faxClient.getFaxClientSpi();
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(FaxClient.class, faxClient.getClass());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(FaxClient.class, faxClient.getClass());
     }
 }
