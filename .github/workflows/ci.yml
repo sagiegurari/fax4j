@@ -129,9 +129,10 @@ jobs:
             }
           }
 
-          $version = (mvn -q -DforceStdout help:evaluate -Dexpression=project.version).Trim()
-          if ($LASTEXITCODE -ne 0 -or -not $version) {
-            throw 'Could not determine the Maven project version'
+          [xml]$pom = Get-Content -Raw (Join-Path $env:GITHUB_WORKSPACE 'pom.xml')
+          $version = $pom.project.version
+          if (-not $version) {
+            throw 'Could not determine the Maven project version from pom.xml'
           }
           $jarPath = Join-Path $env:GITHUB_WORKSPACE "target/fax4j-$version.jar"
           if (-not (Test-Path $jarPath -PathType Leaf)) {
