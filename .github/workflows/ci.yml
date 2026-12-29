@@ -1,43 +1,64 @@
 name: CI
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CLICOLOR_FORCE: 1
-  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+
 jobs:
   ci-linux:
-    name: CI Linux
+    name: CI Linux (Java ${{ matrix.java-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [17, 21]
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
-    - name: Set up JDK
-      uses: actions/setup-java@v1
-      with:
-        java-version: 1.8
-    - name: Build with Maven
-      run: mvn clean install site
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+      - name: Build with Maven
+        run: mvn -B clean install site
   ci-windows:
-    name: CI Windows
+    name: CI Windows (Java ${{ matrix.java-version }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [17, 21]
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
-    - name: Setup Env
-      run: |
-        echo "::add-path::C:\Windows\Microsoft.NET\Framework\v4.0.30319"
-        echo "::add-path::C:\Program Files\Microsoft Visual Studio 10.0\Common7\IDE"
-        echo "::add-path::C:\Program Files\Microsoft Visual Studio 10.0\VC\BIN"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft Visual Studio 10.0\VC\LIB;%LIB%"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft SDKs\Windows\v6.0A\Lib;%LIB%"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft SDKs\Windows\v7.0A\Lib;%LIB%"
-        echo "::set-env name=INCLUDE::C:\Program FilesMicrosoft Visual Studio 10.0\VC\include;%INCLUDE%"
-    - name: Setup JDK
-      uses: actions/setup-java@v1
-      with:
-        java-version: 1.8
-    - name: Build with Maven
-      run: mvn -B clean install site
-    - uses: actions/upload-artifact@v2
-      with:
-        path: target/fax4j-*-full.zip
-
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Env
+        run: |
+          "C:\Windows\Microsoft.NET\Framework\v4.0.30319" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "C:\Program Files\Microsoft Visual Studio 10.0\Common7\IDE" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "C:\Program Files\Microsoft Visual Studio 10.0\VC\BIN" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "LIB=C:\Program Files\Microsoft Visual Studio 10.0\VC\LIB;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIB=C:\Program Files\Microsoft SDKs\Windows\v6.0A\Lib;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIB=C:\Program Files\Microsoft SDKs\Windows\v7.0A\Lib;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "INCLUDE=C:\Program Files\Microsoft Visual Studio 10.0\VC\include;$env:INCLUDE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Setup JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+      - name: Build with Maven
+        run: mvn -B clean install site
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fax4j-windows-java${{ matrix.java-version }}
+          path: target/fax4j-*-full.zip
