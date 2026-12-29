@@ -1,197 +1,29 @@
-cmake_minimum_required(VERSION 3.16.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.16)
+project(fax4j_exe LANGUAGES CXX)
 
-project(fax4j_exe CXX)
-
-################################################################################
-# Set target arch type if empty. Visual studio solution generator provides it.
-################################################################################
-if(NOT CMAKE_VS_PLATFORM_NAME)
-    set(CMAKE_VS_PLATFORM_NAME "x64")
+if(NOT CMAKE_GENERATOR STREQUAL "Visual Studio 17 2022" OR NOT MSVC
+   OR NOT CMAKE_VS_PLATFORM_NAME STREQUAL "Win32")
+    message(FATAL_ERROR "Use Visual Studio 2022 with -A Win32")
 endif()
-message("${CMAKE_VS_PLATFORM_NAME} architecture in use")
+set(CMAKE_CONFIGURATION_TYPES Release CACHE STRING "" FORCE)
+string(REGEX REPLACE "(^| )/W[0-4]( |$)" " " CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
-if(NOT ("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "Win32"))
-    message(FATAL_ERROR "${CMAKE_VS_PLATFORM_NAME} arch is not supported!")
+set(JAVA_HOME "$ENV{JAVA_HOME}" CACHE PATH "JDK root")
+if(NOT EXISTS "${JAVA_HOME}/include/jni.h" OR NOT EXISTS "${JAVA_HOME}/include/win32/jni_md.h")
+    message(FATAL_ERROR "JAVA_HOME must point to a Windows JDK")
 endif()
-
-################################################################################
-# Global configuration types
-################################################################################
-set(CMAKE_CONFIGURATION_TYPES
-    "Debug"
-    "Release"
-    CACHE STRING "" FORCE
-)
-
-################################################################################
-# Global compiler options
-################################################################################
-if(MSVC)
-    # remove default flags provided with CMake for MSVC
-    set(CMAKE_CXX_FLAGS "")
-    set(CMAKE_CXX_FLAGS_DEBUG "")
-    set(CMAKE_CXX_FLAGS_RELEASE "")
+set(FAX4J_DLL_DIR "" CACHE PATH "Directory containing the Win32 Release fax4j.lib and fax4j.dll")
+if(NOT EXISTS "${FAX4J_DLL_DIR}/fax4j.lib" OR NOT EXISTS "${FAX4J_DLL_DIR}/fax4j.dll")
+    message(FATAL_ERROR "FAX4J_DLL_DIR must contain the Win32 Release DLL and import library")
 endif()
 
-################################################################################
-# Global linker options
-################################################################################
-if(MSVC)
-    # remove default flags provided with CMake for MSVC
-    set(CMAKE_EXE_LINKER_FLAGS "")
-    set(CMAKE_MODULE_LINKER_FLAGS "")
-    set(CMAKE_SHARED_LINKER_FLAGS "")
-    set(CMAKE_STATIC_LINKER_FLAGS "")
-    set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${CMAKE_EXE_LINKER_FLAGS}")
-    set(CMAKE_MODULE_LINKER_FLAGS_DEBUG "${CMAKE_MODULE_LINKER_FLAGS}")
-    set(CMAKE_SHARED_LINKER_FLAGS_DEBUG "${CMAKE_SHARED_LINKER_FLAGS}")
-    set(CMAKE_STATIC_LINKER_FLAGS_DEBUG "${CMAKE_STATIC_LINKER_FLAGS}")
-    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS}")
-    set(CMAKE_MODULE_LINKER_FLAGS_RELEASE "${CMAKE_MODULE_LINKER_FLAGS}")
-    set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "${CMAKE_SHARED_LINKER_FLAGS}")
-    set(CMAKE_STATIC_LINKER_FLAGS_RELEASE "${CMAKE_STATIC_LINKER_FLAGS}")
-endif()
-
-################################################################################
-# Nuget packages function stub.
-################################################################################
-function(use_package TARGET PACKAGE VERSION)
-    message(WARNING "No implementation of use_package. Create yours. "
-                    "Package \"${PACKAGE}\" with version \"${VERSION}\" "
-                    "for target \"${TARGET}\" is ignored!")
-endfunction()
-
-################################################################################
-# Common utils
-################################################################################
-include(CMake/Utils.cmake)
-
-################################################################################
-# Additional Global Settings(add specific info there)
-################################################################################
-include(CMake/GlobalSettingsInclude.cmake OPTIONAL)
-
-################################################################################
-# Use solution folders feature
-################################################################################
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-
-################################################################################
-# Sub-projects
-################################################################################
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-set(PROJECT_NAME fax4j_exe)
-
-set(JavaHomeDir $ENV{JAVA_HOME})
-string(REPLACE "\\" "/" JavaHomeDir "${JavaHomeDir}")
-message("JavaHomeDir:")
-message(${JavaHomeDir})
-include_directories("${JavaHomeDir}/include" "${JavaHomeDir}/include/win32" "../dll/")
-file(GLOB_RECURSE FAX4J_LIB "../dll/*/fax4j.lib")
-message("FAX4J_LIB:")
-message(${FAX4J_LIB})
-file(GLOB FAX4J_HEADERS "../dll/*.h")
-message("FAX4J_HEADERS:")
-message(${FAX4J_HEADERS})
-
-################################################################################
-# Source groups
-################################################################################
-set(Source_Files
-    "fax4jwrapper.cpp"
-)
-source_group("Source Files" FILES ${Source_Files})
-
-set(ALL_FILES
-    ${Source_Files}
-)
-
-################################################################################
-# Target
-################################################################################
-add_executable(${PROJECT_NAME} ${ALL_FILES})
-
-# target_precompile_headers(${PROJECT_NAME} PRIVATE
-#     "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/stdafx.h>"
-# )
-
-use_props(${PROJECT_NAME} "${CMAKE_CONFIGURATION_TYPES}" "${DEFAULT_CXX_PROPS}")
-set(ROOT_NAMESPACE fax4j_exe)
-
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    VS_GLOBAL_KEYWORD "ManagedCProj"
-)
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    COMMON_LANGUAGE_RUNTIME_DEBUG   ""
-    COMMON_LANGUAGE_RUNTIME_RELEASE "No"
-)
-################################################################################
-# Target name
-################################################################################
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    TARGET_NAME_RELEASE "fax4j"
-)
-################################################################################
-# Compile definitions
-################################################################################
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-    "$<$<CONFIG:Debug>:"
-        "_DEBUG"
-    ">"
-    "$<$<CONFIG:Release>:"
-        "NDEBUG"
-    ">"
-    "WIN32;"
-    "UNICODE;"
-    "_UNICODE"
-)
-
-################################################################################
-# Compile and link options
-################################################################################
-
-if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE
-        $<$<CONFIG:Debug>:
-            /Od
-        >
-        $<$<CONFIG:Release>:
-            /Y-
-        >
-        /W3;
-        ${DEFAULT_CXX_DEBUG_INFORMATION_FORMAT};
-        ${DEFAULT_CXX_EXCEPTION_HANDLING}
-    )
-    target_link_options(${PROJECT_NAME} PRIVATE
-        /INCREMENTAL:NO;
-        "${FAX4J_LIB}";
-        /DEBUG
-    )
-endif()
-
+add_executable(fax4j_exe fax4jwrapper.cpp)
+target_include_directories(fax4j_exe PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../dll" "${JAVA_HOME}/include" "${JAVA_HOME}/include/win32")
+target_compile_definitions(fax4j_exe PRIVATE WIN32 NDEBUG)
+target_compile_options(fax4j_exe PRIVATE /W4 /WX /permissive- /EHsc)
+target_link_libraries(fax4j_exe PRIVATE "${FAX4J_DLL_DIR}/fax4j.lib")
+set_target_properties(fax4j_exe PROPERTIES OUTPUT_NAME fax4j MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_custom_command(TARGET fax4j_exe POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${FAX4J_DLL_DIR}/fax4j.dll" "$<TARGET_FILE_DIR:fax4j_exe>/fax4j.dll")

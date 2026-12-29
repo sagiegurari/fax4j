@@ -36,7 +36,7 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="fix">
 				<![CDATA[
-					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner.
+					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner. Builds Release JNI DLLs for x86 and x86_64 with a static MSVC runtime, packages them separately, and verifies their architectures, exports, and runtime dependencies in CI. The Win32 executable continues to use the x86 DLL.
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
@@ -46,7 +46,7 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
-					Stages signed releases to the Maven Central Portal for manual publication, including the Windows-built native DLL and executable.
+					Stages signed releases to the Maven Central Portal for manual publication, including both Windows-built native DLLs and the executable.
 				]]>
 			</action>
 		</release>

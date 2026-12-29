@@ -513,64 +513,50 @@
 										<arg value="${basedir}/src/main/java/org/fax4j/spi/windows/WindowsJNIFaxClientSpi.java" />
 									</exec>
 
-										<!-- copy native dll resources -->
 										<copy todir="${project.build.directory}/native/windows/dll">
 											<fileset dir="${basedir}/src/main/native/windows/dll" />
-											<filterset>
-												<filter token="JAVA_HOME" value="${java.home}" />
-												<filter token="FAX4J_WINDOWS_NATIVE_ROOT_DIR" value="${project.build.directory}\native\windows" />
-											</filterset>
 										</copy>
-										<!-- run native build to create dll -->
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/dll">
-											<arg value="-S" />
-											<arg value="." />
-											<arg value="-B" />
-											<arg value="build" />
-											<arg value="-G" />
-											<arg value="Visual Studio 17 2022" />
-											<arg value="-A" />
-											<arg value="Win32" />
-											<arg value="--debug-output" />
-										</exec>
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/dll">
-											<arg value="--build" />
-											<arg value="build" />
-										</exec>
-										<!-- copy dll -->
-										<mkdir dir="${project.build.directory}/native/windows/lib" />
-										<copy todir="${project.build.directory}/native/windows/lib" file="${project.build.directory}/native/windows/dll/Debug/fax4j.dll" />
-
-										<!-- create directory -->
-										<mkdir dir="${project.build.directory}/native/windows/exe" />
-										<!-- copy native exe resources -->
 										<copy todir="${project.build.directory}/native/windows/exe">
 											<fileset dir="${basedir}/src/main/native/windows/exe" />
-											<filterset>
-												<filter token="JAVA_HOME" value="${java.home}" />
-												<filter token="FAX4J_WINDOWS_NATIVE_ROOT_DIR" value="${project.build.directory}\native\windows" />
-											</filterset>
 										</copy>
-										<!-- run native build to create exe -->
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/exe">
-											<arg value="-S" />
-											<arg value="." />
-											<arg value="-B" />
-											<arg value="build" />
-											<arg value="-G" />
-											<arg value="Visual Studio 17 2022" />
-											<arg value="-A" />
-											<arg value="Win32" />
-											<arg value="--debug-output" />
+										<!-- Separate build trees keep the two import libraries and DLLs isolated. -->
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/dll" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-x86" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="Win32" />
+											<arg value="-DJAVA_HOME=${java.home}" />
 										</exec>
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/exe">
-											<arg value="--build" />
-											<arg value="build" />
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-x86" />
+											<arg value="--config" /><arg value="Release" />
 										</exec>
-										<!-- copy exe -->
-										<move file="${project.build.directory}/native/windows/exe/Debug/fax4j_exe.exe" tofile="${project.build.directory}/native/windows/lib/fax4j.exe"/>
-
-										<!-- copy all native resources to class directory so it will be packaged inside the jar -->
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/dll" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-x86_64" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="x64" />
+											<arg value="-DJAVA_HOME=${java.home}" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-x86_64" />
+											<arg value="--config" /><arg value="Release" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/exe" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-exe" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="Win32" />
+											<arg value="-DJAVA_HOME=${java.home}" />
+											<arg value="-DFAX4J_DLL_DIR=${project.build.directory}/native/windows/build-x86/Release" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-exe" />
+											<arg value="--config" /><arg value="Release" />
+										</exec>
+										<copy file="${project.build.directory}/native/windows/build-x86/Release/fax4j.dll" todir="${project.build.directory}/native/windows/lib/native/windows/x86" />
+										<copy file="${project.build.directory}/native/windows/build-x86_64/Release/fax4j.dll" todir="${project.build.directory}/native/windows/lib/native/windows/x86_64" />
+										<copy file="${project.build.directory}/native/windows/build-exe/Release/fax4j.exe" todir="${project.build.directory}/native/windows/lib" />
 										<copy todir="${project.build.outputDirectory}/org/fax4j/spi/windows">
 											<fileset dir="${project.build.directory}/native/windows/lib" />
 										</copy>
@@ -597,7 +583,8 @@
 						<targetPath>org/fax4j/spi/windows</targetPath>
 						<filtering>false</filtering>
 						<includes>
-							<include>fax4j.dll</include>
+							<include>native/windows/x86/fax4j.dll</include>
+							<include>native/windows/x86_64/fax4j.dll</include>
 							<include>fax4j.exe</include>
 						</includes>
 					</resource>
@@ -617,7 +604,8 @@
 									<rules>
 										<requireFilesExist>
 											<files>
-												<file>${fax4j.native.dir}/fax4j.dll</file>
+												<file>${fax4j.native.dir}/native/windows/x86/fax4j.dll</file>
+												<file>${fax4j.native.dir}/native/windows/x86_64/fax4j.dll</file>
 												<file>${fax4j.native.dir}/fax4j.exe</file>
 											</files>
 										</requireFilesExist>

@@ -16,15 +16,6 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
-      - name: Set up native build environment
-        run: |
-          "C:\Windows\Microsoft.NET\Framework\v4.0.30319" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          "C:\Program Files\Microsoft Visual Studio 10.0\Common7\IDE" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          "C:\Program Files\Microsoft Visual Studio 10.0\VC\BIN" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          "LIB=C:\Program Files\Microsoft Visual Studio 10.0\VC\LIB;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "LIB=C:\Program Files\Microsoft SDKs\Windows\v6.0A\Lib;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "LIB=C:\Program Files\Microsoft SDKs\Windows\v7.0A\Lib;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "INCLUDE=C:\Program Files\Microsoft Visual Studio 10.0\VC\include;$env:INCLUDE" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -33,17 +24,26 @@ jobs:
       - name: Build native artifacts
         run: mvn -B clean package -DskipTests
       - name: Verify native artifacts
+        shell: pwsh
         run: |
-          foreach ($file in @('fax4j.dll', 'fax4j.exe')) {
-            if (-not (Test-Path "target/native/windows/lib/$file" -PathType Leaf)) {
-              throw "Missing native artifact: $file"
+          $ErrorActionPreference = 'Stop'
+          $nativeRoot = 'target/native/windows/lib'
+          foreach ($file in @(
+            'native/windows/x86/fax4j.dll',
+            'native/windows/x86_64/fax4j.dll',
+            'fax4j.exe'
+          )) {
+            $path = Join-Path $nativeRoot $file
+            if (-not (Test-Path $path -PathType Leaf) -or (Get-Item $path).Length -eq 0) {
+              throw "Missing or empty native artifact: $path"
             }
           }
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: windows-native
           path: |
-            target/native/windows/lib/fax4j.dll
+            target/native/windows/lib/native/windows/x86/fax4j.dll
+            target/native/windows/lib/native/windows/x86_64/fax4j.dll
             target/native/windows/lib/fax4j.exe
           if-no-files-found: error
   release:
@@ -71,7 +71,7 @@ jobs:
               exit 1
             fi
           done
-          for file in fax4j.dll fax4j.exe; do
+          for file in native/windows/x86/fax4j.dll native/windows/x86_64/fax4j.dll fax4j.exe; do
             test -s "$RUNNER_TEMP/fax4j-native/$file" || { echo "::error::Missing native artifact: $file"; exit 1; }
           done
       - name: Set up Maven Central Repository
@@ -89,10 +89,28 @@ jobs:
         env:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
-          mvn -B -Prelease "-Dfax4j.native.dir=$RUNNER_TEMP/fax4j-native" clean verify
-          version=$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)
-          jar tf "target/fax4j-$version.jar" | grep -Fx 'org/fax4j/spi/windows/fax4j.dll'
-          jar tf "target/fax4j-$version.jar" | grep -Fx 'org/fax4j/spi/windows/fax4j.exe'
+          set -euo pipefail
+          if ! mvn -B -Prelease "-Dfax4j.native.dir=$RUNNER_TEMP/fax4j-native" clean verify; then
+            echo "::error::Maven release verification failed"
+            exit 1
+          fi
+          if ! version=$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version) || [ -z "$version" ]; then
+            echo "::error::Could not determine the Maven project version"
+            exit 1
+          fi
+          if ! entries=$(jar tf "target/fax4j-$version.jar"); then
+            echo "::error::Could not list packaged jar entries"
+            exit 1
+          fi
+          for entry in \
+            org/fax4j/spi/windows/native/windows/x86/fax4j.dll \
+            org/fax4j/spi/windows/native/windows/x86_64/fax4j.dll \
+            org/fax4j/spi/windows/fax4j.exe; do
+            grep -Fxq "$entry" <<< "$entries" || {
+              echo "::error::Packaged jar is missing required resource: $entry"
+              exit 1
+            }
+          done
       - name: Publish package
         run: mvn -B -Prelease "-Dfax4j.native.dir=$RUNNER_TEMP/fax4j-native" deploy
         env:

@@ -5,9 +5,12 @@
  */
 
 #include "fax4j.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 static bool globalDebugMode=false;
-static char* lastErrorMessage=NULL;
+static const char* lastErrorMessage=NULL;
 
 /**
  * This function sets the debug mode of the native layer.
@@ -59,11 +62,11 @@ FAX4J_API void logDebug(LPCTSTR message)
  * @param 	errorMessage
  * 			The error message
  */
-FAX4J_API void logDebug(int errorCode,char* errorMessage)
+FAX4J_API void logDebug(DWORD errorCode,const char* errorMessage)
 {
 	if(globalDebugMode)
 	{
-		printf("[fax4j-native][DEBUG] Error Code: %d Message: %s \n",errorCode,errorMessage);
+		printf("[fax4j-native][DEBUG] Error Code: %lu Message: %s \n",errorCode,errorMessage);
 		fflush(stdout);
 	}
 }
@@ -95,7 +98,7 @@ FAX4J_API LPCTSTR convertCharArrayToLPCTSTR(char* text)
  */
 Response createResponse()
 {
-	Response response;
+	Response response={};
 	response.errorMessage="General Error.";
 	response.result=false;
 
@@ -551,7 +554,7 @@ FAX4J_API Response getFaxJobStatusNative(LPCTSTR serverName,DWORD faxJobID)
  *
  * @return	The last error message
  */
-FAX4J_API char* getLastErrorMessageDLL()
+FAX4J_API const char* getLastErrorMessageDLL()
 {
 	return lastErrorMessage;
 }
@@ -693,7 +696,7 @@ FAX4J_API void cancelFaxJobDLL(char* serverName,DWORD faxJobID)
  * 			The fax job ID
  * @return	The response object
  */
-FAX4J_API char* getFaxJobStatusDLL(char* serverName,DWORD faxJobID)
+FAX4J_API const char* getFaxJobStatusDLL(char* serverName,DWORD faxJobID)
 {
 	//get values
 	LPCTSTR serverNameStr=NULL;
@@ -706,7 +709,7 @@ FAX4J_API char* getFaxJobStatusDLL(char* serverName,DWORD faxJobID)
 	Response response=getFaxJobStatusNative(serverNameStr,faxJobID);
 
 	//get output
-	char* status=NULL;
+	const char* status=NULL;
 	if(response.result)
 	{
 		status=response.value;
@@ -744,7 +747,7 @@ FAX4J_API int runCLI(int argc,const char* argv[])
 	{
 		char* argument=NULL;
 		char* value=NULL;
-		for(register int index=1;index<argc;index=index+2)
+		for(int index=1;index<argc;index=index+2)
 		{
 			//get next argument
 			argument=(char*)argv[index];
@@ -765,7 +768,7 @@ FAX4J_API int runCLI(int argc,const char* argv[])
 			else if(strcmp(argument,"-job")==0)
 			{
 				faxJobIDStr=value;
-				faxJobID=atoi(faxJobIDStr);
+				faxJobID=static_cast<DWORD>(atoi(faxJobIDStr));
 			}
 			else if(strcmp(argument,"-target_address")==0)
 			{
@@ -810,7 +813,7 @@ FAX4J_API int runCLI(int argc,const char* argv[])
 		if(actionType!=NULL)
 		{
 			bool validAction=true;
-			char* status=NULL;
+			const char* status=NULL;
 			logDebug("Handling specific fax action.");
 			if(strcmp(actionType,"submit")==0)
 			{
@@ -844,7 +847,7 @@ FAX4J_API int runCLI(int argc,const char* argv[])
 
 			if(validAction)
 			{
-				char* errorMessage=getLastErrorMessageDLL();
+				const char* errorMessage=getLastErrorMessageDLL();
 				donePrinted=true;
 				if(errorMessage==NULL)
 				{
@@ -854,7 +857,7 @@ FAX4J_API int runCLI(int argc,const char* argv[])
 					//print output
 					if(strcmp(actionType,"submit")==0)
 					{
-						printf("fax.job.id=%d\n",faxJobID);
+						printf("fax.job.id=%lu\n",faxJobID);
 					}
 					else if(strcmp(actionType,"getstatus")==0)
 					{

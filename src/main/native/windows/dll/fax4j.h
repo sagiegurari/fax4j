@@ -38,11 +38,11 @@ struct Response
 	/**The fax job ID*/
 	DWORD faxJobID;
 	/**General value*/
-	char* value;
+	const char* value;
 	/**The error code*/
-	int errorCode;
+	DWORD errorCode;
 	/**The error message*/
-	char* errorMessage;
+	const char* errorMessage;
 };
 
 /**
@@ -69,7 +69,7 @@ FAX4J_API void logDebug(char* message);
  * @param 	errorMessage
  * 			The error message
  */
-FAX4J_API void logDebug(int errorCode,char* errorMessage);
+FAX4J_API void logDebug(DWORD errorCode,const char* errorMessage);
 
 /**
  * Logs the debug message.
@@ -155,7 +155,7 @@ FAX4J_API Response getFaxJobStatusNative(LPCTSTR serverName,DWORD faxJobID);
  *
  * @return	The last error message
  */
-FAX4J_API char* getLastErrorMessageDLL();
+FAX4J_API const char* getLastErrorMessageDLL();
 
 /**
  * This function will submit a new fax job.
@@ -216,7 +216,7 @@ FAX4J_API void cancelFaxJobDLL(char* serverName,DWORD faxJobID);
  * 			The fax job ID
  * @return	The response object
  */
-FAX4J_API char* getFaxJobStatusDLL(char* serverName,DWORD faxJobID);
+FAX4J_API const char* getFaxJobStatusDLL(char* serverName,DWORD faxJobID);
 
 /**
  * This is the command line interface to the fax4j.dll fax capabilities.

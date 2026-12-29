@@ -55,7 +55,7 @@ import org.fax4j.spi.AbstractFax4JClientSpi;
  * <ul>
  * <li>This SPI will only work on Windows OS (windows 2000 and up).
  * <li>See windows fax/tapi limitations.
- * <li>JNI only supported on 32 bit JVMs (Windows OS can be 64 bit).
+ * <li>JNI requires a native library matching the JVM architecture.
  * </ul>
  * <br>
  * <b>Dependencies:</b><br>

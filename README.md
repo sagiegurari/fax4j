@@ -75,13 +75,9 @@ You can see more examples and a tutorial at: [javadocs](https://sagiegurari.gith
 
 ## Building from Sources
 
-The fax4j library comes with a maven pom.xml which can be used to build the Java layer of the library.
-<br>
-On windows, the fax4j.dll will also be built, therefore the path for the msbuild.exe (in the .NET installation) must be set.
-<br>
-While this library supports java 1.5 and up, the build process of this library (not of depended libraries) require java 5/6.
-<br>
-However building this library from source is not required as it provide many extension capabilities via configuration.
+Building requires Java 17 or newer and Maven. On Windows, install CMake and Visual Studio 2022 with the C++ desktop workload, then run `build_windows.bat`. Maven builds the JNI DLL for both `x64` and `Win32` using the Visual Studio 17 2022 generator and Release configuration. The native builds use the static MSVC runtime.
+
+The jar contains `org/fax4j/spi/windows/native/windows/x86_64/fax4j.dll` and `org/fax4j/spi/windows/native/windows/x86/fax4j.dll`. The Windows executable remains Win32 and uses the Win32 DLL.
 
 ### Publishing
 
@@ -91,9 +87,9 @@ The Publish workflow stages releases to the Maven Central Portal with automatic 
 * `MAVEN_GPG_PRIVATE_KEY`: the ASCII-armored private signing key.
 * `MAVEN_GPG_PASSPHRASE`: its passphrase.
 
-Register the signing public key with a public keyserver and configure the Portal namespace before publishing. The Windows job builds the existing native DLL and executable and passes them to the Linux release job, which verifies that both are present in the signed main jar before deployment.
+Register the signing public key with a public keyserver and configure the Portal namespace before publishing. The Windows job builds both native DLLs and the Win32 executable and passes them to the Linux release job, which verifies that all three are present in the signed main jar before deployment.
 
-To check packaging and signing without uploading or Central credentials, place the Windows-built `fax4j.dll` and `fax4j.exe` in a directory outside `target`, configure a local GPG signing key and agent, then run:
+To check packaging and signing without uploading or Central credentials, place the Windows-built files in a directory outside `target`, with `fax4j.exe`, `native/windows/x86/fax4j.dll`, and `native/windows/x86_64/fax4j.dll` relative to that directory. Configure a local GPG signing key and agent, then run:
 
 ```sh
 mvn -B -Prelease -Dfax4j.native.dir=/absolute/path/to/native-files clean verify

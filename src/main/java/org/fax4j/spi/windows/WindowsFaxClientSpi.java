@@ -170,9 +170,6 @@ public class WindowsFaxClientSpi extends AbstractAdapterFaxClientSpi {
             useJNI = Boolean.parseBoolean(useJNIStr);
         }
 
-        // extract native resources
-        WindowsFaxClientSpiHelper.extractNativeResources();
-
         if (useJNI) {
             // load native library
             WindowsFaxClientSpiHelper.loadNativeLibrary(logger);

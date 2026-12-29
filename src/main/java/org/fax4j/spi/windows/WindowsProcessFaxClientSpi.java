@@ -199,13 +199,15 @@ public class WindowsProcessFaxClientSpi extends ProcessFaxClientSpi {
         // initialize
         super.initializeImpl();
 
-        // get temporary directory
-        File directory = IOHelper.getFax4jInternalTemporaryDirectory();
-
-        // get exe path
+        // get the bundled executable and its Win32 DLL
+        try {
+            WindowsFaxClientSpiHelper.extractNativeResources();
+        } catch (FaxException exception) {
+            this.getLogger().logError(new Object[] { "Unable to extract bundled Windows executable." }, exception);
+        }
         String fax4jExe = Fax4jExeConstants.FAX4J_EXE.toString();
-        File exeFile = new File(directory, fax4jExe);
-        if (exeFile.exists()) {
+        File exeFile = WindowsFaxClientSpiHelper.getExecutableFile();
+        if (exeFile != null) {
             this.fax4jExecutableFileLocation = exeFile.getPath();
         } else {
             exeFile = IOHelper.getFileFromNativePath(fax4jExe);

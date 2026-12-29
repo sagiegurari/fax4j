@@ -65,7 +65,7 @@ const char* getString(JNIEnv* jniEnv,jstring javaString)
  * 			The C char array
  * @return	The java string
  */
-jstring createString(JNIEnv* jniEnv,char* charArray)
+jstring createString(JNIEnv* jniEnv,const char* charArray)
 {
 	if(charArray==NULL)
 	{
@@ -114,7 +114,7 @@ void throwException(JNIEnv* jniEnv,Response response)
 	jclass classDefinition=jniEnv->FindClass("org/fax4j/FaxException");
 
 	//get error message
-	char* errorMessage=response.errorMessage;
+	const char* errorMessage=response.errorMessage;
 
 	//throw exception
 	jniEnv->ThrowNew(classDefinition,errorMessage);
@@ -130,7 +130,7 @@ void throwException(JNIEnv* jniEnv,Response response)
  * @param 	debugMode
  * 			True to print debug messages, otherwise false
  */
-JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_setDebugModeNative(JNIEnv* jniEnv,jclass classDefinition,jboolean debugMode)
+JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_setDebugModeNative(JNIEnv*,jclass,jboolean debugMode)
 {
 	bool debug=false;
 	if(debugMode)
@@ -162,7 +162,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_setDebu
  * 			Document name
  * @return	The fax job ID (null in case of an error)
  */
-JNIEXPORT jint JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_submitFaxJobNative(JNIEnv* jniEnv,jclass classDefinition,jstring serverName,jstring targetAddress,jstring targetName,jstring senderName,jstring fileName,jstring documentName)
+JNIEXPORT jint JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_submitFaxJobNative(JNIEnv* jniEnv,jclass,jstring serverName,jstring targetAddress,jstring targetName,jstring senderName,jstring fileName,jstring documentName)
 {
 	logDebug("Invoking JNI submitFaxJobNative");
 
@@ -195,7 +195,7 @@ JNIEXPORT jint JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_submitF
 	jint faxJobID=0;
 	if(response.result)
 	{
-		faxJobID=response.faxJobID;
+		faxJobID=static_cast<jint>(response.faxJobID);
 	}
 	else
 	{
@@ -218,7 +218,7 @@ JNIEXPORT jint JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_submitF
  * @param 	faxJobID
  * 			The fax job ID
  */
-JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_suspendFaxJobNative(JNIEnv* jniEnv,jclass classDefinition,jstring serverName,jint faxJobID)
+JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_suspendFaxJobNative(JNIEnv* jniEnv,jclass,jstring serverName,jint faxJobID)
 {
 	logDebug("Invoking JNI suspendFaxJobNative");
 
@@ -226,7 +226,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_suspend
 	logDebug("Converting java data types to C data types.");
 	const char* cConstServerName=getString(jniEnv,serverName);
 	LPCTSTR cServerName=convertToStr(cConstServerName);
-	DWORD cFaxJobID=faxJobID;
+	DWORD cFaxJobID=static_cast<DWORD>(faxJobID);
 
 	//suspend fax job
 	Response response=suspendFaxJobNative(cServerName,cFaxJobID);
@@ -253,7 +253,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_suspend
  * @param 	faxJobID
  * 			The fax job ID
  */
-JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_resumeFaxJobNative(JNIEnv* jniEnv,jclass classDefinition,jstring serverName,jint faxJobID)
+JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_resumeFaxJobNative(JNIEnv* jniEnv,jclass,jstring serverName,jint faxJobID)
 {
 	logDebug("Invoking JNI resumeFaxJobNative");
 
@@ -261,7 +261,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_resumeF
 	logDebug("Converting java data types to C data types.");
 	const char* cConstServerName=getString(jniEnv,serverName);
 	LPCTSTR cServerName=convertToStr(cConstServerName);
-	DWORD cFaxJobID=faxJobID;
+	DWORD cFaxJobID=static_cast<DWORD>(faxJobID);
 
 	//resume fax job
 	Response response=resumeFaxJobNative(cServerName,cFaxJobID);
@@ -288,7 +288,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_resumeF
  * @param 	faxJobID
  * 			The fax job ID
  */
-JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_cancelFaxJobNative(JNIEnv* jniEnv,jclass classDefinition,jstring serverName,jint faxJobID)
+JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_cancelFaxJobNative(JNIEnv* jniEnv,jclass,jstring serverName,jint faxJobID)
 {
 	logDebug("Invoking JNI cancelFaxJobNative");
 
@@ -296,7 +296,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_cancelF
 	logDebug("Converting java data types to C data types.");
 	const char* cConstServerName=getString(jniEnv,serverName);
 	LPCTSTR cServerName=convertToStr(cConstServerName);
-	DWORD cFaxJobID=faxJobID;
+	DWORD cFaxJobID=static_cast<DWORD>(faxJobID);
 
 	//cancel fax job
 	Response response=cancelFaxJobNative(cServerName,cFaxJobID);
@@ -324,7 +324,7 @@ JNIEXPORT void JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_cancelF
  * 			The fax job ID
  * @return	The fax job status
  */
-JNIEXPORT jstring JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getFaxJobStatusNative(JNIEnv* jniEnv,jclass classDefinition,jstring serverName,jint faxJobID)
+JNIEXPORT jstring JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getFaxJobStatusNative(JNIEnv* jniEnv,jclass,jstring serverName,jint faxJobID)
 {
 	logDebug("Invoking JNI getFaxJobStatusNative");
 
@@ -332,7 +332,7 @@ JNIEXPORT jstring JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getF
 	logDebug("Converting java data types to C data types.");
 	const char* cConstServerName=getString(jniEnv,serverName);
 	LPCTSTR cServerName=convertToStr(cConstServerName);
-	DWORD cFaxJobID=faxJobID;
+	DWORD cFaxJobID=static_cast<DWORD>(faxJobID);
 
 	//cancel fax job
 	Response response=getFaxJobStatusNative(cServerName,cFaxJobID);
@@ -347,7 +347,7 @@ JNIEXPORT jstring JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getF
 	}
 
 	//get value
-	char* statusCharArray=response.value;
+	const char* statusCharArray=response.value;
 
 	//create string
 	jstring status=createString(jniEnv,statusCharArray);
