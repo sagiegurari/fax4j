@@ -1,0 +1,134 @@
+name: Release Assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach the full zip to (for example v0.46.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-assets-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  CLICOLOR_FORCE: 1
+  RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  build-full-zip:
+    name: Build and attach full zip
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Validate tag matches project version
+        shell: pwsh
+        run: |
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$') {
+            throw "Invalid release tag: $tag"
+          }
+          $version = $tag.Substring(1)
+          [xml]$pom = Get-Content pom.xml
+          $pomVersion = $pom.project.version
+          if ($pomVersion -ne $version) {
+            throw "Tag version $version does not match pom version $pomVersion"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Building fax4j-$version-full.zip from $tag"
+      - name: Build with Maven
+        run: mvn -B clean install site
+      # The site reports leave apidocs with an old JXR stylesheet/script and
+      # without the Javadoc resources directory, so regenerate the Javadocs
+      # directly after site generation to restore the correct CSS/JS paths.
+      - name: Regenerate Javadocs with correct stylesheet paths
+        run: mvn -B javadoc:javadoc javadoc:test-javadoc
+      - name: Fix Javadoc stylesheet paths
+        shell: pwsh
+        run: |
+          foreach ($docs in @('apidocs', 'testapidocs', 'xref', 'testxref', 'xref-test')) {
+            $dir = "target/site/$docs"
+            if (Test-Path $dir) {
+              # The JDK stylesheet imports resources/fonts/dejavu.css but the
+              # JDK ships no fonts, so provide an empty file to avoid a 404.
+              New-Item -ItemType Directory -Force "$dir/resources/fonts" | Out-Null
+              New-Item -ItemType File -Force "$dir/resources/fonts/dejavu.css" | Out-Null
+            }
+          }
+          foreach ($docs in @('apidocs', 'testapidocs')) {
+            if (-not (Select-String -Quiet -SimpleMatch '.top-nav' "target/site/$docs/stylesheet.css")) {
+              throw "Unexpected stylesheet in target/site/$docs/stylesheet.css"
+            }
+            if (-not (Select-String -Quiet -SimpleMatch 'loadScripts' "target/site/$docs/script.js")) {
+              throw "Unexpected script in target/site/$docs/script.js"
+            }
+          }
+      - name: Rebuild full zip with fixed site
+        run: mvn -B assembly:single
+      - name: Verify full zip
+        shell: pwsh
+        run: |
+          $version = $env:VERSION
+          $zip = "target/fax4j-$version-full.zip"
+          if (-not (Test-Path $zip)) {
+            throw "Missing $zip"
+          }
+          $entries = jar tf $zip
+          $expectedJar = "fax4j-$version/lib/fax4j-$version.jar"
+          if ($entries -notcontains $expectedJar) {
+            throw "Missing $expectedJar in $zip"
+          }
+          if (-not ($entries | Where-Object { $_ -like '*/apidocs/stylesheet.css' })) {
+            throw "Missing apidocs stylesheet in $zip"
+          }
+          if (-not ($entries | Where-Object { $_ -like '*/apidocs/resources/fonts/dejavu.css' })) {
+            throw "Missing apidocs dejavu.css in $zip"
+          }
+          $extractDir = Join-Path $env:RUNNER_TEMP 'fax4j-full-zip'
+          if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }
+          Expand-Archive $zip $extractDir
+          $jar = Join-Path $extractDir "fax4j-$version/lib/fax4j-$version.jar"
+          $jarEntries = jar tf $jar
+          if (-not ($jarEntries | Where-Object { $_ -like '*.dll' })) {
+            throw "No Windows DLL found in $expectedJar"
+          }
+          if (-not ($jarEntries | Where-Object { $_ -like '*.exe' })) {
+            throw "No Windows executable found in $expectedJar"
+          }
+          Get-Item $zip | Format-List Name, Length
+          Get-FileHash $zip -Algorithm SHA256 | Format-List
+      - name: Upload full zip artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fax4j-${{ env.VERSION }}-full
+          path: target/fax4j-${{ env.VERSION }}-full.zip
+          if-no-files-found: error
+      - name: Attach full zip to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "target/fax4j-$env:VERSION-full.zip"
+          gh release upload $env:RELEASE_TAG $zip --clobber --repo ${{ github.repository }}
+          $assets = gh release view $env:RELEASE_TAG --repo ${{ github.repository }} --json assets | ConvertFrom-Json
+          $assetName = "fax4j-$env:VERSION-full.zip"
+          if ($assets.assets.name -notcontains $assetName) {
+            throw "Release $env:RELEASE_TAG does not contain $assetName"
+          }
+          Write-Host "Attached $assetName to release $env:RELEASE_TAG"
