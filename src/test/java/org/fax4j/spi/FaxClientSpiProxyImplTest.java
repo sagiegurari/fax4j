@@ -26,7 +26,7 @@ public class FaxClientSpiProxyImplTest {
     @BeforeEach
     public void setUp() {
         this.proxy = new FaxClientSpiProxyImpl();
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+        FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
         this.count = 5;
         FaxClientSpiInterceptor[] interceptors = new FaxClientSpiInterceptor[this.count];
         this.interceptor = new TestFaxClientSpiInterceptor();

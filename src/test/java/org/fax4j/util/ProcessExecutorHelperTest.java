@@ -21,7 +21,7 @@ public class ProcessExecutorHelperTest {
     @Test
     public void executeProcessTest() throws Exception {
         final String command = "echo";
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+        FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
         ProcessOutput processOutput = ProcessExecutorHelper.executeProcess(faxClientSpi, command);
         Assertions.assertNotNull(processOutput);
         Assertions.assertEquals(0, processOutput.getExitCode());

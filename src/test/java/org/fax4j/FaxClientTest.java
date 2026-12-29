@@ -198,10 +198,6 @@ public class FaxClientTest {
         class CloseTrackingFaxClientSpi extends EmptyFaxClientSpi {
             private boolean closed;
 
-            CloseTrackingFaxClientSpi() {
-                super(true);
-            }
-
             @Override
             protected void closeImpl() {
                 this.closed = true;
@@ -209,6 +205,7 @@ public class FaxClientTest {
         }
 
         CloseTrackingFaxClientSpi faxClientSpi = new CloseTrackingFaxClientSpi();
+        faxClientSpi.initializeWithDefaults();
         try (FaxClient faxClient = new FaxClient(faxClientSpi)) {
             Assertions.assertNotNull(faxClient);
         }

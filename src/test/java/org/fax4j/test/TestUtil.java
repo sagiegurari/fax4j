@@ -198,18 +198,23 @@ public final class TestUtil {
         }
 
         /**
-         * This is the class constructor.
+         * Creates a new initialized instance.
          * 
-         * @param init
-         *            True to run the init
+         * @return The initialized SPI
          */
-        public EmptyFaxClientSpi(boolean init) {
-            this();
-            if (init) {
-                Logger logger = new SimpleLogger();
-                logger.setLogLevel(LogLevel.NONE);
-                this.initialize(new HashMap<String, String>(), logger, new FaxJobMonitorImpl());
-            }
+        public static EmptyFaxClientSpi createInitialized() {
+            EmptyFaxClientSpi faxClientSpi = new EmptyFaxClientSpi();
+            faxClientSpi.initializeWithDefaults();
+            return faxClientSpi;
+        }
+
+        /**
+         * Initializes the SPI with an empty configuration and a silent logger.
+         */
+        public void initializeWithDefaults() {
+            Logger logger = new SimpleLogger();
+            logger.setLogLevel(LogLevel.NONE);
+            this.initialize(new HashMap<String, String>(), logger, new FaxJobMonitorImpl());
         }
 
         /**

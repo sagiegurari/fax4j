@@ -40,7 +40,7 @@ public class DefaultProcessExecutorTest {
     @Test
     public void executeProcessValidTest() throws Exception {
         final String command = "echo";
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+        FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
         ProcessOutput processOutput = this.processExecutor.executeProcess(faxClientSpi, command);
         Assertions.assertNotNull(processOutput);
         Assertions.assertEquals(0, processOutput.getExitCode());
@@ -68,7 +68,7 @@ public class DefaultProcessExecutorTest {
     @Test
     public void executeProcessNullCommandTest() throws Exception {
         assertThrows(FaxException.class, () -> {
-            FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+            FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
             this.processExecutor.executeProcess(faxClientSpi, null);
         });
     }
@@ -82,7 +82,7 @@ public class DefaultProcessExecutorTest {
     @Test
     public void executeProcessEmptyCommandTest() throws Exception {
         assertThrows(FaxException.class, () -> {
-            FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+            FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
             this.processExecutor.executeProcess(faxClientSpi, null);
         });
     }
