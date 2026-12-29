@@ -16,12 +16,12 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
-					Migrates JavaMail 1.4.7 to Jakarta Mail API 2.1.5 with Angus Mail 2.0.5 and Jakarta Activation API 2.1.3, requiring integrations to update their mail API dependencies.
+					Migrates JavaMail 1.4.7 to Jakarta Mail API 2.1.5 with Angus Mail 2.0.5 and Jakarta Activation API 2.1.4, requiring integrations to update their mail API dependencies.
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
-					Upgrades Apache Commons HttpClient 3.1 to Apache HttpClient 5.7 and org.json 20211205 to 20261213. Migrates JUnit 4.13.2 tests to JUnit Jupiter 5.14.5, upgrades Mockito 4.11.0 to 5.25.0, removes PowerMock 2.0.9 and legacy mock-javamail. Retains GNU HylaFAX 1.0.3 and RXTX 2.1.7 because Maven Central publishes no later releases. Updates Maven compiler 3.8.1 to 3.16.0, resources 3.2.0 to 3.5.0, jar 3.2.2 to 3.5.1, source 3.2.1 to 3.4.0, javadoc 3.3.2 to 3.12.0, assembly 3.3.0 to 3.8.0, license 2.0.0 to 2.7.1, formatter 2.17.1 to 2.29.0, PMD 3.16.0 to 3.28.0, Nexus staging 1.6.12 to 1.7.0, Surefire 3.5.4 to 3.6.1, project info 3.2.1 to 3.9.0, JXR 3.1.1 to 3.6.0, taglist 3.0.0 to 3.2.3, Clirr 2.8 to 2.9, and AntRun 3.0.0 to 3.2.0. Also updates CI and CodeQL and removes obsolete coverage and static-analysis plugins.
+					Upgrades Apache Commons HttpClient 3.1 to Apache HttpClient 5.7 and org.json 20211205 to 20261213. Migrates JUnit 4.13.2 tests to JUnit Jupiter 5.14.5, upgrades Mockito 4.11.0 to 5.25.0, removes PowerMock 2.0.9 and legacy mock-javamail. Retains GNU HylaFAX 1.0.3 and RXTX 2.1.7 because Maven Central publishes no later releases, and removes the unused GNU HylaFAX utilities dependency. Updates Maven compiler 3.8.1 to 3.16.0, resources 3.2.0 to 3.5.0, jar 3.2.2 to 3.5.1, source 3.2.1 to 3.5.0, javadoc 3.3.2 to 3.12.0, assembly 3.3.0 to 3.8.0, site 3.11.0 to 3.22.0, license 2.0.0 to 2.11.0, formatter 2.17.1 to 2.29.0, PMD 3.16.0 to 3.28.0, Nexus staging 1.6.12 to 1.7.0, Surefire 3.5.4 to 3.7.0, project info 3.2.1 to 3.9.0, JXR 3.1.1 to 3.6.0, taglist 3.0.0 to 3.3.1, Clirr 2.8 to 2.9, AntRun 3.0.0 to 3.2.0, and GPG 3.0.1 to 3.2.8. Pins the clean/install/deploy lifecycle plugins and enforces Maven 3.9.0+. Updates GitHub Actions checkout 2/4 to 7, setup-java 1/4 to 6, upload-artifact 4 to 7, and CodeQL 3 to 4. Removes obsolete coverage and static-analysis plugins.
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="fix">
