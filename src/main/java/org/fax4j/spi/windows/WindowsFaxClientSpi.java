@@ -30,7 +30,8 @@ import org.fax4j.spi.adapter.AbstractAdapterFaxClientSpi;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -84,7 +85,15 @@ public class WindowsFaxClientSpi extends AbstractAdapterFaxClientSpi {
      */
     public enum FaxJobExtendedPropertyConstants {
         /** Document name */
-        DOCUMENT_NAME_PROPERTY_KEY("document.name");
+        DOCUMENT_NAME_PROPERTY_KEY("document.name"),
+        /** Native fax queue status */
+        QUEUE_STATUS_PROPERTY_KEY("windows.queue.status"),
+        /** Native fax queue status code */
+        QUEUE_STATUS_CODE_PROPERTY_KEY("windows.queue.status.code"),
+        /** Native fax device status */
+        DEVICE_STATUS_PROPERTY_KEY("windows.device.status"),
+        /** Native fax device status code */
+        DEVICE_STATUS_CODE_PROPERTY_KEY("windows.device.status.code");
 
         /** The string value */
         private String value;
@@ -168,9 +177,6 @@ public class WindowsFaxClientSpi extends AbstractAdapterFaxClientSpi {
         if (useJNIStr != null) {
             useJNI = Boolean.parseBoolean(useJNIStr);
         }
-
-        // extract native resources
-        WindowsFaxClientSpiHelper.extractNativeResources();
 
         if (useJNI) {
             // load native library

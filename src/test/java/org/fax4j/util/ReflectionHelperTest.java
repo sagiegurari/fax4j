@@ -3,8 +3,10 @@ package org.fax4j.util;
 import java.lang.reflect.Field;
 import org.fax4j.FaxException;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -21,8 +23,8 @@ public class ReflectionHelperTest {
     @Test
     public void getThreadContextClassLoaderTest() throws Exception {
         ClassLoader classLoader = ReflectionHelper.getThreadContextClassLoader();
-        Assert.assertNotNull(classLoader);
-        Assert.assertEquals(Thread.currentThread().getContextClassLoader(), classLoader);
+        Assertions.assertNotNull(classLoader);
+        Assertions.assertEquals(Thread.currentThread().getContextClassLoader(), classLoader);
     }
 
     /**
@@ -35,7 +37,7 @@ public class ReflectionHelperTest {
     public void getTypeValidTest() throws Exception {
         String className = String.class.getName();
         Class<?> type = ReflectionHelper.getType(className);
-        Assert.assertEquals(String.class, type);
+        Assertions.assertEquals(String.class, type);
     }
 
     /**
@@ -44,9 +46,10 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getTypeInvalidTest() throws Exception {
-        ReflectionHelper.getType("abc");
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.getType("abc"));
     }
 
     /**
@@ -58,7 +61,7 @@ public class ReflectionHelperTest {
     @Test
     public void createInstanceViaTypeValidTest() throws Exception {
         Object instance = ReflectionHelper.createInstance(String.class);
-        Assert.assertEquals("", instance);
+        Assertions.assertEquals("", instance);
     }
 
     /**
@@ -67,9 +70,10 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createInstanceViaTypeInvalidTest() throws Exception {
-        ReflectionHelper.createInstance(System.class);
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.createInstance(System.class));
     }
 
     /**
@@ -81,7 +85,7 @@ public class ReflectionHelperTest {
     @Test
     public void createInstanceViaClassNameValidTest() throws Exception {
         Object instance = ReflectionHelper.createInstance(String.class.getName());
-        Assert.assertEquals("", instance);
+        Assertions.assertEquals("", instance);
     }
 
     /**
@@ -90,9 +94,10 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createInstanceViaClassNameInvalidTest() throws Exception {
-        ReflectionHelper.createInstance("abc");
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.createInstance("abc"));
     }
 
     /**
@@ -104,8 +109,8 @@ public class ReflectionHelperTest {
     @Test
     public void invokeMethodValidTest() throws Exception {
         Object output = ReflectionHelper.invokeMethod(String.class, "123", "substring",
-                new Class[] { int.class, int.class }, new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
-        Assert.assertEquals("2", output);
+                new Class<?>[] { int.class, int.class }, new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
+        Assertions.assertEquals("2", output);
     }
 
     /**
@@ -114,10 +119,11 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void invokeMethodNoSuchMethodTest() throws Exception {
-        ReflectionHelper.invokeMethod(String.class, "123", "not_found", new Class[] { int.class, int.class },
-                new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.invokeMethod(String.class, "123", "not_found", new Class<?>[]{int.class, int.class},
+                    new Object[]{Integer.valueOf(1), Integer.valueOf(2)}));
     }
 
     /**
@@ -126,10 +132,11 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void invokeMethodErrorInMethodTest() throws Exception {
-        ReflectionHelper.invokeMethod(String.class, null, "substring", new Class[] { int.class, int.class },
-                new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.invokeMethod(String.class, null, "substring", new Class<?>[]{int.class, int.class},
+                    new Object[]{Integer.valueOf(1), Integer.valueOf(2)}));
     }
 
     /**
@@ -141,7 +148,7 @@ public class ReflectionHelperTest {
     @Test
     public void getFieldValidTest() throws Exception {
         Field field = ReflectionHelper.getField(TestUtil.PrivateObject.class, "counter");
-        Assert.assertNotNull(field);
+        Assertions.assertNotNull(field);
     }
 
     /**
@@ -150,8 +157,9 @@ public class ReflectionHelperTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFieldInvalidTest() throws Exception {
-        ReflectionHelper.getField(String.class, "not_found");
+        assertThrows(FaxException.class, () ->
+            ReflectionHelper.getField(String.class, "not_found"));
     }
 }

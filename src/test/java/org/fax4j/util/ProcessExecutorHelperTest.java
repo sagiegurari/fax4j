@@ -3,8 +3,8 @@ package org.fax4j.util;
 import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -21,10 +21,10 @@ public class ProcessExecutorHelperTest {
     @Test
     public void executeProcessTest() throws Exception {
         final String command = "echo";
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+        FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
         ProcessOutput processOutput = ProcessExecutorHelper.executeProcess(faxClientSpi, command);
-        Assert.assertNotNull(processOutput);
-        Assert.assertEquals(0, processOutput.getExitCode());
-        Assert.assertNotNull(processOutput.getOutputText());
+        Assertions.assertNotNull(processOutput);
+        Assertions.assertEquals(0, processOutput.getExitCode());
+        Assertions.assertNotNull(processOutput.getOutputText());
     }
 }

@@ -2,23 +2,23 @@ package org.fax4j.bridge.email;
 
 import java.io.File;
 import java.util.HashMap;
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
-import javax.activation.FileDataSource;
-import javax.mail.Address;
-import javax.mail.BodyPart;
-import javax.mail.Message;
-import javax.mail.Multipart;
-import javax.mail.Session;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
+import jakarta.activation.DataHandler;
+import jakarta.activation.DataSource;
+import jakarta.activation.FileDataSource;
+import jakarta.mail.Address;
+import jakarta.mail.BodyPart;
+import jakarta.mail.Message;
+import jakarta.mail.Multipart;
+import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeBodyPart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.mail.internet.MimeMultipart;
 import org.fax4j.bridge.FileInfo;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -39,7 +39,7 @@ public class DefaultMailMessageParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.parser = new DefaultMailMessageParser();
         this.parser.initialize(new HashMap<String, String>());
@@ -69,8 +69,8 @@ public class DefaultMailMessageParserTest {
     @Test
     public void getTargetAddressValidTest() throws Exception {
         String output = this.parser.getTargetAddress(this.message);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("123456789", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("123456789", output);
     }
 
     /**
@@ -83,7 +83,7 @@ public class DefaultMailMessageParserTest {
     public void getTargetAddressEmptyAddressTest() throws Exception {
         this.message.setSubject("fax:");
         String output = this.parser.getTargetAddress(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -96,7 +96,7 @@ public class DefaultMailMessageParserTest {
     public void getTargetAddressInvalidAddressTest() throws Exception {
         this.message.setSubject("123");
         String output = this.parser.getTargetAddress(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -109,7 +109,7 @@ public class DefaultMailMessageParserTest {
     public void getTargetAddressNullAddressTest() throws Exception {
         this.message.setSubject(null);
         String output = this.parser.getTargetAddress(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -122,7 +122,7 @@ public class DefaultMailMessageParserTest {
     public void getTargetAddressEmptyStringAddressTest() throws Exception {
         this.message.setSubject("");
         String output = this.parser.getTargetAddress(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -134,8 +134,8 @@ public class DefaultMailMessageParserTest {
     @Test
     public void getSenderEmailValidTest() throws Exception {
         String output = this.parser.getSenderEmail(this.message);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("test@test.test", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("test@test.test", output);
     }
 
     /**
@@ -149,8 +149,8 @@ public class DefaultMailMessageParserTest {
         this.message.addFrom(new InternetAddress[] { new InternetAddress("test1@test.test"),
                 new InternetAddress("test2@test.test") });
         String output = this.parser.getSenderEmail(this.message);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("test@test.test", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("test@test.test", output);
     }
 
     /**
@@ -163,7 +163,7 @@ public class DefaultMailMessageParserTest {
     public void getSenderEmailNullFromTest() throws Exception {
         this.message.setFrom(null);
         String output = this.parser.getSenderEmail(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -177,7 +177,7 @@ public class DefaultMailMessageParserTest {
         this.message.setFrom(null);
         this.message.addFrom(new Address[0]);
         String output = this.parser.getSenderEmail(this.message);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -189,8 +189,8 @@ public class DefaultMailMessageParserTest {
     @Test
     public void getFileInfoValidTest() throws Exception {
         FileInfo output = this.parser.getFileInfo(this.message);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(this.fileName, output.getName());
-        Assert.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output.getContent());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(this.fileName, output.getName());
+        Assertions.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output.getContent());
     }
 }

@@ -4,9 +4,9 @@ import java.util.Properties;
 import org.fax4j.spi.process.ProcessOutputValidator;
 import org.fax4j.spi.windows.WindowsProcessOutputValidator;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -23,7 +23,7 @@ public class LinuxFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.linux.submit.template.command", "echo");
@@ -42,8 +42,8 @@ public class LinuxFaxClientSpiTest {
     @Test
     public void getPropertyPartTest() throws Exception {
         String output = this.faxClientSpi.getPropertyPart();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("linux", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("linux", output);
     }
 
     /**
@@ -55,7 +55,7 @@ public class LinuxFaxClientSpiTest {
     @Test
     public void getProcessOutputValidatorTest() throws Exception {
         ProcessOutputValidator output = this.faxClientSpi.getProcessOutputValidator();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(WindowsProcessOutputValidator.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(WindowsProcessOutputValidator.class, output.getClass());
     }
 }

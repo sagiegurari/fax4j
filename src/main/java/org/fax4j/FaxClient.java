@@ -1,5 +1,6 @@
 package org.fax4j;
 
+import java.io.IOException;
 import org.fax4j.common.FaxClientActions;
 import org.fax4j.common.Logger;
 import org.fax4j.spi.FaxClientSpi;
@@ -51,7 +52,8 @@ import org.fax4j.spi.FaxClientSpi;
  * Below table describes the configuration values relevant for this class, for SPI specific configuration, see the
  * relevant SPI class javadoc.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -133,7 +135,7 @@ import org.fax4j.spi.FaxClientSpi;
  * @version 1.08
  * @since 0.1
  */
-public class FaxClient implements FaxClientActions {
+public class FaxClient implements FaxClientActions, AutoCloseable {
     /** The fax client SPI */
     private final FaxClientSpi FAX_CLIENT_SPI;
 
@@ -225,6 +227,25 @@ public class FaxClient implements FaxClientActions {
      */
     public void cancelFaxJob(FaxJob faxJob) {
         this.FAX_CLIENT_SPI.cancelFaxJob(faxJob);
+    }
+
+    /**
+     * Releases resources held by the fax client SPI.
+     *
+     * @throws IOException
+     *             If a resource could not be released
+     */
+    @Override
+    public void close() throws IOException {
+        if (this.FAX_CLIENT_SPI instanceof AutoCloseable closeable) {
+            try {
+                closeable.close();
+            } catch (IOException exception) {
+                throw exception;
+            } catch (Exception exception) {
+                throw new IOException("Unable to close fax client resources.", exception);
+            }
+        }
     }
 
     /**

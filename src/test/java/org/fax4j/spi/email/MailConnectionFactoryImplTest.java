@@ -3,9 +3,9 @@ package org.fax4j.spi.email;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.Connection;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -22,9 +22,9 @@ public class MailConnectionFactoryImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
-        this.connectionFactory = new MailConnectionFactoryImpl();
+        this.connectionFactory = new TestUtil.TestMailConnectionFactory();
 
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.mail.address.template", "abc");
@@ -48,9 +48,9 @@ public class MailConnectionFactoryImplTest {
     @Test
     public void createConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
+        Assertions.assertNotNull(holder);
     }
 
     /**
@@ -62,9 +62,9 @@ public class MailConnectionFactoryImplTest {
     @Test
     public void releaseConnectionTest() throws Exception {
         Connection<MailResourcesHolder> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         MailResourcesHolder holder = connection.getResource();
-        Assert.assertNotNull(holder);
+        Assertions.assertNotNull(holder);
         this.connectionFactory.releaseConnection(connection);
     }
 }

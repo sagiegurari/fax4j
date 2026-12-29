@@ -1,18 +1,22 @@
 package org.fax4j.spi.mac;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.common.FaxActionType;
 import org.fax4j.spi.AbstractFax4JClientSpi;
 import org.fax4j.spi.process.ExitCodeProcessOutputValidator;
 import org.fax4j.spi.process.ProcessOutputValidator;
-import org.fax4j.util.ProcessExecutorHelper;
+import org.fax4j.util.IOHelper.OutputReadThread;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.fax4j.util.SpiUtil;
 
 /**
  * This class implements the fax client service provider interface.<br>
- * This implementation will proxy the requests to mac native fax commands.<br>
+ * This implementation submits to a configured CUPS IPP FaxOut queue. The queue must support the
+ * phone option; an ordinary print queue is not a fax service.<br>
  * <br>
  * The configuration of the fax4j framework is made up of 3 layers.<br>
  * The configuration is based on simple properties.<br>
@@ -27,11 +31,15 @@ import org.fax4j.util.SpiUtil;
  * fax client.<br>
  * These properties enable to override the configuration of the lower 2 layers.<br>
  * <br>
+ * Submission requires a compatible queue and does not confirm fax delivery. Target names are not transmitted.
+ * The configured process executor is not used by this SPI; arguments are passed directly to the process.
+ * The command must name one executable and each configured parameter must be a single argument.<br>
  * <b>SPI Status (Draft, Beta, Stable): </b>Beta<br>
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -74,13 +82,6 @@ import org.fax4j.util.SpiUtil;
  * <td>phone</td>
  * <td>false</td>
  * </tr>
- * <tr>
- * <td>org.fax4j.spi.mac.fax.to.parameter</td>
- * <td>The fax to parameter</td>
- * <td>faxTo</td>
- * <td>faxTo</td>
- * <td>false</td>
- * </tr>
  * </table>
  * <br>
  * <b>Limitations:</b><br>
@@ -104,8 +105,6 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
     private String generalParameters;
     /** The phone parameter */
     private String phoneParameter;
-    /** The fax to parameter */
-    private String faxToParameter;
     /** The process output validator */
     private ProcessOutputValidator processOutputValidator;
 
@@ -138,7 +137,7 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
         /** The phone parameter default value */
         PHONE_PARAMETER_DEFAULT_VALUE("phone"),
         /** The fax to parameter default value */
-        FAX_TO_PARAMETER_DEFAULT_VALUE("faxTo");
+        FAX_TO_PARAMETER_DEFAULT_VALUE("");
 
         /** The string value */
         private String value;
@@ -204,12 +203,10 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
         if (this.phoneParameter == null) {
             this.phoneParameter = FaxClientSpiConfigurationConstants.PHONE_PARAMETER_DEFAULT_VALUE.toString();
         }
-        this.faxToParameter = this
-                .getConfigurationValue(FaxClientSpiConfigurationConstants.FAX_TO_PARAMETER_PROPERTY_KEY);
-        if (this.faxToParameter == null) {
-            this.faxToParameter = FaxClientSpiConfigurationConstants.FAX_TO_PARAMETER_DEFAULT_VALUE.toString();
+        if (this.submitCommand.isBlank() || !this.printQueueParameter.matches("\\S+")
+                || !this.generalParameters.matches("\\S+") || !this.phoneParameter.matches("[A-Za-z][A-Za-z0-9_.-]*")) {
+            throw new FaxException("CUPS command must be an executable and each configured parameter a single argument.");
         }
-
         // init process output validator
         this.processOutputValidator = this.createMacProcessOutputValidator();
     }
@@ -234,11 +231,7 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
      */
     @Override
     protected void submitFaxJobImpl(FaxJob faxJob) {
-        // create command
-        String command = this.createSubmitFaxCommand(faxJob);
-
-        // execute process
-        this.executeProcess(command, FaxActionType.SUBMIT_FAX_JOB);
+        this.executeProcess(this.createSubmitFaxCommand(faxJob), FaxActionType.SUBMIT_FAX_JOB);
     }
 
     /**
@@ -248,39 +241,20 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
      *            The fax job object containing the needed information
      * @return The command
      */
-    protected String createSubmitFaxCommand(FaxJob faxJob) {
-        // init buffer
-        StringBuilder buffer = new StringBuilder();
-
-        // create command
-        buffer.append(this.submitCommand);
-        buffer.append(" ");
-        buffer.append(this.printQueueParameter);
-        buffer.append(" ");
-        buffer.append(this.printQueueName);
-        buffer.append(" ");
-        buffer.append(this.generalParameters);
-        buffer.append(" ");
-        buffer.append(this.phoneParameter);
-        buffer.append("=");
-        buffer.append(faxJob.getTargetAddress());
-        String targetName = faxJob.getTargetName();
-        if (targetName != null && targetName.length() > 0) {
-            buffer.append(" ");
-            buffer.append(this.faxToParameter);
-            buffer.append("=\"");
-            targetName = SpiUtil.urlEncode(targetName);
-            buffer.append(targetName);
-            buffer.append("\"");
+    protected List<String> createSubmitFaxCommand(FaxJob faxJob) {
+        if (this.printQueueName == null || !this.printQueueName.matches("[A-Za-z0-9_][A-Za-z0-9_.-]*")) {
+            throw new FaxException("Invalid CUPS fax queue name.");
         }
-        buffer.append(" \"");
-        buffer.append(faxJob.getFilePath());
-        buffer.append("\"");
-
-        // get command
-        String command = buffer.toString();
-
-        return command;
+        String phone = faxJob == null ? null : faxJob.getTargetAddress();
+        if (phone == null || !phone.matches("[0-9+().#*pw-]+") || !phone.matches(".*[0-9].*")) {
+            throw new FaxException("Invalid fax destination phone number.");
+        }
+        String path = faxJob.getFilePath();
+        if (path == null || path.isBlank() || !new File(path).isFile() || !new File(path).canRead()) {
+            throw new FaxException("Fax document must be a readable regular file.");
+        }
+        return Arrays.asList(this.submitCommand, this.printQueueParameter, this.printQueueName,
+                this.generalParameters, this.phoneParameter + "=" + phone, "--", path);
     }
 
     /**
@@ -292,13 +266,28 @@ public class MacFaxClientSpi extends AbstractFax4JClientSpi {
      *            The fax action type
      * @return The process output
      */
-    protected ProcessOutput executeProcess(String command, FaxActionType faxActionType) {
-        // execute process
-        ProcessOutput processOutput = ProcessExecutorHelper.executeProcess(this, command);
-
-        // validate process output
-        this.processOutputValidator.validateProcessOutput(this, processOutput, faxActionType);
-
-        return processOutput;
+    protected ProcessOutput executeProcess(List<String> command, FaxActionType faxActionType) {
+        Process process = null;
+        try {
+            process = new ProcessBuilder(command).start();
+            OutputReadThread output = new OutputReadThread(process.getInputStream());
+            OutputReadThread error = new OutputReadThread(process.getErrorStream());
+            output.start();
+            error.start();
+            int exitCode = process.waitFor();
+            output.join();
+            error.join();
+            ProcessOutput result = new ProcessOutput(output.getText(), error.getText(), exitCode);
+            this.processOutputValidator.validateProcessOutput(this, result, faxActionType);
+            return result;
+        } catch (IOException exception) {
+            throw new FaxException("Unable to start CUPS fax submission.", exception);
+        } catch (InterruptedException exception) {
+            if (process != null) {
+                process.destroyForcibly();
+            }
+            Thread.currentThread().interrupt();
+            throw new FaxException("CUPS fax submission interrupted.", exception);
+        }
     }
 }

@@ -7,8 +7,8 @@ import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.spi.java4less.RFaxFaxClientSpi.FaxJobExtendedPropertyConstants;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.IOHelper;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -25,7 +25,7 @@ public class RFaxFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.rfax.port.name", "COM1");

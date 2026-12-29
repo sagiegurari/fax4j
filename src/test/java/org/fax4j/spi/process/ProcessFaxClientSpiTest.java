@@ -8,9 +8,11 @@ import org.fax4j.common.FaxActionType;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -31,7 +33,7 @@ public class ProcessFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         final String commandPrefix = "echo ";
 
@@ -75,8 +77,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void getPropertyPartTest() throws Exception {
         String output = this.faxClientSpi.getPropertyPart();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("process", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("process", output);
     }
 
     /**
@@ -88,8 +90,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void createSubmitFaxJobProcessCommandTest() throws Exception {
         String output = this.faxClientSpi.createSubmitFaxJobProcessCommand(this.faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.endsWith("submit" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.endsWith("submit" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
     }
 
     /**
@@ -101,8 +103,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void createSuspendFaxJobProcessCommandTest() throws Exception {
         String output = this.faxClientSpi.createSuspendFaxJobProcessCommand(this.faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.endsWith("suspend" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.endsWith("suspend" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
     }
 
     /**
@@ -114,8 +116,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void createResumeFaxJobProcessCommandTest() throws Exception {
         String output = this.faxClientSpi.createResumeFaxJobProcessCommand(this.faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.endsWith("resume" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.endsWith("resume" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
     }
 
     /**
@@ -127,8 +129,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void createCancelFaxJobProcessCommandTest() throws Exception {
         String output = this.faxClientSpi.createCancelFaxJobProcessCommand(this.faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.endsWith("cancel" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.endsWith("cancel" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
     }
 
     /**
@@ -140,8 +142,8 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void createGetStatusFaxJobProcessCommandTest() throws Exception {
         String output = this.faxClientSpi.createGetStatusFaxJobProcessCommand(this.faxJob);
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.endsWith("get.status" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.endsWith("get.status" + ProcessFaxClientSpiTest.COMMAND_SUFFIX));
     }
 
     /**
@@ -150,9 +152,10 @@ public class ProcessFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void executeProcessEmptyCommandTest() throws Exception {
-        this.faxClientSpi.executeProcess(this.faxJob, null, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () ->
+            this.faxClientSpi.executeProcess(this.faxJob, null, FaxActionType.SUBMIT_FAX_JOB));
     }
 
     /**
@@ -165,8 +168,8 @@ public class ProcessFaxClientSpiTest {
     public void getFaxJobStatusTest() throws Exception {
         ProcessOutput processOutput = new ProcessOutput("", "", 0);
         FaxJobStatus output = this.faxClientSpi.getFaxJobStatus(processOutput);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, output);
     }
 
     /**
@@ -180,9 +183,9 @@ public class ProcessFaxClientSpiTest {
         final String command = "echo";
         ProcessOutput processOutput = this.faxClientSpi.executeProcess(this.faxJob, command,
                 FaxActionType.SUBMIT_FAX_JOB);
-        Assert.assertNotNull(processOutput);
-        Assert.assertEquals(0, processOutput.getExitCode());
-        Assert.assertNotNull(processOutput.getOutputText());
+        Assertions.assertNotNull(processOutput);
+        Assertions.assertEquals(0, processOutput.getExitCode());
+        Assertions.assertNotNull(processOutput.getOutputText());
     }
 
     /**
@@ -238,7 +241,7 @@ public class ProcessFaxClientSpiTest {
     @Test
     public void getFaxJobStatusImplTest() throws Exception {
         FaxJobStatus faxJobStatus = this.faxClientSpi.getFaxJobStatusImpl(this.faxJob);
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 }

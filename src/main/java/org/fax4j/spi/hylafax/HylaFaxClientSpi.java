@@ -4,6 +4,7 @@ import gnu.hylafax.HylaFAXClient;
 import gnu.hylafax.HylaFAXClientProtocol;
 import gnu.hylafax.Job;
 import java.io.Closeable;
+import java.io.IOException;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.spi.AbstractFax4JClientSpi;
@@ -34,7 +35,8 @@ import org.fax4j.util.ReflectionHelper;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -233,23 +235,14 @@ public class HylaFaxClientSpi extends AbstractFax4JClientSpi {
         return client;
     }
 
-    /**
-     * Releases the connection if open.
-     *
-     * @throws Throwable
-     *             Any throwable
-     */
     @Override
-    protected void finalize() throws Throwable {
-        // get reference
+    protected void closeImpl() throws IOException {
         Closeable closeable = this.connection;
+        this.connection = null;
 
         if (closeable != null) {
-            // release connection
             closeable.close();
         }
-
-        super.finalize();
     }
 
     /**

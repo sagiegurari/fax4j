@@ -1,6 +1,7 @@
 package org.fax4j.spi;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -43,7 +44,7 @@ import org.fax4j.common.Logger;
  * @version 1.15
  * @since 0.1
  */
-public abstract class AbstractFaxClientSpi implements FaxClientSpi {
+public abstract class AbstractFaxClientSpi implements FaxClientSpi, AutoCloseable {
     /** The initialized flag */
     private boolean initialized;
     /** The fax client SPI configuration */
@@ -100,6 +101,26 @@ public abstract class AbstractFaxClientSpi implements FaxClientSpi {
 
         // set flag
         this.initialized = false;
+    }
+
+    /**
+     * Releases resources held by this SPI.
+     *
+     * @throws IOException
+     *             If a resource could not be released
+     */
+    @Override
+    public final void close() throws IOException {
+        this.closeImpl();
+    }
+
+    /**
+     * Releases resources held by this SPI.
+     *
+     * @throws IOException
+     *             If a resource could not be released
+     */
+    protected void closeImpl() throws IOException {
     }
 
     /**

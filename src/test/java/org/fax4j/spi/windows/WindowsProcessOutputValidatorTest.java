@@ -6,8 +6,10 @@ import org.fax4j.spi.FaxClientSpi;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -26,7 +28,7 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.validator = new WindowsProcessOutputValidator();
         this.faxClientSpi = TestUtil.createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
@@ -50,10 +52,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputNoFaxOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("abc", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("abc", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -62,10 +66,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputNullMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -74,10 +80,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputEmptyMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=\n", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=\n", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -86,11 +94,13 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputErrorOutputWithMessageTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=MY ERROR\nSOME MESSAGE\n",
-                "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=false\nfax.error=MY ERROR\nSOME MESSAGE\n",
+                    "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -99,10 +109,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputNullOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -111,10 +123,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputEmptyOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("", "err", 0);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("", "err", 0);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -123,10 +137,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidExitCodeTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput("fax.operation.done=true", "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput("fax.operation.done=true", "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -135,10 +151,12 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidNullOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -147,9 +165,11 @@ public class WindowsProcessOutputValidatorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void validateProcessOutputInvalidEmptyOutputTest() throws Exception {
-        ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
-        this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            ProcessOutput processOutput = new ProcessOutput(null, "err", 1);
+            this.validator.validateProcessOutput(this.faxClientSpi, processOutput, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 }

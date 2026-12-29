@@ -26,7 +26,8 @@ import org.fax4j.util.SpiUtil;
  * <br>
  * Below table describes the template parameters.<br>
  * <b>Template Parameters:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Template Parameter</td>
  * <td>Description</td>
@@ -64,7 +65,8 @@ import org.fax4j.util.SpiUtil;
  * In case there is no template defined for a certain fax action, this class will return null. <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>

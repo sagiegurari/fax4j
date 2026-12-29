@@ -3,9 +3,9 @@ package org.fax4j.spi.hylafax;
 import gnu.hylafax.HylaFAXClient;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -22,7 +22,7 @@ public class AbstractHylaFAXClientConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new AbstractHylaFAXClientConnectionFactory() {
             /**
@@ -69,12 +69,12 @@ public class AbstractHylaFAXClientConnectionFactoryTest {
      */
     @Test
     public void initializeTest() throws Exception {
-        Assert.assertEquals("TEST_HOST", this.connectionFactory.host);
-        Assert.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.port));
-        Assert.assertEquals("TEST_USER", this.connectionFactory.userName);
-        Assert.assertEquals("TEST_PASSWORD", this.connectionFactory.password);
-        Assert.assertEquals(Boolean.TRUE, Boolean.valueOf(this.connectionFactory.enableAdminOperations));
-        Assert.assertEquals(Character.valueOf('A'), Character.valueOf(this.connectionFactory.mode));
-        Assert.assertEquals(Character.valueOf('B'), Character.valueOf(this.connectionFactory.type));
+        Assertions.assertEquals("TEST_HOST", this.connectionFactory.host);
+        Assertions.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.port));
+        Assertions.assertEquals("TEST_USER", this.connectionFactory.userName);
+        Assertions.assertEquals("TEST_PASSWORD", this.connectionFactory.password);
+        Assertions.assertEquals(Boolean.TRUE, Boolean.valueOf(this.connectionFactory.enableAdminOperations));
+        Assertions.assertEquals(Character.valueOf('A'), Character.valueOf(this.connectionFactory.mode));
+        Assertions.assertEquals(Character.valueOf('B'), Character.valueOf(this.connectionFactory.type));
     }
 }

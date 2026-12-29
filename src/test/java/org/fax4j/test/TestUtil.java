@@ -13,12 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
-import javax.mail.Session;
-import javax.mail.Transport;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.methods.PostMethod;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
 import org.fax4j.FaxClient;
 import org.fax4j.FaxClientActionEvent;
 import org.fax4j.FaxClientActionEvent.FaxClientActionEventID;
@@ -47,14 +43,15 @@ import org.fax4j.spi.comm.CommPortAdapter;
 import org.fax4j.spi.email.MailConnectionFactoryImpl;
 import org.fax4j.spi.email.MailFaxClientSpi;
 import org.fax4j.spi.http.ApacheHTTPClient;
+import org.fax4j.spi.http.HTTPClient.HTTPMethod;
+import org.fax4j.spi.http.HTTPClientConfiguration;
 import org.fax4j.spi.http.HTTPRequest;
+import org.fax4j.spi.http.HTTPResponse;
 import org.fax4j.spi.hylafax.HylaFAXClientConnectionFactoryImpl;
 import org.fax4j.util.AbstractFax4JConnectionFactory;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.jvnet.mock_javamail.Mailbox;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 /**
@@ -118,8 +115,8 @@ public final class TestUtil {
         Properties updatedConfiguration = TestUtil.createFaxClientSpiConfiguration(className, configuration);
 
         FaxClientSpi faxClientSpi = FaxClientSpiFactory.createFaxClientSpi("test", updatedConfiguration);
-        Assert.assertNotNull(faxClientSpi);
-        Assert.assertEquals(className, faxClientSpi.getClass().getName());
+        Assertions.assertNotNull(faxClientSpi);
+        Assertions.assertEquals(className, faxClientSpi.getClass().getName());
 
         return faxClientSpi;
     }
@@ -201,18 +198,23 @@ public final class TestUtil {
         }
 
         /**
-         * This is the class constructor.
+         * Creates a new initialized instance.
          * 
-         * @param init
-         *            True to run the init
+         * @return The initialized SPI
          */
-        public EmptyFaxClientSpi(boolean init) {
-            this();
-            if (init) {
-                Logger logger = new SimpleLogger();
-                logger.setLogLevel(LogLevel.NONE);
-                this.initialize(new HashMap<String, String>(), logger, new FaxJobMonitorImpl());
-            }
+        public static EmptyFaxClientSpi createInitialized() {
+            EmptyFaxClientSpi faxClientSpi = new EmptyFaxClientSpi();
+            faxClientSpi.initializeWithDefaults();
+            return faxClientSpi;
+        }
+
+        /**
+         * Initializes the SPI with an empty configuration and a silent logger.
+         */
+        public void initializeWithDefaults() {
+            Logger logger = new SimpleLogger();
+            logger.setLogLevel(LogLevel.NONE);
+            this.initialize(new HashMap<String, String>(), logger, new FaxJobMonitorImpl());
         }
 
         /**
@@ -306,12 +308,12 @@ public final class TestUtil {
             } else {
                 FaxJobStatus lastStatus = FaxJobStatus.valueOf(status);
                 switch (lastStatus) {
-                case PENDING:
-                    jobStatus = FaxJobStatus.IN_PROGRESS;
-                    break;
-                default:
-                    jobStatus = FaxJobStatus.UNKNOWN;
-                    break;
+                    case PENDING:
+                        jobStatus = FaxJobStatus.IN_PROGRESS;
+                        break;
+                    default:
+                        jobStatus = FaxJobStatus.UNKNOWN;
+                        break;
                 }
             }
             status = jobStatus.name();
@@ -344,7 +346,7 @@ public final class TestUtil {
          * @throws Exception
          *             Any exception
          */
-        @Before
+        @BeforeEach
         public void setUp() throws Exception {
             this.configuration = new Properties();
             this.configuration.setProperty("org.fax4j.spi.mail.persistent.connection", "true");
@@ -358,17 +360,6 @@ public final class TestUtil {
             this.configuration.setProperty("mail.smtp.host", "localhost");
             this.configuration.setProperty("mail.smtp.port", "123");
             this.faxClientSpi = (MailFaxClientSpi) TestUtil.createFaxClientSpi(this.spiClassName, this.configuration);
-        }
-
-        /**
-         * Releases the test objects.
-         * 
-         * @throws Exception
-         *             Any exception
-         */
-        @After
-        public void tearDown() throws Exception {
-            Mailbox.clearAll();
         }
 
         /**
@@ -398,7 +389,7 @@ public final class TestUtil {
          */
         @Test
         public void mailAddressTemplateTest() throws Exception {
-            Assert.assertEquals(this.mailAddressTemplate, this.faxClientSpi.getMailAddressTemplate());
+            Assertions.assertEquals(this.mailAddressTemplate, this.faxClientSpi.getMailAddressTemplate());
         }
 
         /**
@@ -409,7 +400,7 @@ public final class TestUtil {
          */
         @Test
         public void mailSubjectTemplateTest() throws Exception {
-            Assert.assertEquals(this.mailSubjectTemplate, this.faxClientSpi.getMailSubjectTemplate());
+            Assertions.assertEquals(this.mailSubjectTemplate, this.faxClientSpi.getMailSubjectTemplate());
         }
     }
 
@@ -785,36 +776,10 @@ public final class TestUtil {
      * @author Sagie Gur-Ari
      */
     public static class TestHTTPClient extends ApacheHTTPClient {
-        /**
-         * This function creates and returns a new HTTP client.
-         * 
-         * @return The new HTTP client
-         */
         @Override
-        protected HttpClient createHttpClient() {
-            HttpClient httpClient = Mockito.mock(HttpClient.class);
-            try {
-                Mockito.when(Integer.valueOf(httpClient.executeMethod((HttpMethod) null)))
-                        .thenReturn(Integer.valueOf(200));
-            } catch (Exception exception) {
-                throw new RuntimeException(exception);
-            }
-            return httpClient;
-        }
-
-        /**
-         * This function creates and returns a new HTTP method.
-         * 
-         * @param url
-         *            The target URL
-         * @param httpMethod
-         *            The HTTP method to use
-         * @return The new HTTP method
-         */
-        @Override
-        protected HttpMethodBase createMethod(String url, HTTPMethod httpMethod) {
-            PostMethod postMethod = Mockito.mock(PostMethod.class);
-            return postMethod;
+        public HTTPResponse submitHTTPRequest(HTTPRequest request, HTTPClientConfiguration configuration,
+                HTTPMethod method) {
+            return this.createHTTPResponse(200, null);
         }
     }
 

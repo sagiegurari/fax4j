@@ -9,9 +9,11 @@ import org.fax4j.common.Logger;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.LibraryConfigurationLoader;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -27,7 +29,7 @@ public class AbstractFaxJobMonitorTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         this.abstractFaxJobMonitor = new AbstractFaxJobMonitor() {
             @Override
@@ -63,8 +65,8 @@ public class AbstractFaxJobMonitorTest {
     @Test
     public void getConfigurationValueExistingPropertyTest() throws Exception {
         String output = this.abstractFaxJobMonitor.getConfigurationValue("org.fax4j.client.class.name");
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxClient.class.getName(), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxClient.class.getName(), output);
     }
 
     /**
@@ -76,7 +78,7 @@ public class AbstractFaxJobMonitorTest {
     @Test
     public void getConfigurationValueMissingPropertyTest() throws Exception {
         String output = this.abstractFaxJobMonitor.getConfigurationValue("prop2");
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -85,11 +87,13 @@ public class AbstractFaxJobMonitorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void monitorFaxJobMissingFaxClientSPITest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setID("123");
-        this.abstractFaxJobMonitor.monitorFaxJob(null, faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setID("123");
+            this.abstractFaxJobMonitor.monitorFaxJob(null, faxJob);
+        });
     }
 
     /**
@@ -98,9 +102,10 @@ public class AbstractFaxJobMonitorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void monitorFaxJobMissingFaxJobTest() throws Exception {
-        this.abstractFaxJobMonitor.monitorFaxJob(this.faxClientSpi, null);
+        assertThrows(FaxException.class, () ->
+            this.abstractFaxJobMonitor.monitorFaxJob(this.faxClientSpi, null));
     }
 
     /**
@@ -109,10 +114,12 @@ public class AbstractFaxJobMonitorTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void monitorFaxJobMissingFaxJobIDTest() throws Exception {
-        FaxJob faxJob = new FaxJobImpl();
-        this.abstractFaxJobMonitor.monitorFaxJob(this.faxClientSpi, faxJob);
+        assertThrows(FaxException.class, () -> {
+            FaxJob faxJob = new FaxJobImpl();
+            this.abstractFaxJobMonitor.monitorFaxJob(this.faxClientSpi, faxJob);
+        });
     }
 
     /**

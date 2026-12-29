@@ -1,6 +1,6 @@
 package org.fax4j.spi.interfax;
 
-import javax.mail.Message;
+import jakarta.mail.Message;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.spi.email.MailFaxClientSpi;
@@ -39,7 +39,8 @@ import org.fax4j.spi.email.MailResourcesHolder;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>

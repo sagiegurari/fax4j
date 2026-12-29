@@ -8,9 +8,11 @@ import org.fax4j.FaxJob.FaxJobPriority;
 import org.fax4j.bridge.FileInfo;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -27,7 +29,7 @@ public class DefaultCommandLineArgumentsParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.parser = new DefaultCommandLineArgumentsParser();
         this.parser.initialize(new HashMap<String, String>());
@@ -47,10 +49,10 @@ public class DefaultCommandLineArgumentsParserTest {
 
         FileInfo fileInfo = this.parser
                 .getFileInfoFromInputData(new String[] { "-abc", "abc", "-file", file.getPath() });
-        Assert.assertNotNull(fileInfo);
-        Assert.assertTrue(fileInfo.getName().startsWith("temp_"));
-        Assert.assertTrue(fileInfo.getName().endsWith(".txt"));
-        Assert.assertEquals(file, fileInfo.getFile());
+        Assertions.assertNotNull(fileInfo);
+        Assertions.assertTrue(fileInfo.getName().startsWith("temp_"));
+        Assertions.assertTrue(fileInfo.getName().endsWith(".txt"));
+        Assertions.assertEquals(file, fileInfo.getFile());
 
         file.delete();
     }
@@ -61,9 +63,10 @@ public class DefaultCommandLineArgumentsParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFileInfoFromInputDataOddInputTest() throws Exception {
-        this.parser.getFileInfoFromInputData(new String[] { "-abc", "abc", "123" });
+        assertThrows(FaxException.class, () ->
+            this.parser.getFileInfoFromInputData(new String[]{"-abc", "abc", "123"}));
     }
 
     /**
@@ -79,15 +82,15 @@ public class DefaultCommandLineArgumentsParserTest {
                 "-target_address", "12345", "-target_name", "tname", "-sender_name", "sname", "-sender_fax_number",
                 "sfax", "-sender_email", "smail", "-property:p1", "v1", "-property:p2", "v2", "-property:", "v3" },
                 faxJob);
-        Assert.assertEquals(FaxJobPriority.LOW_PRIORITY, faxJob.getPriority());
-        Assert.assertEquals("12345", faxJob.getTargetAddress());
-        Assert.assertEquals("tname", faxJob.getTargetName());
-        Assert.assertEquals("sname", faxJob.getSenderName());
-        Assert.assertEquals("sfax", faxJob.getSenderFaxNumber());
-        Assert.assertEquals("smail", faxJob.getSenderEmail());
-        Assert.assertEquals("v1", faxJob.getProperty("p1", "bad"));
-        Assert.assertEquals("v2", faxJob.getProperty("p2", "bad"));
-        Assert.assertEquals("empty", faxJob.getProperty("", "empty"));
+        Assertions.assertEquals(FaxJobPriority.LOW_PRIORITY, faxJob.getPriority());
+        Assertions.assertEquals("12345", faxJob.getTargetAddress());
+        Assertions.assertEquals("tname", faxJob.getTargetName());
+        Assertions.assertEquals("sname", faxJob.getSenderName());
+        Assertions.assertEquals("sfax", faxJob.getSenderFaxNumber());
+        Assertions.assertEquals("smail", faxJob.getSenderEmail());
+        Assertions.assertEquals("v1", faxJob.getProperty("p1", "bad"));
+        Assertions.assertEquals("v2", faxJob.getProperty("p2", "bad"));
+        Assertions.assertEquals("empty", faxJob.getProperty("", "empty"));
     }
 
     /**
@@ -96,9 +99,10 @@ public class DefaultCommandLineArgumentsParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobFromInputDataUnsupportedArgumentTest() throws Exception {
-        this.parser.updateFaxJobFromInputData(new String[] { "-abc", "abc" }, new FaxJobImpl());
+        assertThrows(FaxException.class, () ->
+            this.parser.updateFaxJobFromInputData(new String[]{"-abc", "abc"}, new FaxJobImpl()));
     }
 
     /**
@@ -107,9 +111,10 @@ public class DefaultCommandLineArgumentsParserTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobFromInputDataOddInputTest() throws Exception {
-        this.parser.updateFaxJobFromInputData(new String[] { "-target_address", "abc", "-sender_name" },
-                new FaxJobImpl());
+        assertThrows(FaxException.class, () ->
+            this.parser.updateFaxJobFromInputData(new String[]{"-target_address", "abc", "-sender_name"},
+                    new FaxJobImpl()));
     }
 }

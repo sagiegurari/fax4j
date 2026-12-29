@@ -2,8 +2,10 @@ package org.fax4j;
 
 import org.fax4j.FaxMonitorEvent.FaxMonitorEventID;
 import org.fax4j.spi.FaxJobImpl;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -17,10 +19,12 @@ public class FaxMonitorEventTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void nullIDTest() throws Exception {
-        FaxMonitorEvent event = new FaxMonitorEvent(null, new FaxJobImpl(), FaxJobStatus.ERROR);
-        Assert.fail("Event should throw error: " + event);
+        assertThrows(FaxException.class, () -> {
+            FaxMonitorEvent event = new FaxMonitorEvent(null, new FaxJobImpl(), FaxJobStatus.ERROR);
+            Assertions.fail("Event should throw error: " + event);
+        });
     }
 
     /**
@@ -33,7 +37,7 @@ public class FaxMonitorEventTest {
     public void getIDTest() throws Exception {
         FaxMonitorEvent event = new FaxMonitorEvent(FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, new FaxJobImpl(),
                 FaxJobStatus.ERROR);
-        Assert.assertEquals(FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, event.getID());
+        Assertions.assertEquals(FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, event.getID());
     }
 
     /**
@@ -47,7 +51,7 @@ public class FaxMonitorEventTest {
         FaxJob faxJob = new FaxJobImpl();
         FaxMonitorEvent event = new FaxMonitorEvent(FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, faxJob,
                 FaxJobStatus.ERROR);
-        Assert.assertEquals(faxJob, event.getFaxJob());
+        Assertions.assertEquals(faxJob, event.getFaxJob());
     }
 
     /**
@@ -61,7 +65,7 @@ public class FaxMonitorEventTest {
         FaxMonitorEvent event = new FaxMonitorEvent(FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, new FaxJobImpl(),
                 FaxJobStatus.ERROR);
         String output = event.toString();
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
     }
 }

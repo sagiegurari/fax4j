@@ -1,28 +1,21 @@
 package org.fax4j.spi.comm;
 
 import gnu.io.CommPort;
-import gnu.io.CommPortIdentifier;
-import gnu.io.NoSuchPortException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Properties;
 import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestFaxModemAdapter;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.powermock.core.classloader.annotations.SuppressStaticInitializationFor;
-import org.powermock.modules.junit4.PowerMockRunner;
 
 /**
  * Test Class
  * 
  * @author Sagie Gur-Ari
  */
-@RunWith(PowerMockRunner.class)
-@SuppressStaticInitializationFor("gnu.io.CommPortIdentifier")
 public class RXTXCommPortConnectionFactoryTest {
     /** The connection factory to test */
     private RXTXCommPortConnectionFactory connectionFactory;
@@ -33,30 +26,15 @@ public class RXTXCommPortConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new RXTXCommPortConnectionFactory() {
-            /**
-             * This function returns the COMM port identifier object.
-             * 
-             * @param portName
-             *            The port name
-             * @return The port identifier object
-             * @throws NoSuchPortException
-             *             In case no such port exists
-             */
             @Override
-            protected CommPortIdentifier getPortIdentifier(String portName) throws NoSuchPortException {
-                CommPortIdentifier commPortIdentifier = Mockito.mock(CommPortIdentifier.class);
-                try {
-                    CommPort commPort = Mockito.mock(CommPort.class);
-                    Mockito.when(commPort.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
-                    Mockito.when(commPort.getOutputStream()).thenReturn(new ByteArrayOutputStream());
-                    Mockito.when(commPortIdentifier.open("fax4j", 123)).thenReturn(commPort);
-                } catch (Exception exception) {
-                    throw new RuntimeException(exception);
-                }
-                return commPortIdentifier;
+            protected CommPort openPort(String portName, String owner, int timeout) throws Exception {
+                CommPort commPort = Mockito.mock(CommPort.class);
+                Mockito.when(commPort.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+                Mockito.when(commPort.getOutputStream()).thenReturn(new ByteArrayOutputStream());
+                return commPort;
             }
         };
 
@@ -80,9 +58,9 @@ public class RXTXCommPortConnectionFactoryTest {
     @Test
     public void createResourceImplTest() throws Exception {
         CommPortAdapter adapter = this.connectionFactory.createResourceImpl();
-        Assert.assertNotNull(adapter);
-        Assert.assertTrue(adapter.isOpen());
-        Assert.assertNotNull(adapter.getInputStream());
-        Assert.assertNotNull(adapter.getOutputStream());
+        Assertions.assertNotNull(adapter);
+        Assertions.assertTrue(adapter.isOpen());
+        Assertions.assertNotNull(adapter.getInputStream());
+        Assertions.assertNotNull(adapter.getOutputStream());
     }
 }

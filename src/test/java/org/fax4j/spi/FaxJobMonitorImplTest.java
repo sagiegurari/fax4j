@@ -11,9 +11,9 @@ import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.util.LibraryConfigurationLoader;
 import org.fax4j.util.ReflectionHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -29,7 +29,7 @@ public class FaxJobMonitorImplTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         this.faxJobMonitor = new FaxJobMonitorImpl();
         this.faxClientSpi = TestUtil.createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
@@ -49,7 +49,7 @@ public class FaxJobMonitorImplTest {
      */
     @Test
     public void getTimerTaskStoppedTest() throws Exception {
-        Assert.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
     }
 
     /**
@@ -62,11 +62,11 @@ public class FaxJobMonitorImplTest {
     public void getTimerTaskOnOffFlagTest() throws Exception {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setID("123");
-        Assert.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
         this.faxJobMonitor.monitorFaxJob(this.faxClientSpi, faxJob);
-        Assert.assertTrue(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertTrue(this.faxJobMonitor.pollerTask.isRunning());
         this.faxJobMonitor.stopMonitoringAllFaxJobs(this.faxClientSpi);
-        Assert.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
     }
 
     /**
@@ -79,20 +79,23 @@ public class FaxJobMonitorImplTest {
     public void runPollingCycleSingleSPITest() throws Exception {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setID("123");
+        // Keep polling under test control without starting a background thread.
+        this.faxJobMonitor.pollerTask.setRunning(true);
         this.faxJobMonitor.monitorFaxJob(this.faxClientSpi, faxJob);
+        Assertions.assertEquals(FaxJobStatus.PENDING.name(), faxJob.getProperty("test.status", null));
         this.faxJobMonitor.pollerTask.setRunning(false);
         this.faxJobMonitor.runPollingCycle();
         String currentStatus = faxJob.getProperty("test.status", null);
-        Assert.assertNotNull(currentStatus);
-        Assert.assertEquals(FaxJobStatus.IN_PROGRESS, FaxJobStatus.valueOf(currentStatus));
+        Assertions.assertNotNull(currentStatus);
+        Assertions.assertEquals(FaxJobStatus.IN_PROGRESS, FaxJobStatus.valueOf(currentStatus));
         this.faxJobMonitor.runPollingCycle();
         currentStatus = faxJob.getProperty("test.status", null);
-        Assert.assertNotNull(currentStatus);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, FaxJobStatus.valueOf(currentStatus));
+        Assertions.assertNotNull(currentStatus);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, FaxJobStatus.valueOf(currentStatus));
         this.faxJobMonitor.runPollingCycle();
         this.faxJobMonitor.pollerTask.setRunning(true);
         this.faxJobMonitor.runPollingCycle();
-        Assert.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
     }
 
     /**
@@ -120,15 +123,15 @@ public class FaxJobMonitorImplTest {
         FaxJob faxJob = faxJobs[0];
         this.faxJobMonitor.runPollingCycle();
         String currentStatus = faxJob.getProperty("test.status", null);
-        Assert.assertNotNull(currentStatus);
-        Assert.assertEquals(FaxJobStatus.IN_PROGRESS, FaxJobStatus.valueOf(currentStatus));
+        Assertions.assertNotNull(currentStatus);
+        Assertions.assertEquals(FaxJobStatus.IN_PROGRESS, FaxJobStatus.valueOf(currentStatus));
         this.faxJobMonitor.runPollingCycle();
         currentStatus = faxJob.getProperty("test.status", null);
-        Assert.assertNotNull(currentStatus);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, FaxJobStatus.valueOf(currentStatus));
+        Assertions.assertNotNull(currentStatus);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, FaxJobStatus.valueOf(currentStatus));
         this.faxJobMonitor.runPollingCycle();
         this.faxJobMonitor.pollerTask.setRunning(true);
         this.faxJobMonitor.runPollingCycle();
-        Assert.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
+        Assertions.assertFalse(this.faxJobMonitor.pollerTask.isRunning());
     }
 }

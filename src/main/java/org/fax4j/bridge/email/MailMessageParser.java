@@ -1,6 +1,6 @@
 package org.fax4j.bridge.email;
 
-import javax.mail.Message;
+import jakarta.mail.Message;
 import org.fax4j.bridge.RequestParser;
 
 /**

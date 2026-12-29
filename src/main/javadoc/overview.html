@@ -1,6 +1,6 @@
 <HTML>
   <body>
-  	<h2>Overview:</h2>
+    <h1>Overview:</h1>
     The fax4j library is a standard on which java based applications can communicate with
     fax devices in order to submit new faxes or perform other related actions.<br>
     The fax4j starting point is the org.fax4j.FaxClientFactory which enables to return a
@@ -158,7 +158,8 @@
 	for SPI specific configuration, see the relevant SPI class javadoc (and later sections).<br>
 	
 	<h3>Configuration:</h3>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -306,7 +307,8 @@
 	SPI.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -350,20 +352,20 @@
 			<td>
 					org.fax4j.spi.adapter.internal.spi.condition.windows=OS:windows;native-lib:winfax<br>
 					org.fax4j.spi.adapter.internal.spi.condition.vbs=OS:windows;executable:cscript.exe<br>
-					org.fax4j.spi.adapter.internal.spi.condition.mail=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.address.template;property:org.fax4j.spi.mail.subject.template;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport<br>
+					org.fax4j.spi.adapter.internal.spi.condition.mail=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.address.template;property:org.fax4j.spi.mail.subject.template;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport<br>
 					org.fax4j.spi.adapter.internal.spi.condition.http=property:org.fax4j.spi.http.client.class.name;property:org.fax4j.spi.http.host.name;property:org.fax4j.spi.http.faxjob2request.converter.class.name;property:org.fax4j.spi.http.response.handler.class.name<br>
 					org.fax4j.spi.adapter.internal.spi.condition.process=property:org.fax4j.spi.process.submit.template.command<br>
 					org.fax4j.spi.adapter.internal.spi.condition.linux=OS:linux;executable:efax;property:org.fax4j.spi.linux.submit.template.command<br>
 					org.fax4j.spi.adapter.internal.spi.condition.mac=OS:mac;property:org.fax4j.spi.mac.print.queue.name<br>
 					org.fax4j.spi.adapter.internal.spi.condition.hylafax=property:org.fax4j.spi.hylafax.host;property:org.fax4j.spi.hylafax.user;property:org.fax4j.spi.hylafax.mode;property:org.fax4j.spi.hylafax.type;property:org.fax4j.spi.hylafax.connection.factory.class.name;java-class:gnu.hylafax.HylaFAXClient<br>
 					org.fax4j.spi.adapter.internal.spi.condition.comm=property:org.fax4j.spi.comm.port.name;property:org.fax4j.spi.comm.connection.factory.class.name;property:org.fax4j.spi.comm.fax.modem.class.name<br>
-					org.fax4j.spi.adapter.internal.spi.condition.interfax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport<br>
-					org.fax4j.spi.adapter.internal.spi.condition.nextivafax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport<br>
-					org.fax4j.spi.adapter.internal.spi.condition.send2fax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport<br>
-					org.fax4j.spi.adapter.internal.spi.condition.metrofax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport
-					org.fax4j.spi.adapter.internal.spi.condition.faxage=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport
-					org.fax4j.spi.adapter.internal.spi.condition.extremefax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport
-					org.fax4j.spi.adapter.internal.spi.condition.efax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:javax.mail.Transport<br>
+					org.fax4j.spi.adapter.internal.spi.condition.interfax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport<br>
+					org.fax4j.spi.adapter.internal.spi.condition.nextivafax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport<br>
+					org.fax4j.spi.adapter.internal.spi.condition.send2fax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport<br>
+					org.fax4j.spi.adapter.internal.spi.condition.metrofax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport
+					org.fax4j.spi.adapter.internal.spi.condition.faxage=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport
+					org.fax4j.spi.adapter.internal.spi.condition.extremefax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport
+					org.fax4j.spi.adapter.internal.spi.condition.efax=property:org.fax4j.spi.mail.connection.factory.class.name;property:org.fax4j.spi.mail.user.name;property:org.fax4j.spi.mail.password;property:mail.host;java-class:jakarta.mail.Transport<br>
 					org.fax4j.spi.adapter.internal.spi.condition.phaxio=property:org.fax4j.spi.phaxio.api.key;property:org.fax4j.spi.phaxio.api.secret;java-class:org.json.JSONObject<br>
 					org.fax4j.spi.adapter.internal.spi.condition.hoiio=property:org.fax4j.spi.hoiio.app.id;property:org.fax4j.spi.hoiio.access.token;java-class:org.json.JSONObject<Br>
 					org.fax4j.spi.adapter.internal.spi.condition.rfax=property:org.fax4j.spi.rfax.port.name;property:org.fax4j.spi.rfax.fax.class;java-class:com.java4less.rfax.FaxModem
@@ -394,7 +396,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -448,7 +451,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -514,7 +518,8 @@
 	The {0} will be replaced with the destination number.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -605,7 +610,8 @@
 	<br>
 	Below table describes the template parameters.<br>
 	<b>Template Parameters:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Template Parameter</td>
 			<td>Description</td>
@@ -643,7 +649,8 @@
 	In case there is no template defined for a certain fax action, this class will throw an UnsupportedOperationException exception.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -726,7 +733,8 @@
 	This implementation will proxy the requests to linux native fax commands.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -796,10 +804,15 @@
 	<br>
 	
 	<h3>org.fax4j.spi.mac.MacFaxClientSpi</h3>
-	This implementation will proxy the requests to mac native fax commands.<br>
+	This implementation submits to a separately configured CUPS IPP FaxOut queue supporting the phone option.
+	Ordinary print queues and macOS installations are not guaranteed to provide fax service.
+	Recipient names are not sent; queue acceptance does not confirm delivery.
+	Arguments are passed directly to the process, not through the configured process executor.
+	The command must name one executable and each configured parameter must be one argument.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -842,13 +855,6 @@
 			<td>phone</td>
 			<td>false</td>
 		</tr>
-		<tr>
-			<td>org.fax4j.spi.mac.fax.to.parameter</td>
-			<td>The fax to parameter</td>
-			<td>faxTo</td>
-			<td>faxTo</td>
-			<td>false</td>
-		</tr>
 	</table>
 	<br>
 	<b>Limitations:</b><br>
@@ -863,7 +869,8 @@
 	See <a href="http://sourceforge.net/projects/gnu-hylafax/">http://sourceforge.net/projects/gnu-hylafax/</a> for more info.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -945,7 +952,8 @@
 	This implementation will invoke the requests by sending the data via COMM ports to the fax modem.<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1000,7 +1008,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1135,7 +1144,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1250,7 +1260,8 @@
 	<br>
 	Below table describes the template parameters.<br>
 	<b>Template Parameters:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Template Parameter</td>
 			<td>Description</td>
@@ -1285,7 +1296,9 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1345,7 +1358,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1447,7 +1461,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1554,7 +1569,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1612,7 +1628,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1670,7 +1687,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1728,7 +1746,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1786,7 +1805,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1844,7 +1864,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1902,7 +1923,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -1961,7 +1983,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2006,7 +2029,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2051,7 +2075,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2096,7 +2121,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2135,7 +2161,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2164,7 +2191,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2252,7 +2280,8 @@
 	<br>
 	Below table describes the configuration values relevant for this class.<br>
 	<b>Configuration:</b>
-	<table summary="" border="1">
+	<table border="1">
+	<caption>Configuration</caption>
 		<tr>
 			<td>Name</td>
 			<td>Description</td>
@@ -2260,6 +2289,7 @@
 			<td>Default Value</td>
 			<td>Mandatory</td>
 		</tr>
+	<caption>Configuration</caption>
 		<tr>
 			<td>org.fax4j.bridge.vendor.policy.class.name</td>
 			<td>The vendor policy class name.</td>

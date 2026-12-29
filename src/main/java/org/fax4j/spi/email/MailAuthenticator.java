@@ -1,10 +1,10 @@
 package org.fax4j.spi.email;
 
-import javax.mail.Authenticator;
-import javax.mail.PasswordAuthentication;
+import jakarta.mail.Authenticator;
+import jakarta.mail.PasswordAuthentication;
 
 /**
- * This class implements the javax.mail.Authenticator
+ * This class implements the jakarta.mail.Authenticator
  * 
  * @author Sagie Gur-Ari
  * @version 1.0

@@ -1,43 +1,177 @@
 name: CI
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CLICOLOR_FORCE: 1
-  ACTIONS_ALLOW_UNSECURE_COMMANDS: true
-jobs:
-  ci-linux:
-    name: CI Linux
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v2
-    - name: Set up JDK
-      uses: actions/setup-java@v1
-      with:
-        java-version: 1.8
-    - name: Build with Maven
-      run: mvn clean install site
-  ci-windows:
-    name: CI Windows
-    runs-on: windows-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v2
-    - name: Setup Env
-      run: |
-        echo "::add-path::C:\Windows\Microsoft.NET\Framework\v4.0.30319"
-        echo "::add-path::C:\Program Files\Microsoft Visual Studio 10.0\Common7\IDE"
-        echo "::add-path::C:\Program Files\Microsoft Visual Studio 10.0\VC\BIN"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft Visual Studio 10.0\VC\LIB;%LIB%"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft SDKs\Windows\v6.0A\Lib;%LIB%"
-        echo "::set-env name=LIB::C:\Program Files\Microsoft SDKs\Windows\v7.0A\Lib;%LIB%"
-        echo "::set-env name=INCLUDE::C:\Program FilesMicrosoft Visual Studio 10.0\VC\include;%INCLUDE%"
-    - name: Setup JDK
-      uses: actions/setup-java@v1
-      with:
-        java-version: 1.8
-    - name: Build with Maven
-      run: mvn -B clean install site
-    - uses: actions/upload-artifact@v2
-      with:
-        path: target/fax4j-*-full.zip
 
+jobs:
+  ci-macos:
+    name: Mac SPI tests (Java ${{ matrix.java-version }})
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [17, 21]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+      - run: mvn -B -Dtest=MacFaxClientSpiTest test
+  ci-linux:
+    name: CI Linux (Java ${{ matrix.java-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [17, 21]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+      - name: Build with Maven
+        run: mvn -B clean install site
+  ci-windows:
+    name: CI Windows (Java ${{ matrix.java-version }})
+    # windows-2022 provides Visual Studio 2022 for the native CMake build
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: [17, 21]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+      - name: Build with Maven
+        run: |
+          mvn -B clean install site
+          if ($LASTEXITCODE -ne 0) {
+            throw "Maven build failed with exit code $LASTEXITCODE"
+          }
+      - name: Verify Windows native artifacts and packaged resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nativeRoot = Join-Path $env:GITHUB_WORKSPACE 'target/native/windows/lib'
+          $dlls = @(
+            @{ Architecture = 'x86'; Machine = '14C'; Path = Join-Path $nativeRoot 'native/windows/x86/fax4j.dll' },
+            @{ Architecture = 'x86_64'; Machine = '8664'; Path = Join-Path $nativeRoot 'native/windows/x86_64/fax4j.dll' }
+          )
+          $requiredExports = @(
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_setDebugModeNative',
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_submitFaxJobNative',
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_suspendFaxJobNative',
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_resumeFaxJobNative',
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_cancelFaxJobNative',
+            'Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getFaxJobStatusNative'
+          )
+          foreach ($dll in $dlls) {
+            if (-not (Test-Path $dll.Path -PathType Leaf) -or (Get-Item $dll.Path).Length -eq 0) {
+              throw "Missing or empty $($dll.Architecture) native DLL: $($dll.Path)"
+            }
+          }
+          $exePath = Join-Path $nativeRoot 'fax4j.exe'
+          if (-not (Test-Path $exePath -PathType Leaf) -or (Get-Item $exePath).Length -eq 0) {
+            throw "Missing or empty native executable: $exePath"
+          }
+
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (-not (Test-Path $vswhere -PathType Leaf)) {
+            throw "vswhere.exe was not found: $vswhere"
+          }
+          $vsPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vsPath) {
+            throw 'vswhere could not locate Visual Studio C++ tools'
+          }
+          $dumpbin = Get-ChildItem -Path (Join-Path $vsPath 'VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe') -File |
+            Sort-Object FullName |
+            Select-Object -Last 1 -ExpandProperty FullName
+          if (-not $dumpbin) {
+            throw "dumpbin.exe was not found under Visual Studio installation $vsPath"
+          }
+
+          foreach ($dll in $dlls) {
+            $headers = (& $dumpbin /headers $dll.Path 2>&1) -join "`n"
+            if ($LASTEXITCODE -ne 0) {
+              throw "dumpbin /headers failed for $($dll.Path):`n$headers"
+            }
+            Write-Host "dumpbin /headers $($dll.Path)"
+            Write-Output $headers
+            if ($headers -notmatch "(?im)^\s*$($dll.Machine)\s+machine\b") {
+              throw "$($dll.Path) does not report the expected PE machine $($dll.Machine)"
+            }
+
+            $exports = (& $dumpbin /exports $dll.Path 2>&1) -join "`n"
+            if ($LASTEXITCODE -ne 0) {
+              throw "dumpbin /exports failed for $($dll.Path):`n$exports"
+            }
+            Write-Host "dumpbin /exports $($dll.Path)"
+            Write-Output $exports
+            foreach ($export in $requiredExports) {
+              if ($exports -notmatch [regex]::Escape($export)) {
+                throw "$($dll.Path) is missing required JNI export $export"
+              }
+            }
+
+            $dependents = (& $dumpbin /dependents $dll.Path 2>&1) -join "`n"
+            if ($LASTEXITCODE -ne 0) {
+              throw "dumpbin /dependents failed for $($dll.Path):`n$dependents"
+            }
+            Write-Host "dumpbin /dependents $($dll.Path)"
+            Write-Output $dependents
+            if ($dependents -match '(?i)\b(?:MSVCR(?:\d+)?D|MSVCP(?:\d+)?D|VCRUNTIME\d+D|UCRTBASED|CONCRT\d+D)\.DLL\b') {
+              throw "$($dll.Path) depends on a debug CRT: $($Matches[0])"
+            }
+          }
+
+          [xml]$pom = Get-Content -Raw (Join-Path $env:GITHUB_WORKSPACE 'pom.xml')
+          $version = $pom.project.version
+          if (-not $version) {
+            throw 'Could not determine the Maven project version from pom.xml'
+          }
+          $jarPath = Join-Path $env:GITHUB_WORKSPACE "target/fax4j-$version.jar"
+          if (-not (Test-Path $jarPath -PathType Leaf)) {
+            throw "Packaged jar not found: $jarPath"
+          }
+          $entries = & jar tf $jarPath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not list packaged jar entries: $jarPath"
+          }
+          foreach ($entry in @(
+            'org/fax4j/spi/windows/native/windows/x86/fax4j.dll',
+            'org/fax4j/spi/windows/native/windows/x86_64/fax4j.dll',
+            'org/fax4j/spi/windows/fax4j.exe'
+          )) {
+            if ($entries -notcontains $entry) {
+              throw "Packaged jar is missing required resource: $entry"
+            }
+          }
+          if ($entries -contains 'org/fax4j/spi/windows/fax4j.dll') {
+            throw 'Packaged jar contains the obsolete flat DLL resource org/fax4j/spi/windows/fax4j.dll'
+          }
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fax4j-windows-java${{ matrix.java-version }}
+          path: target/fax4j-*-full.zip

@@ -34,7 +34,8 @@ import org.fax4j.util.SpiUtil;
  * Below table describes the configuration values relevant for this class, for SPI specific configuration, see the
  * relevant SPI class javadoc.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -269,7 +270,7 @@ public final class FaxClientSpiFactory {
                 // create proxy
                 ClassLoader classLoader = ReflectionHelper.getThreadContextClassLoader();
                 faxClientSpiWrapper = (FaxClientSpi) Proxy.newProxyInstance(classLoader,
-                        new Class[] { FaxClientSpi.class }, faxClientSpiProxy);
+                        new Class<?>[] { FaxClientSpi.class }, faxClientSpiProxy);
             }
         }
 

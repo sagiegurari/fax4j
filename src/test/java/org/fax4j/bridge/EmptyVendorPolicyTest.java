@@ -1,9 +1,9 @@
 package org.fax4j.bridge;
 
 import org.fax4j.spi.FaxJobImpl;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -20,7 +20,7 @@ public class EmptyVendorPolicyTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.policy = new EmptyVendorPolicy();
         this.policy.initialize(new Object());
@@ -35,7 +35,7 @@ public class EmptyVendorPolicyTest {
     @Test
     public void invokePolicyForRequestValidTest() throws Exception {
         boolean output = this.policy.invokePolicyForRequest(new Object());
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 
     /**
@@ -47,6 +47,6 @@ public class EmptyVendorPolicyTest {
     @Test
     public void invokePolicyForResponseValidTest() throws Exception {
         boolean output = this.policy.invokePolicyForResponse(new Object(), new FaxJobImpl());
-        Assert.assertTrue(output);
+        Assertions.assertTrue(output);
     }
 }

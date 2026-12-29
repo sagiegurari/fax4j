@@ -8,9 +8,11 @@ import org.fax4j.FaxJobStatus;
 import org.fax4j.common.FaxActionType;
 import org.fax4j.spi.FaxJobImpl;
 import org.json.JSONObject;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -29,7 +31,7 @@ public class JSONHTTPResponseHandlerTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Map<String, String> configuration = new HashMap<String, String>();
         configuration.put("org.fax4j.spi.http.submit.json.output.path", "part1;part2;;;part3;element");
@@ -58,7 +60,7 @@ public class JSONHTTPResponseHandlerTest {
                 + "\"element\": \"e_value\"" + "}}}}";
         this.httpResponse.setContent(text);
         JSONObject output = this.handler.convertToObject(this.httpResponse);
-        Assert.assertNotNull(output);
+        Assertions.assertNotNull(output);
     }
 
     /**
@@ -70,7 +72,7 @@ public class JSONHTTPResponseHandlerTest {
     @Test
     public void convertToObjectNullDataTest() throws Exception {
         JSONObject output = this.handler.convertToObject(this.httpResponse);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -85,7 +87,7 @@ public class JSONHTTPResponseHandlerTest {
                 + "\"element\": \"e_value\"" + "}}}}";
         this.httpResponse.setContent(text);
         String output = this.handler.findValue(this.httpResponse, null);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -97,7 +99,7 @@ public class JSONHTTPResponseHandlerTest {
     @Test
     public void findValueNullDataTest() throws Exception {
         String output = this.handler.findValue(this.httpResponse, "p1;p2");
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -112,8 +114,8 @@ public class JSONHTTPResponseHandlerTest {
                 + "\"element\": \"e_value\"" + "}}}}";
         this.httpResponse.setContent(text);
         String output = this.handler.findValue(this.httpResponse, ";;;part1;part2;;;part3;element");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("e_value", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("e_value", output);
     }
 
     /**
@@ -130,8 +132,8 @@ public class JSONHTTPResponseHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.handler.updateFaxJob(faxJob, this.httpResponse, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("e_value", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("e_value", output);
     }
 
     /**
@@ -148,7 +150,7 @@ public class JSONHTTPResponseHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.handler.updateFaxJob(faxJob, this.httpResponse, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -157,11 +159,13 @@ public class JSONHTTPResponseHandlerTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void updateFaxJobErrorDataTest() throws Exception {
-        String text = "{\"err_flag\": \"error\"}";
-        this.httpResponse.setContent(text);
-        this.handler.updateFaxJob(new FaxJobImpl(), this.httpResponse, FaxActionType.SUBMIT_FAX_JOB);
+        assertThrows(FaxException.class, () -> {
+            String text = "{\"err_flag\": \"error\"}";
+            this.httpResponse.setContent(text);
+            this.handler.updateFaxJob(new FaxJobImpl(), this.httpResponse, FaxActionType.SUBMIT_FAX_JOB);
+        });
     }
 
     /**
@@ -175,8 +179,8 @@ public class JSONHTTPResponseHandlerTest {
         String text = "{\"element\": \"ERROR\"}";
         this.httpResponse.setContent(text);
         FaxJobStatus output = this.handler.getFaxJobStatus(this.httpResponse);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.ERROR, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.ERROR, output);
     }
 
     /**
@@ -190,8 +194,8 @@ public class JSONHTTPResponseHandlerTest {
         String text = "{\"element\": \"PENDING\"}";
         this.httpResponse.setContent(text);
         FaxJobStatus output = this.handler.getFaxJobStatus(this.httpResponse);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.PENDING, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.PENDING, output);
     }
 
     /**
@@ -205,8 +209,8 @@ public class JSONHTTPResponseHandlerTest {
         String text = "{\"abc\": \"PENDING\"}";
         this.httpResponse.setContent(text);
         FaxJobStatus output = this.handler.getFaxJobStatus(this.httpResponse);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, output);
     }
 
     /**
@@ -218,8 +222,8 @@ public class JSONHTTPResponseHandlerTest {
     @Test
     public void getFaxJobStatusNullDataTest() throws Exception {
         FaxJobStatus output = this.handler.getFaxJobStatus(this.httpResponse);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, output);
     }
 
     /**
@@ -233,8 +237,8 @@ public class JSONHTTPResponseHandlerTest {
         String text = "{\"element\": \"null\"}";
         this.httpResponse.setContent(text);
         FaxJobStatus output = this.handler.getFaxJobStatus(this.httpResponse);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.UNKNOWN, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.UNKNOWN, output);
     }
 
     /**
@@ -243,11 +247,13 @@ public class JSONHTTPResponseHandlerTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void getFaxJobStatusErrorDataTest() throws Exception {
-        String text = "{\"err_flag\": \"error\"}";
-        this.httpResponse.setContent(text);
-        this.handler.getFaxJobStatus(this.httpResponse);
+        assertThrows(FaxException.class, () -> {
+            String text = "{\"err_flag\": \"error\"}";
+            this.httpResponse.setContent(text);
+            this.handler.getFaxJobStatus(this.httpResponse);
+        });
     }
 
     /**
@@ -262,7 +268,7 @@ public class JSONHTTPResponseHandlerTest {
         this.httpResponse.setContent(text);
         JSONObject jsonObject = this.handler.convertToObject(this.httpResponse);
         String output = this.handler.findError(jsonObject);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -277,7 +283,7 @@ public class JSONHTTPResponseHandlerTest {
         this.httpResponse.setContent(text);
         JSONObject jsonObject = this.handler.convertToObject(this.httpResponse);
         String output = this.handler.findError(jsonObject);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -292,8 +298,8 @@ public class JSONHTTPResponseHandlerTest {
         this.httpResponse.setContent(text);
         JSONObject jsonObject = this.handler.convertToObject(this.httpResponse);
         String output = this.handler.findError(jsonObject);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("error", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("error", output);
     }
 
     /**
@@ -308,7 +314,7 @@ public class JSONHTTPResponseHandlerTest {
         this.httpResponse.setContent(text);
         JSONObject jsonObject = this.handler.convertToObject(this.httpResponse);
         String output = this.handler.findError(jsonObject);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("some message", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("some message", output);
     }
 }

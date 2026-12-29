@@ -2,9 +2,9 @@ package org.fax4j.spi;
 
 import java.io.File;
 import org.fax4j.FaxJob.FaxJobPriority;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -18,7 +18,7 @@ public class FaxJobImplTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         this.faxJob = new FaxJobImpl();
         this.faxJob.setFile(new File("TEST_FILE"));
@@ -42,16 +42,16 @@ public class FaxJobImplTest {
     @Test
     public void toStringTest() throws Exception {
         String output = this.faxJob.toString();
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("ID: TEST_ID")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Priority: LOW_PRIORITY")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Sender Email: TEST_SENDER_EMAIL")));
-        Assert.assertNotSame(Integer.valueOf(-1),
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("ID: TEST_ID")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Priority: LOW_PRIORITY")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Sender Email: TEST_SENDER_EMAIL")));
+        Assertions.assertNotSame(Integer.valueOf(-1),
                 Integer.valueOf(output.indexOf("Sender Fax Number: TEST_SENDER_FAX_NUMBER")));
-        Assert.assertNotSame(Integer.valueOf(-1),
+        Assertions.assertNotSame(Integer.valueOf(-1),
                 Integer.valueOf(output.indexOf("Target Address: TEST_TARGET_ADDRESS")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Target Name: TEST_TARGET_NAME")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Sender Name: TEST_SENDER_NAME")));
-        Assert.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("File: TEST_FILE")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Target Name: TEST_TARGET_NAME")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("Sender Name: TEST_SENDER_NAME")));
+        Assertions.assertNotSame(Integer.valueOf(-1), Integer.valueOf(output.indexOf("File: TEST_FILE")));
     }
 }

@@ -9,10 +9,12 @@ import org.fax4j.FaxJobStatus;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -29,7 +31,7 @@ public class VBSFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.vbs.exe.path", "cscript.exe");
@@ -48,8 +50,8 @@ public class VBSFaxClientSpiTest {
     @Test
     public void getVBSExePathTest() throws Exception {
         String output = this.faxClientSpi.getVBSExePath();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("cscript.exe", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("cscript.exe", output);
     }
 
     /**
@@ -61,8 +63,8 @@ public class VBSFaxClientSpiTest {
     @Test
     public void formatObjectStringTest() throws Exception {
         Object output = this.faxClientSpi.formatObject("\n\r\t\f\b'\"abc");
-        Assert.assertNotNull(output);
-        Assert.assertEquals("abc", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("abc", output);
     }
 
     /**
@@ -75,8 +77,8 @@ public class VBSFaxClientSpiTest {
     public void formatObjectFileTest() throws Exception {
         File file = File.createTempFile("fax4j_", ".temp");
         Object output = this.faxClientSpi.formatObject(file);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(file.getCanonicalPath().replaceAll("\\\\", "\\\\\\\\"), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(file.getCanonicalPath().replaceAll("\\\\", "\\\\\\\\"), output);
     }
 
     /**
@@ -88,8 +90,8 @@ public class VBSFaxClientSpiTest {
     @Test
     public void formatObjectNullTest() throws Exception {
         Object output = this.faxClientSpi.formatObject(null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals("", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("", output);
     }
 
     /**
@@ -102,8 +104,8 @@ public class VBSFaxClientSpiTest {
     public void formatObjectUnsupportedTest() throws Exception {
         Integer input = Integer.valueOf(0);
         Object output = this.faxClientSpi.formatObject(input);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(input, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(input, output);
     }
 
     /**
@@ -112,9 +114,10 @@ public class VBSFaxClientSpiTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void generateScriptNameNotFoundTest() throws Exception {
-        this.faxClientSpi.generateScript("abc", null);
+        assertThrows(FaxException.class, () ->
+            this.faxClientSpi.generateScript("abc", null));
     }
 
     /**
@@ -130,8 +133,8 @@ public class VBSFaxClientSpiTest {
             input[index] = "##TEST_START" + index + "TEST_END##";
         }
         String output = this.faxClientSpi.generateScript("win2k_submit_fax.vbs", input);
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
     }
 
     /**
@@ -154,14 +157,14 @@ public class VBSFaxClientSpiTest {
         faxJob.setFilePath("TEST_FILE");
 
         Object[] input = this.faxClientSpi.setupSubmitFaxJobInput(faxJob);
-        Assert.assertNotNull(input);
-        Assert.assertEquals(this.faxClientSpi.faxServerName, input[0]);
-        Assert.assertEquals(new File("TEST_FILE"), input[1]);
-        Assert.assertEquals("TEST_FILE", input[2]);
-        Assert.assertEquals("TEST_ADDRESS", input[3]);
-        Assert.assertEquals("TEST_TARGET_NAME", input[4]);
-        Assert.assertEquals("TEST_SENDER", input[5]);
-        Assert.assertEquals("TEST_SENDER_FAX", input[6]);
+        Assertions.assertNotNull(input);
+        Assertions.assertEquals(this.faxClientSpi.faxServerName, input[0]);
+        Assertions.assertEquals(new File("TEST_FILE"), input[1]);
+        Assertions.assertEquals("TEST_FILE", input[2]);
+        Assertions.assertEquals("TEST_ADDRESS", input[3]);
+        Assertions.assertEquals("TEST_TARGET_NAME", input[4]);
+        Assertions.assertEquals("TEST_SENDER", input[5]);
+        Assertions.assertEquals("TEST_SENDER_FAX", input[6]);
     }
 
     /**
@@ -184,16 +187,16 @@ public class VBSFaxClientSpiTest {
         faxJob.setFilePath("TEST_FILE");
 
         Object[] input = this.faxClientSpi.setupSubmitFaxJobInput(faxJob);
-        Assert.assertNotNull(input);
-        Assert.assertEquals(this.faxClientSpi.faxServerName, input[0]);
-        Assert.assertEquals(new File("TEST_FILE"), input[1]);
-        Assert.assertEquals("TEST_FILE", input[2]);
-        Assert.assertEquals("fptHIGH", input[3]);
-        Assert.assertEquals("TEST_ADDRESS", input[4]);
-        Assert.assertEquals("TEST_TARGET_NAME", input[5]);
-        Assert.assertEquals("TEST_SENDER", input[6]);
-        Assert.assertEquals("TEST_SENDER_FAX", input[7]);
-        Assert.assertEquals("TEST_SENDER_EMAIL", input[8]);
+        Assertions.assertNotNull(input);
+        Assertions.assertEquals(this.faxClientSpi.faxServerName, input[0]);
+        Assertions.assertEquals(new File("TEST_FILE"), input[1]);
+        Assertions.assertEquals("TEST_FILE", input[2]);
+        Assertions.assertEquals("fptHIGH", input[3]);
+        Assertions.assertEquals("TEST_ADDRESS", input[4]);
+        Assertions.assertEquals("TEST_TARGET_NAME", input[5]);
+        Assertions.assertEquals("TEST_SENDER", input[6]);
+        Assertions.assertEquals("TEST_SENDER_FAX", input[7]);
+        Assertions.assertEquals("TEST_SENDER_EMAIL", input[8]);
     }
 
     /**
@@ -205,7 +208,7 @@ public class VBSFaxClientSpiTest {
     @Test
     public void nativeFlowTest() throws Exception {
         boolean isCI = ("true".equals(System.getenv("CI")));
-        Assume.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
+        Assumptions.assumeTrue(TestUtil.isWindowsOS() && (!isCI));
 
         File file = File.createTempFile("temp_", ".txt");
         file.deleteOnExit();
@@ -219,10 +222,10 @@ public class VBSFaxClientSpiTest {
 
         this.faxClientSpi.submitFaxJob(faxJob);
         String faxJobID = faxJob.getID();
-        Assert.assertNotNull(faxJobID);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(faxJobID.length()));
+        Assertions.assertNotNull(faxJobID);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(faxJobID.length()));
         FaxJobStatus faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         boolean submitted = false;
         switch (faxJobStatus) {
         case IN_PROGRESS:
@@ -233,11 +236,11 @@ public class VBSFaxClientSpiTest {
             submitted = false;
             break;
         }
-        Assert.assertTrue(submitted);
+        Assertions.assertTrue(submitted);
 
         this.faxClientSpi.suspendFaxJob(faxJob);
         faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         boolean suspended = false;
         switch (faxJobStatus) {
         case PENDING:
@@ -247,11 +250,11 @@ public class VBSFaxClientSpiTest {
             suspended = false;
             break;
         }
-        Assert.assertTrue(suspended);
+        Assertions.assertTrue(suspended);
 
         this.faxClientSpi.resumeFaxJob(faxJob);
         faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         submitted = false;
         switch (faxJobStatus) {
         case IN_PROGRESS:
@@ -262,11 +265,11 @@ public class VBSFaxClientSpiTest {
             submitted = false;
             break;
         }
-        Assert.assertTrue(submitted);
+        Assertions.assertTrue(submitted);
 
         this.faxClientSpi.cancelFaxJob(faxJob);
         faxJobStatus = this.faxClientSpi.getFaxJobStatus(faxJob);
-        Assert.assertNotNull(faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
         boolean cancelled = false;
         switch (faxJobStatus) {
         case UNKNOWN:
@@ -276,6 +279,6 @@ public class VBSFaxClientSpiTest {
             submitted = false;
             break;
         }
-        Assert.assertTrue(cancelled);
+        Assertions.assertTrue(cancelled);
     }
 }

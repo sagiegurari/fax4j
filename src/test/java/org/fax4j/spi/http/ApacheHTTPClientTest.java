@@ -1,25 +1,27 @@
 package org.fax4j.spi.http;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.PostMethod;
-import org.apache.commons.httpclient.methods.PutMethod;
-import org.apache.commons.httpclient.methods.RequestEntity;
-import org.apache.commons.httpclient.methods.StringRequestEntity;
-import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.fax4j.FaxException;
 import org.fax4j.spi.http.HTTPClient.HTTPMethod;
 import org.fax4j.spi.http.HTTPRequest.ContentPart;
 import org.fax4j.spi.http.HTTPRequest.ContentPartType;
 import org.fax4j.util.IOHelper;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -36,7 +38,7 @@ public class ApacheHTTPClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.client = new ApacheHTTPClient();
     }
@@ -49,8 +51,8 @@ public class ApacheHTTPClientTest {
      */
     @Test
     public void createHttpClientTest() throws Exception {
-        HttpClient output = this.client.createHttpClient();
-        Assert.assertNotNull(output);
+        CloseableHttpClient output = this.client.createHttpClient();
+        Assertions.assertNotNull(output);
     }
 
     /**
@@ -61,10 +63,10 @@ public class ApacheHTTPClientTest {
      */
     @Test
     public void createMethodGetTest() throws Exception {
-        HttpMethodBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.GET);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(GetMethod.class, output.getClass());
-        Assert.assertEquals("http://fax4j.org/", output.getURI().toString());
+        HttpUriRequestBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.GET);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(HttpGet.class, output.getClass());
+        Assertions.assertEquals("http://fax4j.org/", output.getUri().toString());
     }
 
     /**
@@ -75,10 +77,10 @@ public class ApacheHTTPClientTest {
      */
     @Test
     public void createMethodPostTest() throws Exception {
-        HttpMethodBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.POST);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(PostMethod.class, output.getClass());
-        Assert.assertEquals("http://fax4j.org/", output.getURI().toString());
+        HttpUriRequestBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.POST);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(HttpPost.class, output.getClass());
+        Assertions.assertEquals("http://fax4j.org/", output.getUri().toString());
     }
 
     /**
@@ -89,10 +91,10 @@ public class ApacheHTTPClientTest {
      */
     @Test
     public void createMethodPutTest() throws Exception {
-        HttpMethodBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.PUT);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(PutMethod.class, output.getClass());
-        Assert.assertEquals("http://fax4j.org/", output.getURI().toString());
+        HttpUriRequestBase output = this.client.createMethod("http://fax4j.org/", HTTPMethod.PUT);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(HttpPut.class, output.getClass());
+        Assertions.assertEquals("http://fax4j.org/", output.getUri().toString());
     }
 
     /**
@@ -101,9 +103,10 @@ public class ApacheHTTPClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createMethodNullMethodTest() throws Exception {
-        this.client.createMethod("http://fax4j.org/", null);
+        assertThrows(FaxException.class, () ->
+            this.client.createMethod("http://fax4j.org/", null));
     }
 
     /**
@@ -112,9 +115,10 @@ public class ApacheHTTPClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createMethodNullURLTest() throws Exception {
-        this.client.createMethod(null, HTTPMethod.PUT);
+        assertThrows(FaxException.class, () ->
+            this.client.createMethod(null, HTTPMethod.PUT));
     }
 
     /**
@@ -123,9 +127,10 @@ public class ApacheHTTPClientTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createMethodEmptyURLTest() throws Exception {
-        this.client.createMethod(null, HTTPMethod.PUT);
+        assertThrows(FaxException.class, () ->
+            this.client.createMethod(null, HTTPMethod.PUT));
     }
 
     /**
@@ -137,9 +142,9 @@ public class ApacheHTTPClientTest {
     @Test
     public void createHTTPResponseWithValuesTest() throws Exception {
         HTTPResponse output = this.client.createHTTPResponse(150, "TEST\n123");
-        Assert.assertNotNull(output);
-        Assert.assertEquals(150, output.getStatusCode());
-        Assert.assertEquals("TEST\n123", output.getContent());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(150, output.getStatusCode());
+        Assertions.assertEquals("TEST\n123", output.getContent());
     }
 
     /**
@@ -151,9 +156,9 @@ public class ApacheHTTPClientTest {
     @Test
     public void createHTTPResponseNullResponseContentTest() throws Exception {
         HTTPResponse output = this.client.createHTTPResponse(150, null);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(150, output.getStatusCode());
-        Assert.assertNull(output.getContent());
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(150, output.getStatusCode());
+        Assertions.assertNull(output.getContent());
     }
 
     /**
@@ -171,7 +176,7 @@ public class ApacheHTTPClientTest {
         configuration.setPort(456);
         this.client.appendBaseURL(buffer, "/path1/path2", configuration);
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX--http://testhost:456/path1/path2", output);
+        Assertions.assertEquals("PREFIX--http://testhost:456/path1/path2", output);
     }
 
     /**
@@ -189,7 +194,7 @@ public class ApacheHTTPClientTest {
         configuration.setPort(-1000);
         this.client.appendBaseURL(buffer, "path1/path2", configuration);
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX--https://testhost/path1/path2", output);
+        Assertions.assertEquals("PREFIX--https://testhost/path1/path2", output);
     }
 
     /**
@@ -207,7 +212,7 @@ public class ApacheHTTPClientTest {
         configuration.setPort(0);
         this.client.appendBaseURL(buffer, "", configuration);
         String output = buffer.toString();
-        Assert.assertEquals("http://testhost", output);
+        Assertions.assertEquals("http://testhost", output);
     }
 
     /**
@@ -225,7 +230,7 @@ public class ApacheHTTPClientTest {
         configuration.setPort(0);
         this.client.appendBaseURL(buffer, null, configuration);
         String output = buffer.toString();
-        Assert.assertEquals("http://testhost", output);
+        Assertions.assertEquals("http://testhost", output);
     }
 
     /**
@@ -239,7 +244,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX");
         this.client.appendParameters(buffer, "");
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX", output);
+        Assertions.assertEquals("PREFIX", output);
     }
 
     /**
@@ -253,7 +258,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX");
         this.client.appendParameters(buffer, null);
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX", output);
+        Assertions.assertEquals("PREFIX", output);
     }
 
     /**
@@ -267,7 +272,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX/");
         this.client.appendParameters(buffer, "?");
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX/", output);
+        Assertions.assertEquals("PREFIX/", output);
     }
 
     /**
@@ -281,7 +286,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX/");
         this.client.appendParameters(buffer, "param1=value1&param2=value2");
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX?param1=value1&param2=value2", output);
+        Assertions.assertEquals("PREFIX?param1=value1&param2=value2", output);
     }
 
     /**
@@ -295,7 +300,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX/");
         this.client.appendParameters(buffer, "?param1=value1&param2=value2 and value3");
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX?param1=value1&param2=value2+and+value3", output);
+        Assertions.assertEquals("PREFIX?param1=value1&param2=value2+and+value3", output);
     }
 
     /**
@@ -309,7 +314,7 @@ public class ApacheHTTPClientTest {
         StringBuilder buffer = new StringBuilder("PREFIX/");
         this.client.appendParameters(buffer, "param1=value1&param2=value2&param3=&param4=value4");
         String output = buffer.toString();
-        Assert.assertEquals("PREFIX?param1=value1&param2=value2&param4=value4", output);
+        Assertions.assertEquals("PREFIX?param1=value1&param2=value2&param4=value4", output);
     }
 
     /**
@@ -328,7 +333,7 @@ public class ApacheHTTPClientTest {
         configuration.setHostName("testhost");
         configuration.setPort(456);
         String output = this.client.createURL(httpRequest, configuration);
-        Assert.assertEquals("http://testhost:456/path1/path2?param1=value1+and+valueABC&param2=value2&param4=value4",
+        Assertions.assertEquals("http://testhost:456/path1/path2?param1=value1+and+valueABC&param2=value2&param4=value4",
                 output);
     }
 
@@ -346,13 +351,13 @@ public class ApacheHTTPClientTest {
         headerProperties.setProperty("key3", "value3");
         HTTPRequest httpRequest = new HTTPRequest();
         httpRequest.setHeaderProperties(headerProperties);
-        HttpMethodBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
+        HttpUriRequestBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
         this.client.setupHTTPRequestHeaderProperties(httpRequest, method);
-        Header[] headers = method.getRequestHeaders();
-        Assert.assertEquals(3, headers.length);
-        Assert.assertEquals("value1", method.getRequestHeader("key1").getValue());
-        Assert.assertEquals("value2", method.getRequestHeader("key2").getValue());
-        Assert.assertEquals("value3", method.getRequestHeader("key3").getValue());
+        org.apache.hc.core5.http.Header[] headers = method.getHeaders();
+        Assertions.assertEquals(3, headers.length);
+        Assertions.assertEquals("value1", method.getFirstHeader("key1").getValue());
+        Assertions.assertEquals("value2", method.getFirstHeader("key2").getValue());
+        Assertions.assertEquals("value3", method.getFirstHeader("key3").getValue());
     }
 
     /**
@@ -364,10 +369,10 @@ public class ApacheHTTPClientTest {
     @Test
     public void setupHTTPRequestHeaderPropertiesNullDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        HttpMethodBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
+        HttpUriRequestBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
         this.client.setupHTTPRequestHeaderProperties(httpRequest, method);
-        Header[] headers = method.getRequestHeaders();
-        Assert.assertEquals(0, headers.length);
+        org.apache.hc.core5.http.Header[] headers = method.getHeaders();
+        Assertions.assertEquals(0, headers.length);
     }
 
     /**
@@ -380,10 +385,10 @@ public class ApacheHTTPClientTest {
     public void createStringRequestContentWithDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
         httpRequest.setContent("TEST_DATA");
-        RequestEntity output = this.client.createStringRequestContent(httpRequest);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(StringRequestEntity.class, output.getClass());
-        Assert.assertEquals("TEST_DATA", ((StringRequestEntity) output).getContent());
+        HttpEntity output = this.client.createStringRequestContent(httpRequest);
+        Assertions.assertNotNull(output);
+        Assertions.assertInstanceOf(StringEntity.class, output);
+        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output, StandardCharsets.UTF_8, Integer.MAX_VALUE));
     }
 
     /**
@@ -395,8 +400,8 @@ public class ApacheHTTPClientTest {
     @Test
     public void createStringRequestContentNullDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        RequestEntity output = this.client.createStringRequestContent(httpRequest);
-        Assert.assertNull(output);
+        HttpEntity output = this.client.createStringRequestContent(httpRequest);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -410,10 +415,10 @@ public class ApacheHTTPClientTest {
         HTTPRequest httpRequest = new HTTPRequest();
         byte[] data = IOHelper.convertStringToBinary("TEST_DATA", null);
         httpRequest.setContent(data);
-        RequestEntity output = this.client.createBinaryRequestContent(httpRequest);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(ByteArrayRequestEntity.class, output.getClass());
-        Assert.assertArrayEquals(data, ((ByteArrayRequestEntity) output).getContent());
+        HttpEntity output = this.client.createBinaryRequestContent(httpRequest);
+        Assertions.assertNotNull(output);
+        Assertions.assertInstanceOf(ByteArrayEntity.class, output);
+        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output, Integer.MAX_VALUE));
     }
 
     /**
@@ -426,8 +431,8 @@ public class ApacheHTTPClientTest {
     public void createBinaryRequestContentNullDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
         httpRequest.setContent((byte[]) null);
-        RequestEntity output = this.client.createBinaryRequestContent(httpRequest);
-        Assert.assertNull(output);
+        HttpEntity output = this.client.createBinaryRequestContent(httpRequest);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -445,18 +450,18 @@ public class ApacheHTTPClientTest {
         IOHelper.writeFile(input, file);
 
         HTTPRequest httpRequest = new HTTPRequest();
-        ContentPart<?>[] parts = new ContentPart[5]; // make array bigger to simulate null parts
+        ContentPart<?>[] parts = new ContentPart<?>[5]; // make array bigger to simulate null parts
         parts[0] = new ContentPart<String>("string_part", "TEST_DATA", ContentPartType.STRING);
         parts[1] = new ContentPart<String>("string_part2", "TEST_DATA2", ContentPartType.STRING);
         parts[2] = new ContentPart<File>("file_part", file, ContentPartType.FILE);
         httpRequest.setContent(parts);
-        HttpMethodBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
-        RequestEntity output = this.client.createMultiPartRequestContent(httpRequest, method);
+        HttpUriRequestBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpEntity output = this.client.createMultiPartRequestContent(httpRequest, method);
 
         file.delete();
 
-        Assert.assertNotNull(output);
-        Assert.assertEquals(MultipartRequestEntity.class, output.getClass());
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.getContentType().startsWith("multipart/form-data"));
     }
 
     /**
@@ -469,9 +474,9 @@ public class ApacheHTTPClientTest {
     public void createMultiPartRequestContentNullDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
         httpRequest.setContent((ContentPart<?>[]) null);
-        HttpMethodBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
-        RequestEntity output = this.client.createMultiPartRequestContent(httpRequest, method);
-        Assert.assertNull(output);
+        HttpUriRequestBase method = this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpEntity output = this.client.createMultiPartRequestContent(httpRequest, method);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -484,12 +489,12 @@ public class ApacheHTTPClientTest {
     public void setRequestContentStringDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
         httpRequest.setContent("TEST_DATA");
-        PostMethod method = (PostMethod) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpPost method = (HttpPost) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
         this.client.setRequestContent(httpRequest, method);
-        RequestEntity output = method.getRequestEntity();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(StringRequestEntity.class, output.getClass());
-        Assert.assertEquals("TEST_DATA", ((StringRequestEntity) output).getContent());
+        HttpEntity output = method.getEntity();
+        Assertions.assertNotNull(output);
+        Assertions.assertInstanceOf(StringEntity.class, output);
+        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output, StandardCharsets.UTF_8, Integer.MAX_VALUE));
     }
 
     /**
@@ -503,12 +508,12 @@ public class ApacheHTTPClientTest {
         HTTPRequest httpRequest = new HTTPRequest();
         byte[] data = IOHelper.convertStringToBinary("TEST_DATA", null);
         httpRequest.setContent(data);
-        PostMethod method = (PostMethod) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpPost method = (HttpPost) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
         this.client.setRequestContent(httpRequest, method);
-        RequestEntity output = method.getRequestEntity();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(ByteArrayRequestEntity.class, output.getClass());
-        Assert.assertArrayEquals(data, ((ByteArrayRequestEntity) output).getContent());
+        HttpEntity output = method.getEntity();
+        Assertions.assertNotNull(output);
+        Assertions.assertInstanceOf(ByteArrayEntity.class, output);
+        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output, Integer.MAX_VALUE));
     }
 
     /**
@@ -520,14 +525,14 @@ public class ApacheHTTPClientTest {
     @Test
     public void setRequestContentMultiPartDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        ContentPart<?>[] parts = new ContentPart[3]; // make array bigger to simulate null parts
+        ContentPart<?>[] parts = new ContentPart<?>[3]; // make array bigger to simulate null parts
         parts[0] = new ContentPart<String>("string_part", "TEST_DATA", ContentPartType.STRING);
         httpRequest.setContent(parts);
-        PostMethod method = (PostMethod) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpPost method = (HttpPost) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
         this.client.setRequestContent(httpRequest, method);
-        RequestEntity output = method.getRequestEntity();
-        Assert.assertNotNull(output);
-        Assert.assertEquals(MultipartRequestEntity.class, output.getClass());
+        HttpEntity output = method.getEntity();
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.getContentType().startsWith("multipart/form-data"));
     }
 
     /**
@@ -539,10 +544,10 @@ public class ApacheHTTPClientTest {
     @Test
     public void setRequestContentNullDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        PostMethod method = (PostMethod) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
+        HttpPost method = (HttpPost) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);
         this.client.setRequestContent(httpRequest, method);
-        RequestEntity output = method.getRequestEntity();
-        Assert.assertNull(output);
+        HttpEntity output = method.getEntity();
+        Assertions.assertNull(output);
     }
 
     /**
@@ -554,7 +559,7 @@ public class ApacheHTTPClientTest {
     @Test
     public void setRequestContentGetMethodTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        GetMethod method = (GetMethod) this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
+        HttpGet method = (HttpGet) this.client.createMethod("http://fax4j.org", HTTPMethod.GET);
         this.client.setRequestContent(httpRequest, method);
     }
 }

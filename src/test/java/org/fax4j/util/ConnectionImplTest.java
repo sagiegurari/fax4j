@@ -6,9 +6,11 @@ import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.TestConnectionFactory;
 import org.fax4j.test.TestUtil.TestResource;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -25,7 +27,7 @@ public class ConnectionImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new TestConnectionFactory();
         FaxClientSpi faxClientSpi = TestUtil.createFaxClientSpi(EmptyFaxClientSpi.class.getName(), null);
@@ -38,10 +40,12 @@ public class ConnectionImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createConnectionForResourceNullResourceTest() throws Exception {
-        Connection<TestResource> connection = new ConnectionImpl<TestResource>(null, this.connectionFactory);
-        Assert.assertNull(connection);
+        assertThrows(FaxException.class, () -> {
+            Connection<TestResource> connection = new ConnectionImpl<TestResource>(null, this.connectionFactory);
+            Assertions.assertNull(connection);
+        });
     }
 
     /**
@@ -50,10 +54,12 @@ public class ConnectionImplTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createConnectionForResourceNullConnectionFactoryTest() throws Exception {
-        Connection<TestResource> connection = new ConnectionImpl<TestResource>(new TestResource(), null);
-        Assert.assertNull(connection);
+        assertThrows(FaxException.class, () -> {
+            Connection<TestResource> connection = new ConnectionImpl<TestResource>(new TestResource(), null);
+            Assertions.assertNull(connection);
+        });
     }
 
     /**
@@ -67,8 +73,8 @@ public class ConnectionImplTest {
         Connection<TestResource> connection = new ConnectionImpl<TestResource>(new TestResource(),
                 this.connectionFactory);
         TestResource resource = connection.getResource();
-        Assert.assertNotNull(resource);
-        Assert.assertTrue(resource.isOpen());
+        Assertions.assertNotNull(resource);
+        Assertions.assertTrue(resource.isOpen());
         connection.close();
     }
 
@@ -83,9 +89,9 @@ public class ConnectionImplTest {
         Connection<TestResource> connection = new ConnectionImpl<TestResource>(new TestResource(),
                 this.connectionFactory);
         TestResource resource = connection.getResource();
-        Assert.assertNotNull(resource);
-        Assert.assertTrue(resource.isOpen());
+        Assertions.assertNotNull(resource);
+        Assertions.assertTrue(resource.isOpen());
         connection.close();
-        Assert.assertFalse(resource.isOpen());
+        Assertions.assertFalse(resource.isOpen());
     }
 }

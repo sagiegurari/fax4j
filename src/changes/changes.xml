@@ -8,6 +8,64 @@
 	</properties>
 
 	<body>
+		<release version="0.46.0" date="2026-12-29" description="Java 17 and dependency modernization">
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Breaking change: the macOS SPI passes arguments directly to lp for a configured IPP FaxOut queue, by default: lp -d <queue> -o phone=<number> -- <file>. Recipient names are no longer sent, the configured process executor is bypassed, and configured parameters must each be a single argument. A compatible fax queue is required; ordinary print queues and command success do not establish fax delivery. Live FaxOut queue operation has not been verified (Refs #55).
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Requires Java 17 or newer. This is a breaking change for applications running older Java versions.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Breaking change: migrates JavaMail 1.4.7 (javax.mail) to Jakarta Mail API 2.1.5 (jakarta.mail) with Angus Mail 2.0.5 and Jakarta Activation API 2.1.4. Integrations must update their mail API dependencies and imports.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Upgrades Apache Commons HttpClient 3.1 to Apache HttpClient 5.7 and org.json 20211205 to 20261213. Migrates JUnit 4.13.2 tests to JUnit Jupiter 5.14.5, upgrades Mockito 4.11.0 to 5.25.0, removes PowerMock 2.0.9 and legacy mock-javamail. Makes FaxClient AutoCloseable for deterministic SPI resource cleanup, replacing deprecated finalizers. Retains GNU HylaFAX 1.0.3 and RXTX 2.1.7 because Maven Central publishes no later releases, and removes the unused GNU HylaFAX utilities dependency. Updates Maven compiler 3.8.1 to 3.16.0, resources 3.2.0 to 3.5.0, jar 3.2.2 to 3.5.1, source 3.2.1 to 3.5.0, javadoc 3.3.2 to 3.12.0, assembly 3.3.0 to 3.8.0, site 3.11.0 to 3.22.0, changes 2.12.1 to 3.0.0-M3, license 2.0.0 to 2.11.0, formatter 2.17.1 to 2.29.0, PMD 3.16.0 to 3.28.0, Nexus staging 1.6.12 to 1.7.0, Surefire 3.5.4 to 3.7.0, project info 3.2.1 to 3.9.0, JXR 3.1.1 to 3.6.0, taglist 3.0.0 to 3.3.1, AntRun 3.0.0 to 3.2.0, and GPG 3.0.1 to 3.2.8. Removes the legacy Clirr compatibility report, obsolete coverage and static-analysis plugins. Pins the clean/install/deploy lifecycle plugins and enforces Maven 3.9.0+. Updates GitHub Actions checkout 2/4 to 7, setup-java 1/4 to 6, upload-artifact 4 to 7, and CodeQL 3 to 4.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Removes Cobertura instrumentation from the packaged jar and adds a verify-phase regression check that scans the built jar for coverage instrumentation (issue #99).
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Cleans up Java and Javadoc warnings, enables compiler -Xlint:all and -Werror, and uses the Java 17 release flag to build on Java 17 and 21. Javadoc doclint remains enabled except for missing documentation.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner. Builds Release JNI DLLs for x86 and x86_64 with a static MSVC runtime and packages them at org/fax4j/spi/windows/native/windows/{x86,x86_64}/fax4j.dll, with fax4j.exe at org/fax4j/spi/windows/fax4j.exe. CI verifies their architectures, exports, and runtime dependencies. The loader tries java.library.path first, then extracts the DLL matching the OS and architecture; the Win32 executable continues to use the x86 DLL.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Maps every documented WinFax queue status, including JS_DELETING, using the FAX_JOB_ENTRY QueueStatus code. Preserves raw queue and device Status codes and their symbolic names on the FaxJob for monitor-event diagnostics. The public FAX_JOB_ENTRY used by FaxGetJob has no ExtendedStatus or ExtendedStatusString fields. Live Windows fax queue operation has not been verified (Refs #12).
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Aligns the HttpClient SLF4J API and the test-only no-operation provider at version 2.0.20; the library does not include a runtime logging provider.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					The publish workflow builds and verifies the Windows native artifacts and stages signed releases to the Maven Central Portal for manual publication. The workflow has not yet been verified end-to-end.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Runs Linux and Windows builds and macOS SPI tests on Java 17 and 21 for both push and pull_request events. Dependabot checks Maven and GitHub Actions dependencies daily.
+				]]>
+			</action>
+		</release>
+
 		<release version="0.45.0" date="2020-05-15">
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[

@@ -3,9 +3,9 @@ package org.fax4j.spi;
 import org.fax4j.spi.FaxClientSpiProxy.FaxClientSpiProxyEventType;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.TestFaxClientSpiInterceptor;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -23,10 +23,10 @@ public class FaxClientSpiProxyImplTest {
     /**
      * Sets up the SPI instance.
      */
-    @Before
+    @BeforeEach
     public void setUp() {
         this.proxy = new FaxClientSpiProxyImpl();
-        FaxClientSpi faxClientSpi = new EmptyFaxClientSpi(true);
+        FaxClientSpi faxClientSpi = EmptyFaxClientSpi.createInitialized();
         this.count = 5;
         FaxClientSpiInterceptor[] interceptors = new FaxClientSpiInterceptor[this.count];
         this.interceptor = new TestFaxClientSpiInterceptor();
@@ -45,7 +45,7 @@ public class FaxClientSpiProxyImplTest {
     @Test
     public void invokeInterceptorsImplPreTest() throws Exception {
         this.proxy.invokeInterceptorsImpl(FaxClientSpiProxyEventType.PRE_EVENT_TYPE, null, null, null, null);
-        Assert.assertEquals(this.count, this.interceptor.preCount);
+        Assertions.assertEquals(this.count, this.interceptor.preCount);
     }
 
     /**
@@ -57,7 +57,7 @@ public class FaxClientSpiProxyImplTest {
     @Test
     public void invokeInterceptorsImplPostTest() throws Exception {
         this.proxy.invokeInterceptorsImpl(FaxClientSpiProxyEventType.POST_EVENT_TYPE, null, null, null, null);
-        Assert.assertEquals(this.count, this.interceptor.postCount);
+        Assertions.assertEquals(this.count, this.interceptor.postCount);
     }
 
     /**
@@ -69,6 +69,6 @@ public class FaxClientSpiProxyImplTest {
     @Test
     public void invokeInterceptorsImplOnErrorTest() throws Exception {
         this.proxy.invokeInterceptorsImpl(FaxClientSpiProxyEventType.ERROR_EVENT_TYPE, null, null, null, null);
-        Assert.assertEquals(this.count, this.interceptor.onErrorCount);
+        Assertions.assertEquals(this.count, this.interceptor.onErrorCount);
     }
 }

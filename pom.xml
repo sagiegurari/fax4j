@@ -4,11 +4,14 @@
 
 	<groupId>net.sf.fax4j</groupId>
 	<artifactId>fax4j</artifactId>
-	<version>0.45.0</version>
+	<version>0.46.0</version>
 	<packaging>jar</packaging>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.release>17</maven.compiler.release>
+		<slf4j.version>2.0.20</slf4j.version>
+		<fax4j.native.dir>${project.basedir}/native-release</fax4j.native.dir>
 	</properties>
 
 	<name>fax4j</name>
@@ -54,24 +57,41 @@
 	<dependencies>
 		<!-- runtime dependencies -->
 		<dependency>
-			<groupId>javax.mail</groupId>
-			<artifactId>mail</artifactId>
-			<version>1.4.7</version>
+			<groupId>jakarta.mail</groupId>
+			<artifactId>jakarta.mail-api</artifactId>
+			<version>2.1.5</version>
 		</dependency>
 		<dependency>
-			<groupId>commons-httpclient</groupId>
-			<artifactId>commons-httpclient</artifactId>
-			<version>3.1</version>
+			<groupId>org.eclipse.angus</groupId>
+			<artifactId>angus-mail</artifactId>
+			<version>2.0.5</version>
+			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-			<groupId>commons-logging</groupId>
-			<artifactId>commons-logging</artifactId>
-			<version>1.2</version>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>5.14.5</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.activation</groupId>
+			<artifactId>jakarta.activation-api</artifactId>
+			<version>2.1.4</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents.client5</groupId>
+			<artifactId>httpclient5</artifactId>
+			<version>5.7</version>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>${slf4j.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
-			<version>20211205</version>
+			<version>20261213</version>
 		</dependency>
 		<dependency>
 			<groupId>net.sf.gnu-hylafax</groupId>
@@ -85,11 +105,6 @@
 		</dependency>
 		<dependency>
 			<groupId>net.sf.gnu-hylafax</groupId>
-			<artifactId>gnu-hylafax-utils</artifactId>
-			<version>1.0.3</version>
-		</dependency>
-		<dependency>
-			<groupId>net.sf.gnu-hylafax</groupId>
 			<artifactId>gnu-hylafax-pool</artifactId>
 			<version>1.0.3</version>
 		</dependency>
@@ -98,40 +113,19 @@
 			<artifactId>rxtx</artifactId>
 			<version>2.1.7</version>
 		</dependency>
-
-		<!-- test dependencies -->
 		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<version>4.13.2</version>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<version>5.25.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-module-junit4</artifactId>
-			<version>2.0.9</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-api-mockito2</artifactId>
-			<version>2.0.9</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.jvnet.mock-javamail</groupId>
-			<artifactId>mock-javamail</artifactId>
-			<version>1.9</version>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>${slf4j.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<distributionManagement>
-		<snapshotRepository>
-			<id>ossrh</id>
-			<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-		</snapshotRepository>
-	</distributionManagement>
 
 	<build>
 		<resources>
@@ -154,25 +148,68 @@
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-clean-plugin</artifactId>
+				<version>3.5.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-install-plugin</artifactId>
+				<version>3.2.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-deploy-plugin</artifactId>
+				<version>3.2.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>3.8.0</version>
+				<executions>
+					<execution>
+						<id>enforce-java-and-maven-versions</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireJavaVersion>
+									<version>[17,)</version>
+								</requireJavaVersion>
+								<requireMavenVersion>
+									<version>[3.9.0,)</version>
+								</requireMavenVersion>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.1</version>
+				<version>3.16.0</version>
 				<configuration>
-					<target>1.6</target>
+					<release>17</release>
+					<compilerArgs>
+						<arg>-Xlint:all</arg>
+						<arg>-Werror</arg>
+					</compilerArgs>
 				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-resources-plugin</artifactId>
-				<version>3.2.0</version>
+				<version>3.5.0</version>
 				<configuration>
 					<escapeString>#</escapeString>
 					<includeEmptyDirs>false</includeEmptyDirs>
+					<propertiesEncoding>UTF-8</propertiesEncoding>
 				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.2.2</version>
+				<version>3.5.1</version>
 				<configuration>
 					<archive>
 						<manifest>
@@ -188,7 +225,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>
-				<version>3.2.1</version>
+				<version>3.5.0</version>
 				<executions>
 					<execution>
 						<id>attach-sources</id>
@@ -202,7 +239,12 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
-				<version>3.3.2</version>
+				<version>3.12.0</version>
+				<configuration>
+					<additionalOptions>
+						<additionalOption>-Xdoclint:all,-missing</additionalOption>
+					</additionalOptions>
+				</configuration>
 				<executions>
 					<execution>
 						<id>attach-javadocs</id>
@@ -215,7 +257,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
-				<version>3.3.0</version>
+				<version>3.8.0</version>
                 <configuration>
                     <descriptors>
                         <descriptor>${project.basedir}/src/main/assembly/assembly_full.xml</descriptor>
@@ -233,7 +275,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-site-plugin</artifactId>
-				<version>3.11.0</version>
+				<version>3.22.0</version>
 				<configuration>
 					<generateSitemap>true</generateSitemap>
 				</configuration>
@@ -241,7 +283,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>license-maven-plugin</artifactId>
-				<version>2.0.0</version>
+				<version>2.11.0</version>
 				<executions>
 					<execution>
 						<id>update-project-license</id>
@@ -271,27 +313,43 @@
             <plugin>
                 <groupId>net.revelc.code.formatter</groupId>
                 <artifactId>formatter-maven-plugin</artifactId>
-                <version>2.17.1</version>
+                <version>2.29.0</version>
              </plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
-				<version>3.16.0</version>
+				<version>3.28.0</version>
 				<configuration>
 					<minimumTokens>75</minimumTokens>
                     <format>txt</format>
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.sonatype.plugins</groupId>
-				<artifactId>nexus-staging-maven-plugin</artifactId>
-				<version>1.6.12</version>
-				<extensions>true</extensions>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.7.0</version>
 				<configuration>
-					<serverId>ossrh</serverId>
-					<nexusUrl>https://oss.sonatype.org/</nexusUrl>
-					<autoReleaseAfterClose>true</autoReleaseAfterClose>
+					<printSummary>false</printSummary>
+					<argLine>-Xshare:off -javaagent:${settings.localRepository}/org/mockito/mockito-core/5.25.0/mockito-core-5.25.0.jar</argLine>
 				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<version>3.7.0</version>
+				<configuration>
+					<systemPropertyVariables>
+						<fax4j.jar.path>${project.build.directory}/${project.build.finalName}.jar</fax4j.jar.path>
+					</systemPropertyVariables>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
@@ -301,7 +359,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-project-info-reports-plugin</artifactId>
-				<version>3.2.1</version>
+				<version>3.9.0</version>
 				<reportSets>
 					<reportSet>
 						<reports>
@@ -316,7 +374,6 @@
 							<report>plugin-management</report>
 							<report>plugins</report>
 							<report>dependency-management</report>
-							<report>help</report>
 						</reports>
 					</reportSet>
 				</reportSets>
@@ -324,59 +381,71 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-changes-plugin</artifactId>
-				<version>2.12.1</version>
+				<version>3.0.0-M3</version>
 				<reportSets>
 					<reportSet>
 						<reports>
-							<report>changes-report</report>
+							<report>changes</report>
 						</reports>
 					</reportSet>
 				</reportSets>
-				<configuration>
-					<escapeHTML>false</escapeHTML>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-report-plugin</artifactId>
-				<version>2.22.2</version>
+				<version>3.7.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report-only</report>
+							<report>failsafe-report-only</report>
+						</reports>
+					</reportSet>
+				</reportSets>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
-				<version>3.3.2</version>
+				<version>3.12.0</version>
+				<configuration>
+					<additionalOptions>
+						<additionalOption>-Xdoclint:all,-missing</additionalOption>
+					</additionalOptions>
+				</configuration>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>javadoc-no-fork</report>
+							<report>test-javadoc-no-fork</report>
+						</reports>
+					</reportSet>
+				</reportSets>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jxr-plugin</artifactId>
-                <version>3.1.1</version>
+                <version>3.6.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>jxr-no-fork</report>
+							<report>test-jxr-no-fork</report>
+						</reports>
+					</reportSet>
+				</reportSets>
             </plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
-				<version>3.16.0</version>
+				<version>3.28.0</version>
 				<configuration>
 					<minimumTokens>75</minimumTokens>
 				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>findbugs-maven-plugin</artifactId>
-				<version>3.0.5</version>
-				<configuration>
-					<effort>Max</effort>
-					<omitVisitors>FindDoubleCheck,FindInconsistentSync2</omitVisitors>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>cobertura-maven-plugin</artifactId>
-				<version>2.7</version>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>taglist-maven-plugin</artifactId>
-				<version>3.0.0</version>
+				<version>3.3.1</version>
 				<configuration>
 					<tagListOptions>
 						<tagClasses>
@@ -406,21 +475,6 @@
 					</tagListOptions>
 				</configuration>
 			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>clirr-maven-plugin</artifactId>
-				<version>2.8</version>
-				<configuration>
-					<minSeverity>info</minSeverity>
-					<excludes>
-						<exclude>org/fax4j/spi/*</exclude>
-						<exclude>org/fax4j/util/*</exclude>
-						<exclude>org/fax4j/*Fax4J*</exclude>
-						<exclude>org/fax4j/*Service*</exclude>
-						<exclude>org/fax4j/*Empty*</exclude>
-					</excludes>
-				</configuration>
-			</plugin>
 		</plugins>
 	</reporting>
 
@@ -437,16 +491,7 @@
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-antrun-plugin</artifactId>
-						<version>3.0.0</version>
-						<dependencies>
-							<dependency>
-								<groupId>com.sun</groupId>
-								<artifactId>tools</artifactId>
-								<version>1.5.0</version>
-								<scope>system</scope>
-								<systemPath>${java.home}/../lib/tools.jar</systemPath>
-							</dependency>
-						</dependencies>
+						<version>3.2.0</version>
 						<executions>
 							<execution>
 								<id>build-native</id>
@@ -456,67 +501,62 @@
 									<target unless="fax4j.native.build.done">
 										<!-- create directory -->
 										<mkdir dir="${project.build.directory}/native/windows/dll" />
-										<!-- run javah -->
-										<javah destdir="${project.build.directory}/native/windows/dll" classpath="${project.build.outputDirectory}" class="org.fax4j.spi.windows.WindowsJNIFaxClientSpi" />
+										<!-- generate JNI header with javac -h (javah was removed in JDK 10) -->
+										<mkdir dir="${project.build.directory}/native/windows/classes" />
+									<exec executable="${java.home}/bin/javac.exe" failonerror="true">
+										<arg value="-h" />
+										<arg value="${project.build.directory}/native/windows/dll" />
+										<arg value="-cp" />
+										<arg value="${project.build.outputDirectory}" />
+										<arg value="-d" />
+										<arg value="${project.build.directory}/native/windows/classes" />
+										<arg value="${basedir}/src/main/java/org/fax4j/spi/windows/WindowsJNIFaxClientSpi.java" />
+									</exec>
 
-										<!-- copy native dll resources -->
 										<copy todir="${project.build.directory}/native/windows/dll">
 											<fileset dir="${basedir}/src/main/native/windows/dll" />
-											<filterset>
-												<filter token="JAVA_HOME" value="${java.home}" />
-												<filter token="FAX4J_WINDOWS_NATIVE_ROOT_DIR" value="${project.build.directory}\native\windows" />
-											</filterset>
 										</copy>
-										<!-- run native build to create dll -->
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/dll">
-											<arg value="-S" />
-											<arg value="." />
-											<arg value="-B" />
-											<arg value="build" />
-											<arg value="-G" />
-											<arg value="Visual Studio 16 2019" />
-											<arg value="-A" />
-											<arg value="Win32" />
-											<arg value="--debug-output" />
-										</exec>
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/dll">
-											<arg value="--build" />
-											<arg value="build" />
-										</exec>
-										<!-- copy dll -->
-										<mkdir dir="${project.build.directory}/native/windows/lib" />
-										<copy todir="${project.build.directory}/native/windows/lib" file="${project.build.directory}/native/windows/dll/Debug/fax4j.dll" />
-
-										<!-- create directory -->
-										<mkdir dir="${project.build.directory}/native/windows/exe" />
-										<!-- copy native exe resources -->
 										<copy todir="${project.build.directory}/native/windows/exe">
 											<fileset dir="${basedir}/src/main/native/windows/exe" />
-											<filterset>
-												<filter token="JAVA_HOME" value="${java.home}" />
-												<filter token="FAX4J_WINDOWS_NATIVE_ROOT_DIR" value="${project.build.directory}\native\windows" />
-											</filterset>
 										</copy>
-										<!-- run native build to create exe -->
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/exe">
-											<arg value="-S" />
-											<arg value="." />
-											<arg value="-B" />
-											<arg value="build" />
-											<arg value="-G" />
-											<arg value="Visual Studio 16 2019" />
-											<arg value="-A" />
-											<arg value="Win32" />
-											<arg value="--debug-output" />
+										<!-- Separate build trees keep the two import libraries and DLLs isolated. -->
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/dll" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-x86" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="Win32" />
+											<arg value="-DJAVA_HOME=${java.home}" />
 										</exec>
-										<exec executable="cmake" failonerror="true" dir="${project.build.directory}/native/windows/exe">
-											<arg value="--build" />
-											<arg value="build" />
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-x86" />
+											<arg value="--config" /><arg value="Release" />
 										</exec>
-										<!-- copy exe -->
-										<move file="${project.build.directory}/native/windows/exe/Debug/fax4j_exe.exe" tofile="${project.build.directory}/native/windows/lib/fax4j.exe"/>
-
-										<!-- copy all native resources to class directory so it will be packaged inside the jar -->
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/dll" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-x86_64" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="x64" />
+											<arg value="-DJAVA_HOME=${java.home}" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-x86_64" />
+											<arg value="--config" /><arg value="Release" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="-S" /><arg value="${project.build.directory}/native/windows/exe" />
+											<arg value="-B" /><arg value="${project.build.directory}/native/windows/build-exe" />
+											<arg value="-G" /><arg value="Visual Studio 17 2022" />
+											<arg value="-A" /><arg value="Win32" />
+											<arg value="-DJAVA_HOME=${java.home}" />
+											<arg value="-DFAX4J_DLL_DIR=${project.build.directory}/native/windows/build-x86/Release" />
+										</exec>
+										<exec executable="cmake" failonerror="true">
+											<arg value="--build" /><arg value="${project.build.directory}/native/windows/build-exe" />
+											<arg value="--config" /><arg value="Release" />
+										</exec>
+										<copy file="${project.build.directory}/native/windows/build-x86/Release/fax4j.dll" todir="${project.build.directory}/native/windows/lib/native/windows/x86" />
+										<copy file="${project.build.directory}/native/windows/build-x86_64/Release/fax4j.dll" todir="${project.build.directory}/native/windows/lib/native/windows/x86_64" />
+										<copy file="${project.build.directory}/native/windows/build-exe/Release/fax4j.exe" todir="${project.build.directory}/native/windows/lib" />
 										<copy todir="${project.build.outputDirectory}/org/fax4j/spi/windows">
 											<fileset dir="${project.build.directory}/native/windows/lib" />
 										</copy>
@@ -535,18 +575,49 @@
 			</build>
 		</profile>
 		<profile>
-			<id>Release_Profile</id>
-			<activation>
-				<property>
-					<name>env.FAX4J_GPG_PASSPHRASE</name>
-				</property>
-			</activation>
+			<id>release</id>
 			<build>
+				<resources>
+					<resource>
+						<directory>${fax4j.native.dir}</directory>
+						<targetPath>org/fax4j/spi/windows</targetPath>
+						<filtering>false</filtering>
+						<includes>
+							<include>native/windows/x86/fax4j.dll</include>
+							<include>native/windows/x86_64/fax4j.dll</include>
+							<include>fax4j.exe</include>
+						</includes>
+					</resource>
+				</resources>
 				<plugins>
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-enforcer-plugin</artifactId>
+						<version>3.8.0</version>
+						<executions>
+							<execution>
+								<id>require-release-native-artifacts</id>
+								<goals>
+									<goal>enforce</goal>
+								</goals>
+								<configuration>
+									<rules>
+										<requireFilesExist>
+											<files>
+												<file>${fax4j.native.dir}/native/windows/x86/fax4j.dll</file>
+												<file>${fax4j.native.dir}/native/windows/x86_64/fax4j.dll</file>
+												<file>${fax4j.native.dir}/fax4j.exe</file>
+											</files>
+										</requireFilesExist>
+									</rules>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-gpg-plugin</artifactId>
-						<version>3.0.1</version>
+						<version>3.2.8</version>
 						<executions>
 							<execution>
 								<id>sign-artifacts</id>
@@ -555,10 +626,23 @@
 									<goal>sign</goal>
 								</goals>
 								<configuration>
-									<passphrase>${env.FAX4J_GPG_PASSPHRASE}</passphrase>
+									<gpgArguments>
+										<arg>--pinentry-mode</arg>
+										<arg>loopback</arg>
+									</gpgArguments>
 								</configuration>
 							</execution>
 						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<version>0.12.0</version>
+						<extensions>true</extensions>
+						<configuration>
+							<publishingServerId>central</publishingServerId>
+							<autoPublish>false</autoPublish>
+						</configuration>
 					</plugin>
 				</plugins>
 			</build>

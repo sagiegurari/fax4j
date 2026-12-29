@@ -6,9 +6,11 @@ import org.fax4j.FaxJob;
 import org.fax4j.spi.http.HTTPRequest;
 import org.fax4j.test.TestUtil.EmptyFaxClientSpi;
 import org.fax4j.test.TestUtil.TestHTTPRequestParser;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -25,7 +27,7 @@ public class HTTP2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.faxBridge = new HTTP2FaxBridge();
 
@@ -48,9 +50,9 @@ public class HTTP2FaxBridgeTest {
         HTTPRequest request = new HTTPRequest();
         request.setResource("");
         FaxJob faxJob = this.faxBridge.submitFaxJob(request);
-        Assert.assertNotNull(faxJob);
-        Assert.assertNotNull(faxJob.getFile());
-        Assert.assertTrue(faxJob.getFile().exists());
+        Assertions.assertNotNull(faxJob);
+        Assertions.assertNotNull(faxJob.getFile());
+        Assertions.assertTrue(faxJob.getFile().exists());
     }
 
     /**
@@ -59,9 +61,10 @@ public class HTTP2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullRequestTest() throws Exception {
-        this.faxBridge.submitFaxJob(null);
+        assertThrows(FaxException.class, () ->
+            this.faxBridge.submitFaxJob(null));
     }
 
     /**
@@ -70,11 +73,13 @@ public class HTTP2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFileInfoTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setResource("NullFileInfoTest");
-        this.faxBridge.submitFaxJob(request);
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setResource("NullFileInfoTest");
+            this.faxBridge.submitFaxJob(request);
+        });
     }
 
     /**
@@ -83,10 +88,12 @@ public class HTTP2FaxBridgeTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void submitFaxJobNullFaxJobTest() throws Exception {
-        HTTPRequest request = new HTTPRequest();
-        request.setResource("NullFaxJobTest");
-        this.faxBridge.submitFaxJob(request);
+        assertThrows(FaxException.class, () -> {
+            HTTPRequest request = new HTTPRequest();
+            request.setResource("NullFaxJobTest");
+            this.faxBridge.submitFaxJob(request);
+        });
     }
 }

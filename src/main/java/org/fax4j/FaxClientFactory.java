@@ -51,7 +51,8 @@ import org.fax4j.util.ReflectionHelper;
  * Below table describes the configuration values relevant for this class, for SPI specific configuration, see the
  * relevant SPI class javadoc.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -191,7 +192,7 @@ public final class FaxClientFactory {
         FaxClient faxClient = null;
         try {
             // create fax client
-            Constructor<?> constructor = classDefinition.getConstructor(new Class[] { FaxClientSpi.class });
+            Constructor<?> constructor = classDefinition.getConstructor(new Class<?>[] { FaxClientSpi.class });
             faxClient = (FaxClient) constructor.newInstance(new Object[] { faxClientSpi });
         } catch (Exception exception) {
             throw new FaxException("Unable to create a new fax client instance for class name: " + className,

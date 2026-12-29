@@ -5,9 +5,9 @@ import org.fax4j.FaxJobStatus;
 import org.fax4j.common.FaxActionType;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.util.ProcessExecutorHelper.ProcessOutput;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -24,7 +24,7 @@ public class VBSProcessOutputHandlerTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.processOutputHandler = new VBSProcessOutputHandler();
     }
@@ -41,8 +41,8 @@ public class VBSProcessOutputHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.processOutputHandler.updateFaxJob(null, faxJob, processOutput, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNotNull(output);
-        Assert.assertEquals("123", output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals("123", output);
     }
 
     /**
@@ -56,8 +56,8 @@ public class VBSProcessOutputHandlerTest {
         ProcessOutput processOutput = new ProcessOutput("TEST\nfax.operation.done=true\nfax.job.status=Pending\nTEST",
                 null, 0);
         FaxJobStatus output = this.processOutputHandler.getFaxJobStatus(null, processOutput);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(FaxJobStatus.PENDING, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(FaxJobStatus.PENDING, output);
     }
 
     /**
@@ -72,7 +72,7 @@ public class VBSProcessOutputHandlerTest {
         FaxJob faxJob = new FaxJobImpl();
         this.processOutputHandler.updateFaxJob(null, faxJob, processOutput, FaxActionType.SUBMIT_FAX_JOB);
         String output = faxJob.getID();
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -84,8 +84,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void parseFaxJobStatusFromScriptOutputNullTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString(null);
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -97,8 +97,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void parseFaxJobStatusFromScriptOutputEmptyStringTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -110,8 +110,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void parseFaxJobStatusFromScriptOutputUnknownValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("abcd");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -123,8 +123,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringNullTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString(null);
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -136,8 +136,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringEmptyStringTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -149,8 +149,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringUnknownValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("abcd");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.UNKNOWN, faxJobStatus);
     }
 
     /**
@@ -162,8 +162,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsPendingValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("Pending");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -175,8 +175,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsPausedValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("Paused");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -188,8 +188,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsRetryingValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("Retrying");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.PENDING, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.PENDING, faxJobStatus);
     }
 
     /**
@@ -202,8 +202,8 @@ public class VBSProcessOutputHandlerTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsInProgressValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler
                 .getFaxJobStatusFromWindowsFaxJobStatusString("In Progress");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.IN_PROGRESS, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.IN_PROGRESS, faxJobStatus);
     }
 
     /**
@@ -215,8 +215,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsFailedValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("Failed");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 
     /**
@@ -228,8 +228,8 @@ public class VBSProcessOutputHandlerTest {
     @Test
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsNoLineValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler.getFaxJobStatusFromWindowsFaxJobStatusString("No Line");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 
     /**
@@ -242,7 +242,7 @@ public class VBSProcessOutputHandlerTest {
     public void getFaxJobStatusFromWindowsFaxJobStatusStringWindowsRetriesExceededValueTest() throws Exception {
         FaxJobStatus faxJobStatus = this.processOutputHandler
                 .getFaxJobStatusFromWindowsFaxJobStatusString("Retries Exceeded");
-        Assert.assertNotNull(faxJobStatus);
-        Assert.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+        Assertions.assertNotNull(faxJobStatus);
+        Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
     }
 }

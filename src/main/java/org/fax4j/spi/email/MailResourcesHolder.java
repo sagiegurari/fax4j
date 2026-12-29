@@ -1,7 +1,7 @@
 package org.fax4j.spi.email;
 
-import javax.mail.Session;
-import javax.mail.Transport;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
 
 /**
  * This class holds the java mail objects.

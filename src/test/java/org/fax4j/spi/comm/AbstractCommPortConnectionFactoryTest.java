@@ -6,9 +6,11 @@ import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.TestCommPortConnectionFactory;
 import org.fax4j.test.TestUtil.TestFaxModemAdapter;
 import org.fax4j.util.Connection;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -27,7 +29,7 @@ public class AbstractCommPortConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.connectionFactory = new TestCommPortConnectionFactory();
 
@@ -50,8 +52,8 @@ public class AbstractCommPortConnectionFactoryTest {
      */
     @Test
     public void initializeValidTest() throws Exception {
-        Assert.assertEquals("abc", this.connectionFactory.getPortName());
-        Assert.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.getTimeOut()));
+        Assertions.assertEquals("abc", this.connectionFactory.getPortName());
+        Assertions.assertEquals(Integer.valueOf(123), Integer.valueOf(this.connectionFactory.getTimeOut()));
     }
 
     /**
@@ -60,14 +62,16 @@ public class AbstractCommPortConnectionFactoryTest {
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void initializeNoPortNameTest() throws Exception {
-        this.connectionFactory = new TestCommPortConnectionFactory();
+        assertThrows(FaxException.class, () -> {
+            this.connectionFactory = new TestCommPortConnectionFactory();
 
-        this.configuration.setProperty("org.fax4j.spi.comm.port.name", "");
-        CommFaxClientSpi faxClientSpi = (CommFaxClientSpi) TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(),
-                this.configuration);
-        this.connectionFactory.initialize(faxClientSpi);
+            this.configuration.setProperty("org.fax4j.spi.comm.port.name", "");
+            CommFaxClientSpi faxClientSpi = (CommFaxClientSpi) TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(),
+                    this.configuration);
+            this.connectionFactory.initialize(faxClientSpi);
+        });
     }
 
     /**
@@ -84,7 +88,7 @@ public class AbstractCommPortConnectionFactoryTest {
         CommFaxClientSpi faxClientSpi = (CommFaxClientSpi) TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(),
                 this.configuration);
         this.connectionFactory.initialize(faxClientSpi);
-        Assert.assertEquals(Integer.valueOf(CommFaxClientSpi.TIMEOUT_DEFAULT_VALUE),
+        Assertions.assertEquals(Integer.valueOf(CommFaxClientSpi.TIMEOUT_DEFAULT_VALUE),
                 Integer.valueOf(this.connectionFactory.getTimeOut()));
     }
 
@@ -102,7 +106,7 @@ public class AbstractCommPortConnectionFactoryTest {
         CommFaxClientSpi faxClientSpi = (CommFaxClientSpi) TestUtil.createFaxClientSpi(CommFaxClientSpi.class.getName(),
                 this.configuration);
         this.connectionFactory.initialize(faxClientSpi);
-        Assert.assertEquals(Integer.valueOf(CommFaxClientSpi.TIMEOUT_DEFAULT_VALUE),
+        Assertions.assertEquals(Integer.valueOf(CommFaxClientSpi.TIMEOUT_DEFAULT_VALUE),
                 Integer.valueOf(this.connectionFactory.getTimeOut()));
     }
 
@@ -115,9 +119,9 @@ public class AbstractCommPortConnectionFactoryTest {
     @Test
     public void createConnectionTest() throws Exception {
         Connection<CommPortAdapter> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         CommPortAdapter adapter = connection.getResource();
-        Assert.assertTrue(adapter.isOpen());
+        Assertions.assertTrue(adapter.isOpen());
     }
 
     /**
@@ -129,10 +133,10 @@ public class AbstractCommPortConnectionFactoryTest {
     @Test
     public void releaseResourceImplTest() throws Exception {
         Connection<CommPortAdapter> connection = this.connectionFactory.createConnection();
-        Assert.assertNotNull(connection);
+        Assertions.assertNotNull(connection);
         CommPortAdapter adapter = connection.getResource();
-        Assert.assertTrue(adapter.isOpen());
+        Assertions.assertTrue(adapter.isOpen());
         this.connectionFactory.releaseResourceImpl(adapter);
-        Assert.assertFalse(adapter.isOpen());
+        Assertions.assertFalse(adapter.isOpen());
     }
 }

@@ -7,8 +7,8 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.Writer;
 import org.fax4j.test.TestUtil.TestCloseable;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test Class
@@ -25,8 +25,8 @@ public class IOHelperTest {
     @Test
     public void getDefaultEncodingTest() throws Exception {
         String output = IOHelper.getDefaultEncoding();
-        Assert.assertNotNull(output);
-        Assert.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
+        Assertions.assertNotNull(output);
+        Assertions.assertNotSame(Integer.valueOf(0), Integer.valueOf(output.length()));
     }
 
     /**
@@ -38,9 +38,9 @@ public class IOHelperTest {
     @Test
     public void getFax4jInternalTemporaryDirectoryTest() throws Exception {
         File output = IOHelper.getFax4jInternalTemporaryDirectory();
-        Assert.assertNotNull(output);
-        Assert.assertTrue(output.exists());
-        Assert.assertTrue(output.isDirectory());
+        Assertions.assertNotNull(output);
+        Assertions.assertTrue(output.exists());
+        Assertions.assertTrue(output.isDirectory());
     }
 
     /**
@@ -53,8 +53,8 @@ public class IOHelperTest {
     public void convertStringToBinaryDefaultEncodingTest() throws Exception {
         String text = "abc";
         byte[] output = IOHelper.convertStringToBinary(text, IOHelper.getDefaultEncoding());
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
     }
 
     /**
@@ -67,8 +67,8 @@ public class IOHelperTest {
     public void convertStringToBinaryNullEncodingTest() throws Exception {
         String text = "abc";
         byte[] output = IOHelper.convertStringToBinary(text, null);
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
     }
 
     /**
@@ -81,8 +81,8 @@ public class IOHelperTest {
     public void convertStringToBinaryBadEncodingTest() throws Exception {
         String text = "abc";
         byte[] output = IOHelper.convertStringToBinary(text, "THIS_ENCODING_DOES_NOT_EXISTS");
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals("abc".getBytes(IOHelper.getDefaultEncoding()), output);
     }
 
     /**
@@ -95,8 +95,8 @@ public class IOHelperTest {
     public void convertStringToBinaryValidEncodingTest() throws Exception {
         String text = "abc";
         byte[] output = IOHelper.convertStringToBinary(text, "UTF-8");
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals("abc".getBytes("UTF-8"), output);
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals("abc".getBytes("UTF-8"), output);
     }
 
     /**
@@ -108,7 +108,7 @@ public class IOHelperTest {
     @Test
     public void convertStringToBinaryNullTextTest() throws Exception {
         byte[] output = IOHelper.convertStringToBinary(null, null);
-        Assert.assertNull(output);
+        Assertions.assertNull(output);
     }
 
     /**
@@ -120,8 +120,8 @@ public class IOHelperTest {
     @Test
     public void convertStringToBinaryEmptyTextTest() throws Exception {
         byte[] output = IOHelper.convertStringToBinary("", null);
-        Assert.assertNotNull(output);
-        Assert.assertArrayEquals(new byte[0], output);
+        Assertions.assertNotNull(output);
+        Assertions.assertArrayEquals(new byte[0], output);
     }
 
     /**
@@ -144,9 +144,9 @@ public class IOHelperTest {
     @Test
     public void closeResourceTest() throws Exception {
         TestCloseable closeable = new TestCloseable();
-        Assert.assertFalse(closeable.isClosed());
+        Assertions.assertFalse(closeable.isClosed());
         IOHelper.closeResource(closeable);
-        Assert.assertTrue(closeable.isClosed());
+        Assertions.assertTrue(closeable.isClosed());
     }
 
     /**
@@ -159,7 +159,7 @@ public class IOHelperTest {
     public void createReaderTest() throws Exception {
         ByteArrayInputStream inputStream = new ByteArrayInputStream(new byte[0]);
         Reader reader = IOHelper.createReader(inputStream, null);
-        Assert.assertNotNull(reader);
+        Assertions.assertNotNull(reader);
     }
 
     /**
@@ -172,7 +172,7 @@ public class IOHelperTest {
     public void createWriterTest() throws Exception {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         Writer writer = IOHelper.createWriter(outputStream, null);
-        Assert.assertNotNull(writer);
+        Assertions.assertNotNull(writer);
     }
 
     /**
@@ -186,7 +186,7 @@ public class IOHelperTest {
         String string = "My Text Data";
         StringReader reader = new StringReader(string);
         String output = IOHelper.readTextStream(reader);
-        Assert.assertEquals(string, output);
+        Assertions.assertEquals(string, output);
     }
 
     /**
@@ -203,7 +203,7 @@ public class IOHelperTest {
         IOHelper.writeTextFile(string, file);
         String output = IOHelper.readTextFile(file);
         file.delete();
-        Assert.assertEquals(string, output);
+        Assertions.assertEquals(string, output);
     }
 
     /**
@@ -221,7 +221,7 @@ public class IOHelperTest {
         IOHelper.writeFile(input, file);
         byte[] output = IOHelper.readFile(file);
         file.delete();
-        Assert.assertArrayEquals(input, output);
+        Assertions.assertArrayEquals(input, output);
     }
 
     /**
@@ -237,7 +237,7 @@ public class IOHelperTest {
         ByteArrayInputStream inputStream = new ByteArrayInputStream(input);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         IOHelper.readAndWriteStreams(inputStream, outputStream);
-        Assert.assertArrayEquals(input, outputStream.toByteArray());
+        Assertions.assertArrayEquals(input, outputStream.toByteArray());
     }
 
     /**
@@ -251,7 +251,7 @@ public class IOHelperTest {
         String string = "My Text Data";
         byte[] input = string.getBytes(IOHelper.getDefaultEncoding());
         byte[] output = IOHelper.readStream(new ByteArrayInputStream(input));
-        Assert.assertArrayEquals(input, output);
+        Assertions.assertArrayEquals(input, output);
     }
 
     /**
@@ -267,8 +267,8 @@ public class IOHelperTest {
         String directory = file.getParent();
         String[] pathList = new String[] { ".", "..", directory, "." };
         File output = IOHelper.getFileFromPathList(fileNameWithNoPath, pathList);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(file, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(file, output);
     }
 
     /**
@@ -287,7 +287,7 @@ public class IOHelperTest {
         systemPath = systemPath + pathSeperator + directory;
         System.setProperty("java.library.path", systemPath);
         File output = IOHelper.getFileFromNativePath(fileNameWithNoPath);
-        Assert.assertNotNull(output);
-        Assert.assertEquals(file, output);
+        Assertions.assertNotNull(output);
+        Assertions.assertEquals(file, output);
     }
 }

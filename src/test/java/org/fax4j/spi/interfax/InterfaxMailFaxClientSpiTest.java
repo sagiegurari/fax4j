@@ -4,13 +4,14 @@ import java.io.File;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.spi.FaxJobImpl;
-import org.fax4j.spi.email.MailConnectionFactory;
-import org.fax4j.spi.email.MailConnectionFactoryImpl;
 import org.fax4j.spi.email.MailResourcesHolder;
 import org.fax4j.spi.interfax.InterfaxMailFaxClientSpi.FaxClientSpiConfigurationConstants;
+import org.fax4j.test.TestUtil;
 import org.fax4j.test.TestUtil.PredefinedMailFaxClientSpiTest;
 import org.fax4j.util.IOHelper;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Test Class
@@ -33,11 +34,13 @@ public class InterfaxMailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createSubmitFaxJobMessageNullFromTest() throws Exception {
-        InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
-        FaxJob faxJob = new FaxJobImpl();
-        interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        assertThrows(FaxException.class, () -> {
+            InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
+            FaxJob faxJob = new FaxJobImpl();
+            interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        });
     }
 
     /**
@@ -46,12 +49,14 @@ public class InterfaxMailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest
      * @throws Exception
      *             Any exception
      */
-    @Test(expected = FaxException.class)
+    @Test
     public void createSubmitFaxJobMessageEmptyFromTest() throws Exception {
-        InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
-        FaxJob faxJob = new FaxJobImpl();
-        faxJob.setSenderEmail("");
-        interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        assertThrows(FaxException.class, () -> {
+            InterfaxMailFaxClientSpi interfaxMailFaxClientSpi = (InterfaxMailFaxClientSpi) this.faxClientSpi;
+            FaxJob faxJob = new FaxJobImpl();
+            faxJob.setSenderEmail("");
+            interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, null);
+        });
     }
 
     /**
@@ -70,7 +75,7 @@ public class InterfaxMailFaxClientSpiTest extends PredefinedMailFaxClientSpiTest
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setFile(file);
         faxJob.setSenderEmail("123@test.com");
-        MailConnectionFactory factory = new MailConnectionFactoryImpl();
+        TestUtil.TestMailConnectionFactory factory = new TestUtil.TestMailConnectionFactory();
         factory.initialize(interfaxMailFaxClientSpi);
         MailResourcesHolder holder = factory.createConnection().getResource();
         interfaxMailFaxClientSpi.createSubmitFaxJobMessage(faxJob, holder);

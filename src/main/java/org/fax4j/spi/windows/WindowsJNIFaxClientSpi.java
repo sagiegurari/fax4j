@@ -33,7 +33,8 @@ import org.fax4j.spi.AbstractFax4JClientSpi;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -54,7 +55,7 @@ import org.fax4j.spi.AbstractFax4JClientSpi;
  * <ul>
  * <li>This SPI will only work on Windows OS (windows 2000 and up).
  * <li>See windows fax/tapi limitations.
- * <li>JNI only supported on 32 bit JVMs (Windows OS can be 64 bit).
+ * <li>JNI requires a native library matching the JVM architecture.
  * </ul>
  * <br>
  * <b>Dependencies:</b><br>
@@ -225,7 +226,7 @@ public class WindowsJNIFaxClientSpi extends AbstractFax4JClientSpi {
 
         // get fax job status
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
-                .getFaxJobStatusFromWindowsFaxJobStatusString(faxJobStatusStr);
+                .getFaxJobStatusFromWindowsFaxJobStatusResponse(faxJobStatusStr, faxJob);
 
         return faxJobStatus;
     }
