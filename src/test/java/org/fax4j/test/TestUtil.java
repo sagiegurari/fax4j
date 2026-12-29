@@ -15,10 +15,6 @@ import java.util.Properties;
 import java.util.Random;
 import jakarta.mail.Session;
 import jakarta.mail.Transport;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.methods.PostMethod;
 import org.fax4j.FaxClient;
 import org.fax4j.FaxClientActionEvent;
 import org.fax4j.FaxClientActionEvent.FaxClientActionEventID;
@@ -47,16 +43,16 @@ import org.fax4j.spi.comm.CommPortAdapter;
 import org.fax4j.spi.email.MailConnectionFactoryImpl;
 import org.fax4j.spi.email.MailFaxClientSpi;
 import org.fax4j.spi.http.ApacheHTTPClient;
+import org.fax4j.spi.http.HTTPClient.HTTPMethod;
+import org.fax4j.spi.http.HTTPClientConfiguration;
 import org.fax4j.spi.http.HTTPRequest;
+import org.fax4j.spi.http.HTTPResponse;
 import org.fax4j.spi.hylafax.HylaFAXClientConnectionFactoryImpl;
 import org.fax4j.util.AbstractFax4JConnectionFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-
-import static org.mockito.Mockito.mockStatic;
 
 /**
  * Helper for JUnit test cases.
@@ -775,37 +771,10 @@ public final class TestUtil {
      * @author Sagie Gur-Ari
      */
     public static class TestHTTPClient extends ApacheHTTPClient {
-        /**
-         * This function creates and returns a new HTTP client.
-         * 
-         * @return The new HTTP client
-         */
         @Override
-        protected HttpClient createHttpClient() {
-            HttpClient httpClient = Mockito.mock(HttpClient.class);
-            try {
-                try (MockedStatic<Integer> mockInteger1 = mockStatic(Integer.class)) {
-                    mockInteger1.when(() -> Integer.valueOf(httpClient.executeMethod((HttpMethod) null))).thenReturn(Integer.valueOf(200));
-                }
-            } catch (Exception exception) {
-                throw new RuntimeException(exception);
-            }
-            return httpClient;
-        }
-
-        /**
-         * This function creates and returns a new HTTP method.
-         * 
-         * @param url
-         *            The target URL
-         * @param httpMethod
-         *            The HTTP method to use
-         * @return The new HTTP method
-         */
-        @Override
-        protected HttpMethodBase createMethod(String url, HTTPMethod httpMethod) {
-            PostMethod postMethod = Mockito.mock(PostMethod.class);
-            return postMethod;
+        public HTTPResponse submitHTTPRequest(HTTPRequest request, HTTPClientConfiguration configuration,
+                HTTPMethod method) {
+            return this.createHTTPResponse(200, null);
         }
     }
 

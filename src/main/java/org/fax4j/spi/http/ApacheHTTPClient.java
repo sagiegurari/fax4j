@@ -1,26 +1,24 @@
 package org.fax4j.spi.http;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.UnsupportedEncodingException;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.net.URLEncoder;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Properties;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.URIException;
-import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
-import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.PostMethod;
-import org.apache.commons.httpclient.methods.PutMethod;
-import org.apache.commons.httpclient.methods.RequestEntity;
-import org.apache.commons.httpclient.methods.StringRequestEntity;
-import org.apache.commons.httpclient.methods.multipart.FilePart;
-import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
-import org.apache.commons.httpclient.methods.multipart.Part;
-import org.apache.commons.httpclient.methods.multipart.StringPart;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.fax4j.FaxException;
 import org.fax4j.common.Logger;
 import org.fax4j.common.LoggerManager;
@@ -48,11 +46,9 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      *
      * @return The new HTTP client
      */
-    protected HttpClient createHttpClient() {
+    protected CloseableHttpClient createHttpClient() {
         // create HTTP client
-        HttpClient httpClient = new HttpClient();
-
-        return httpClient;
+        return HttpClients.createDefault();
     }
 
     /**
@@ -64,7 +60,7 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      *            The HTTP method to use
      * @return The new HTTP method
      */
-    protected HttpMethodBase createMethod(String url, HTTPMethod httpMethod) {
+    protected HttpUriRequestBase createMethod(String url, HTTPMethod httpMethod) {
         if (httpMethod == null) {
             throw new FaxException("HTTP method not provided.");
         }
@@ -73,16 +69,16 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
         }
 
         // create method
-        HttpMethodBase httpMethodClient = null;
+        HttpUriRequestBase httpMethodClient = null;
         switch (httpMethod) {
         case POST:
-            httpMethodClient = new PostMethod(url);
+            httpMethodClient = new HttpPost(url);
             break;
         case GET:
-            httpMethodClient = new GetMethod(url);
+            httpMethodClient = new HttpGet(url);
             break;
         case PUT:
-            httpMethodClient = new PutMethod(url);
+            httpMethodClient = new HttpPut(url);
             break;
         }
 
@@ -179,9 +175,9 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
                                 buffer.append("&");
                             }
 
-                            buffer.append(URLEncoder.encode(values[0], "UTF-8"));
+                            buffer.append(URLEncoder.encode(values[0], StandardCharsets.UTF_8));
                             buffer.append("=");
-                            buffer.append(URLEncoder.encode(values[1], "UTF-8"));
+                            buffer.append(URLEncoder.encode(values[1], StandardCharsets.UTF_8));
 
                             // set flag
                             addedParameters = true;
@@ -225,7 +221,7 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      * @param httpMethodClient
      *            The apache HTTP method
      */
-    protected void setupHTTPRequestHeaderProperties(HTTPRequest httpRequest, HttpMethodBase httpMethodClient) {
+    protected void setupHTTPRequestHeaderProperties(HTTPRequest httpRequest, HttpUriRequestBase httpMethodClient) {
         // setup header properties
         Properties headerProperties = httpRequest.getHeaderProperties();
         if (headerProperties != null) {
@@ -236,7 +232,7 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
                 entry = iterator.next();
 
                 // set header values
-                httpMethodClient.addRequestHeader((String) entry.getKey(), (String) entry.getValue());
+                httpMethodClient.setHeader((String) entry.getKey(), (String) entry.getValue());
             }
         }
     }
@@ -248,15 +244,11 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      *            The HTTP request
      * @return The request entity
      */
-    protected RequestEntity createStringRequestContent(HTTPRequest httpRequest) {
-        RequestEntity requestEntity = null;
+    protected HttpEntity createStringRequestContent(HTTPRequest httpRequest) {
+        HttpEntity requestEntity = null;
         String contentString = httpRequest.getContentAsString();
         if (contentString != null) {
-            try {
-                requestEntity = new StringRequestEntity(contentString, "text/plain", null);
-            } catch (UnsupportedEncodingException exception) {
-                throw new FaxException("Unable to set string request entity.", exception);
-            }
+            requestEntity = new StringEntity(contentString, org.apache.hc.core5.http.ContentType.create("text/plain"));
         }
 
         return requestEntity;
@@ -269,11 +261,12 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      *            The HTTP request
      * @return The request entity
      */
-    protected RequestEntity createBinaryRequestContent(HTTPRequest httpRequest) {
-        RequestEntity requestEntity = null;
+    protected HttpEntity createBinaryRequestContent(HTTPRequest httpRequest) {
+        HttpEntity requestEntity = null;
         byte[] contentBinary = httpRequest.getContentAsBinary();
         if (contentBinary != null) {
-            requestEntity = new ByteArrayRequestEntity(contentBinary, "binary/octet-stream");
+            requestEntity = new ByteArrayEntity(contentBinary,
+                    org.apache.hc.core5.http.ContentType.APPLICATION_OCTET_STREAM);
         }
 
         return requestEntity;
@@ -289,15 +282,14 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      *            The apache HTTP method
      * @return The request entity
      */
-    protected RequestEntity createMultiPartRequestContent(HTTPRequest httpRequest, HttpMethodBase httpMethodClient) {
-        RequestEntity requestEntity = null;
+    protected HttpEntity createMultiPartRequestContent(HTTPRequest httpRequest, HttpUriRequestBase httpMethodClient) {
+        HttpEntity requestEntity = null;
         ContentPart<?>[] contentParts = httpRequest.getContentAsParts();
         if (contentParts != null) {
             int partsAmount = contentParts.length;
 
             if (partsAmount > 0) {
-                // init array
-                Part[] parts = new Part[partsAmount];
+                MultipartEntityBuilder multipartBuilder = MultipartEntityBuilder.create();
 
                 ContentPart<?> contentPart = null;
                 String name = null;
@@ -317,22 +309,20 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
                         switch (contentPartType) {
                         case FILE:
                             File file = (File) content;
-                            try {
-                                parts[index] = new FilePart(name, file);
-                            } catch (FileNotFoundException exception) {
-                                throw new FaxException("Fax file: " + file.getAbsolutePath() + " not found.",
-                                        exception);
+                            if (!file.isFile()) {
+                                throw new FaxException("Fax file: " + file.getAbsolutePath() + " not found.");
                             }
+                            multipartBuilder.addBinaryBody(name, file);
                             break;
                         case STRING:
-                            parts[index] = new StringPart(name, (String) content);
+                            multipartBuilder.addTextBody(name, (String) content);
                             break;
                         default:
                             throw new FaxException("Unsupported content type provided: " + contentPartType);
                         }
                     }
                 }
-                requestEntity = new MultipartRequestEntity(parts, httpMethodClient.getParams());
+                requestEntity = multipartBuilder.build();
             }
         }
 
@@ -347,12 +337,10 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
      * @param httpMethodClient
      *            The apache HTTP method
      */
-    protected void setRequestContent(HTTPRequest httpRequest, HttpMethodBase httpMethodClient) {
+    protected void setRequestContent(HTTPRequest httpRequest, HttpUriRequestBase httpMethodClient) {
         // set content
-        if (httpMethodClient instanceof EntityEnclosingMethod) {
-            EntityEnclosingMethod pushMethod = (EntityEnclosingMethod) httpMethodClient;
-
-            RequestEntity requestEntity = null;
+        if (httpMethodClient instanceof HttpPost || httpMethodClient instanceof HttpPut) {
+            HttpEntity requestEntity = null;
             ContentType contentType = httpRequest.getContentType();
             switch (contentType) {
             case STRING:
@@ -368,11 +356,7 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
                 throw new FaxException("Unsupported content type: " + contentType);
             }
 
-            // set request data
-            if (requestEntity != null) {
-                pushMethod.setRequestEntity(requestEntity);
-                pushMethod.setContentChunked(false);
-            }
+            httpMethodClient.setEntity(requestEntity);
         }
     }
 
@@ -390,13 +374,11 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
     public HTTPResponse submitHTTPRequest(HTTPRequest httpRequest, HTTPClientConfiguration httpClientConfiguration,
             HTTPMethod httpMethod) {
         // create HTTP client
-        HttpClient httpClient = this.createHttpClient();
-
         // create URL
         String url = this.createURL(httpRequest, httpClientConfiguration);
 
         // create request
-        HttpMethodBase httpMethodClient = this.createMethod(url, httpMethod);
+        HttpUriRequestBase httpMethodClient = this.createMethod(url, httpMethod);
 
         // setup header properties
         this.setupHTTPRequestHeaderProperties(httpRequest, httpMethodClient);
@@ -408,31 +390,28 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
         LoggerManager loggerManager = LoggerManager.getInstance();
         Logger logger = loggerManager.getLogger();
 
-        try {
-            logger.logDebug(new Object[] { "Submitting HTTP request: ", httpMethodClient.getURI() }, null);
-        } catch (URIException exception) {
-            logger.logDebug(new Object[] { "Submitting HTTP request" }, null);
-        }
-
         String responseContent = null;
         int statusCode = -1;
         try {
-            // submit HTTP request
-            statusCode = httpClient.executeMethod(httpMethodClient);
+            logger.logDebug(new Object[] { "Submitting HTTP request: ", httpMethodClient.getUri() }, null);
+        } catch (URISyntaxException exception) {
+            logger.logDebug(new Object[] { "Submitting HTTP request" }, null);
+        }
+        try (CloseableHttpClient client = this.createHttpClient();
+                CloseableHttpResponse response = client.execute(httpMethodClient)) {
+            statusCode = response.getCode();
 
             if (statusCode >= 400) {
                 throw new FaxException("Error while invoking HTTP request, return status code: " + statusCode);
             }
 
             // get response content
-            responseContent = httpMethodClient.getResponseBodyAsString();
+            HttpEntity entity = response.getEntity();
+            responseContent = entity == null ? null : EntityUtils.toString(entity);
         } catch (FaxException exception) {
             throw exception;
         } catch (Exception exception) {
             throw new FaxException("Error while executing HTTP request.", exception);
-        } finally {
-            // release connection
-            httpMethodClient.releaseConnection();
         }
 
         // create HTTP response
