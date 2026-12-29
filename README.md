@@ -83,6 +83,24 @@ While this library supports java 1.5 and up, the build process of this library (
 <br>
 However building this library from source is not required as it provide many extension capabilities via configuration.
 
+### Publishing
+
+The Publish workflow stages releases to the Maven Central Portal with automatic publication disabled; release the validated deployment manually in the Portal. Configure the `release` GitHub environment and these secrets:
+
+* `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`: the username and password from a Central Portal user token, replacing `nexus_username` and `nexus_password`.
+* `MAVEN_GPG_PRIVATE_KEY`: the ASCII-armored private signing key.
+* `MAVEN_GPG_PASSPHRASE`: its passphrase.
+
+Register the signing public key with a public keyserver and configure the Portal namespace before publishing. The Windows job builds the existing native DLL and executable and passes them to the Linux release job, which verifies that both are present in the signed main jar before deployment.
+
+To check packaging and signing without uploading or Central credentials, place the Windows-built `fax4j.dll` and `fax4j.exe` in a directory outside `target`, configure a local GPG signing key and agent, then run:
+
+```sh
+mvn -B -Prelease -Dfax4j.native.dir=/absolute/path/to/native-files clean verify
+```
+
+This command does not deploy; it does not validate the bundle with the Portal.
+
 ### Help Needed
 
 At this time, I have limited ability to fully test this library and only tests that are running in the [appveyor build](https://ci.appveyor.com/project/sagiegurari/fax4j) are validating the library to ensure it is working properly.

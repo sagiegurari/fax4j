@@ -11,6 +11,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
 		<slf4j.version>2.0.20</slf4j.version>
+		<fax4j.native.dir>${project.basedir}/native-release</fax4j.native.dir>
 	</properties>
 
 	<name>fax4j</name>
@@ -125,13 +126,6 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<distributionManagement>
-		<snapshotRepository>
-			<id>ossrh</id>
-			<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-		</snapshotRepository>
-	</distributionManagement>
 
 	<build>
 		<resources>
@@ -595,14 +589,43 @@
 			</build>
 		</profile>
 		<profile>
-			<id>Release_Profile</id>
-			<activation>
-				<property>
-					<name>env.FAX4J_GPG_PASSPHRASE</name>
-				</property>
-			</activation>
+			<id>release</id>
 			<build>
+				<resources>
+					<resource>
+						<directory>${fax4j.native.dir}</directory>
+						<targetPath>org/fax4j/spi/windows</targetPath>
+						<filtering>false</filtering>
+						<includes>
+							<include>fax4j.dll</include>
+							<include>fax4j.exe</include>
+						</includes>
+					</resource>
+				</resources>
 				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-enforcer-plugin</artifactId>
+						<version>3.8.0</version>
+						<executions>
+							<execution>
+								<id>require-release-native-artifacts</id>
+								<goals>
+									<goal>enforce</goal>
+								</goals>
+								<configuration>
+									<rules>
+										<requireFilesExist>
+											<files>
+												<file>${fax4j.native.dir}/fax4j.dll</file>
+												<file>${fax4j.native.dir}/fax4j.exe</file>
+											</files>
+										</requireFilesExist>
+									</rules>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-gpg-plugin</artifactId>
@@ -615,27 +638,22 @@
 									<goal>sign</goal>
 								</goals>
 								<configuration>
-									<passphrase>${env.FAX4J_GPG_PASSPHRASE}</passphrase>
+									<gpgArguments>
+										<arg>--pinentry-mode</arg>
+										<arg>loopback</arg>
+									</gpgArguments>
 								</configuration>
 							</execution>
 						</executions>
 					</plugin>
-				</plugins>
-			</build>
-		</profile>
-		<profile>
-			<id>release</id>
-			<build>
-				<plugins>
 					<plugin>
-						<groupId>org.sonatype.plugins</groupId>
-						<artifactId>nexus-staging-maven-plugin</artifactId>
-						<version>1.7.0</version>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<version>0.12.0</version>
 						<extensions>true</extensions>
 						<configuration>
-							<serverId>ossrh</serverId>
-							<nexusUrl>https://oss.sonatype.org/</nexusUrl>
-							<autoReleaseAfterClose>true</autoReleaseAfterClose>
+							<publishingServerId>central</publishingServerId>
+							<autoPublish>false</autoPublish>
 						</configuration>
 					</plugin>
 				</plugins>

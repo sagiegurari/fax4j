@@ -44,6 +44,11 @@
 					Aligns the HttpClient SLF4J API and the test-only no-operation provider at version 2.0.20; the library does not include a runtime logging provider.
 				]]>
 			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Stages signed releases to the Maven Central Portal for manual publication, including the Windows-built native DLL and executable.
+				]]>
+			</action>
 		</release>
 
 		<release version="0.45.0" date="2020-05-15">
