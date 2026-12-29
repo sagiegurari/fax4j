@@ -335,6 +335,24 @@
 					<argLine>-Xshare:off -javaagent:${settings.localRepository}/org/mockito/mockito-core/5.25.0/mockito-core-5.25.0.jar</argLine>
 				</configuration>
 			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<version>3.7.0</version>
+				<configuration>
+					<systemPropertyVariables>
+						<fax4j.jar.path>${project.build.directory}/${project.build.finalName}.jar</fax4j.jar.path>
+					</systemPropertyVariables>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 
