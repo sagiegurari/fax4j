@@ -49,6 +49,14 @@ jobs:
           grep -q '\.top-nav' target/site/testapidocs/stylesheet.css
           grep -q 'loadScripts' target/site/apidocs/script.js
           grep -q 'loadScripts' target/site/testapidocs/script.js
+          # The JDK stylesheet imports resources/fonts/dejavu.css but the JDK
+          # ships no fonts, so provide an empty file to avoid a 404.
+          for docs in apidocs testapidocs xref testxref xref-test; do
+            if [ -d "target/site/$docs" ]; then
+              mkdir -p "target/site/$docs/resources/fonts"
+              touch "target/site/$docs/resources/fonts/dejavu.css"
+            fi
+          done
           for xref in xref testxref xref-test; do
             if [ -d "target/site/$xref" ] && [ -d target/site/apidocs/resources ] && [ ! -d "target/site/$xref/resources" ]; then
               cp -R target/site/apidocs/resources "target/site/$xref/resources"
