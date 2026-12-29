@@ -79,7 +79,10 @@ public class FaxJobMonitorImplTest {
     public void runPollingCycleSingleSPITest() throws Exception {
         FaxJob faxJob = new FaxJobImpl();
         faxJob.setID("123");
+        // Keep polling under test control without starting a background thread.
+        this.faxJobMonitor.pollerTask.setRunning(true);
         this.faxJobMonitor.monitorFaxJob(this.faxClientSpi, faxJob);
+        Assertions.assertEquals(FaxJobStatus.PENDING.name(), faxJob.getProperty("test.status", null));
         this.faxJobMonitor.pollerTask.setRunning(false);
         this.faxJobMonitor.runPollingCycle();
         String currentStatus = faxJob.getProperty("test.status", null);
