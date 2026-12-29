@@ -380,7 +380,6 @@
 							<report>plugin-management</report>
 							<report>plugins</report>
 							<report>dependency-management</report>
-							<report>help</report>
 						</reports>
 					</reportSet>
 				</reportSets>
@@ -388,22 +387,27 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-changes-plugin</artifactId>
-				<version>2.12.1</version>
+				<version>3.0.0-M3</version>
 				<reportSets>
 					<reportSet>
 						<reports>
-							<report>changes-report</report>
+							<report>changes</report>
 						</reports>
 					</reportSet>
 				</reportSets>
-				<configuration>
-					<escapeHTML>false</escapeHTML>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-report-plugin</artifactId>
 				<version>3.7.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report-only</report>
+							<report>failsafe-report-only</report>
+						</reports>
+					</reportSet>
+				</reportSets>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -414,11 +418,27 @@
 						<additionalOption>-Xdoclint:all,-missing</additionalOption>
 					</additionalOptions>
 				</configuration>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>javadoc-no-fork</report>
+							<report>test-javadoc-no-fork</report>
+						</reports>
+					</reportSet>
+				</reportSets>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jxr-plugin</artifactId>
                 <version>3.6.0</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>jxr-no-fork</report>
+							<report>test-jxr-no-fork</report>
+						</reports>
+					</reportSet>
+				</reportSets>
             </plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -459,21 +479,6 @@
 							</tagClass>
 						</tagClasses>
 					</tagListOptions>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>clirr-maven-plugin</artifactId>
-				<version>2.9</version>
-				<configuration>
-					<minSeverity>info</minSeverity>
-					<excludes>
-						<exclude>org/fax4j/spi/*</exclude>
-						<exclude>org/fax4j/util/*</exclude>
-						<exclude>org/fax4j/*Fax4J*</exclude>
-						<exclude>org/fax4j/*Service*</exclude>
-						<exclude>org/fax4j/*Empty*</exclude>
-					</excludes>
 				</configuration>
 			</plugin>
 		</plugins>

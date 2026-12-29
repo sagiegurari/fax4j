@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<project xmlns="http://maven.apache.org/DECORATION/1.1.0"
+<site xmlns="http://maven.apache.org/SITE/2.0.0"
 		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-		 xsi:schemaLocation="http://maven.apache.org/DECORATION/1.1.0 http://maven.apache.org/xsd/decoration-1.1.0.xsd">
+		 xsi:schemaLocation="http://maven.apache.org/SITE/2.0.0 https://maven.apache.org/xsd/site-2.0.0.xsd">
 	<skin>
 		<groupId>org.apache.maven.skins</groupId>
 		<artifactId>maven-fluido-skin</artifactId>
@@ -11,9 +11,9 @@
 		<menu name="fax4j">
 			<item name="Overview" href="/index.html"/>
 			<item name="JavaDoc/User Guide" href="/apidocs/overview-summary.html#overview_description"/>
-			<item name="Change Log" href="/changes-report.html"/>
+			<item name="Change Log" href="/changes.html"/>
 		</menu>
 		<menu ref="modules"/>
 		<menu ref="reports"/>
 	</body>
-</project>
+</site>
