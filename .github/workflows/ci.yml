@@ -32,7 +32,8 @@ jobs:
         run: mvn -B clean install site
   ci-windows:
     name: CI Windows (Java ${{ matrix.java-version }})
-    runs-on: windows-latest
+    # windows-2022 provides Visual Studio 2022 for the native CMake build
+    runs-on: windows-2022
     strategy:
       fail-fast: false
       matrix:
