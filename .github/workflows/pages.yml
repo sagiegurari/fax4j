@@ -1,0 +1,60 @@
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  CLICOLOR_FORCE: 1
+
+jobs:
+  build:
+    name: Build Maven site and Javadocs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+      - name: Build site and Javadocs with Maven
+        run: mvn -B clean install site
+      - name: Verify site output
+        run: |
+          test -f target/site/index.html
+          test -f target/site/apidocs/index.html
+          if [ ! -f target/site/apidocs/overview-summary.html ]; then
+            printf '%s\n' '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html"><title>fax4j API</title></head><body><a href="index.html">fax4j API</a></body></html>' > target/site/apidocs/overview-summary.html
+          fi
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
