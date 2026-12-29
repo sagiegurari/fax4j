@@ -35,10 +35,49 @@ jobs:
         uses: actions/configure-pages@v6
       - name: Build site and Javadocs with Maven
         run: mvn -B clean install site
+      # The site reports leave apidocs with an old JXR stylesheet/script and
+      # without the Javadoc resources directory, so regenerate the Javadocs
+      # directly after site generation to restore the correct CSS/JS paths.
+      - name: Regenerate Javadocs with correct stylesheet paths
+        run: mvn -B javadoc:javadoc javadoc:test-javadoc
       - name: Verify site output
         run: |
           test -f target/site/index.html
           test -f target/site/apidocs/index.html
+          test -f target/site/testapidocs/index.html
+          grep -q '\.top-nav' target/site/apidocs/stylesheet.css
+          grep -q '\.top-nav' target/site/testapidocs/stylesheet.css
+          grep -q 'loadScripts' target/site/apidocs/script.js
+          grep -q 'loadScripts' target/site/testapidocs/script.js
+          for xref in xref testxref xref-test; do
+            if [ -d "target/site/$xref" ] && [ -d target/site/apidocs/resources ] && [ ! -d "target/site/$xref/resources" ]; then
+              cp -R target/site/apidocs/resources "target/site/$xref/resources"
+            fi
+          done
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path('target/site')
+          missing = []
+          for base in (root / 'apidocs', root / 'testapidocs'):
+              for html in base.rglob('*.html'):
+                  text = html.read_text(encoding='utf-8', errors='ignore')
+                  for asset in re.findall(r'(?:href|src)="([^"]+\.(?:css|js))"', text):
+                      if asset.startswith(('http://', 'https://', '//')):
+                          continue
+                      if not (html.parent / asset).is_file():
+                          missing.append(f'{html}: {asset}')
+              stylesheet = base / 'stylesheet.css'
+              for asset in re.findall(r"@import url\('([^']+)'\)", stylesheet.read_text(encoding='utf-8')):
+                  if not (base / asset).is_file():
+                      missing.append(f'{stylesheet}: {asset}')
+          if missing:
+              print('Missing Javadoc assets:')
+              print('\n'.join(sorted(set(missing))))
+              sys.exit(1)
+          PY
           if [ ! -f target/site/apidocs/overview-summary.html ]; then
             printf '%s\n' '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html"><title>fax4j API</title></head><body><a href="index.html">fax4j API</a></body></html>' > target/site/apidocs/overview-summary.html
           fi
