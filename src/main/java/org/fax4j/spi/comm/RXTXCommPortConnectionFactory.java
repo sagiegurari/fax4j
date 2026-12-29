@@ -29,8 +29,9 @@ public class RXTXCommPortConnectionFactory extends AbstractCommPortConnectionFac
      * @throws NoSuchPortException
      *             In case no such port exists
      */
-    protected CommPortIdentifier getPortIdentifier(String portName) throws NoSuchPortException {
-        return CommPortIdentifier.getPortIdentifier(portName);
+    protected CommPort openPort(String portName, String owner, int timeout) throws Exception {
+        CommPortIdentifier portIdentifier = CommPortIdentifier.getPortIdentifier(portName);
+        return portIdentifier.open(owner, timeout);
     }
 
     /**
@@ -48,11 +49,8 @@ public class RXTXCommPortConnectionFactory extends AbstractCommPortConnectionFac
 
         CommPort commPort = null;
         try {
-            // get COMM port identifier
-            CommPortIdentifier commPortIdentifier = this.getPortIdentifier(portName);
-
             // open connection
-            commPort = commPortIdentifier.open("fax4j", timeout);
+            commPort = this.openPort(portName, "fax4j", timeout);
         } catch (Exception exception) {
             throw new FaxException("Unable to connect to COMM port: " + portName, exception);
         }
