@@ -113,6 +113,12 @@
 			<version>5.25.0</version>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-nop</artifactId>
+			<version>1.7.36</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<distributionManagement>
@@ -186,6 +192,10 @@
 				<configuration>
 					<source>17</source>
 					<target>17</target>
+					<compilerArgs>
+						<arg>-Xlint:all</arg>
+						<arg>-Werror</arg>
+					</compilerArgs>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -195,6 +205,7 @@
 				<configuration>
 					<escapeString>#</escapeString>
 					<includeEmptyDirs>false</includeEmptyDirs>
+					<propertiesEncoding>UTF-8</propertiesEncoding>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -233,7 +244,7 @@
 				<version>3.12.0</version>
 				<configuration>
 					<additionalOptions>
-						<additionalOption>-Xdoclint:none</additionalOption>
+						<additionalOption>-Xdoclint:all,-missing</additionalOption>
 					</additionalOptions>
 				</configuration>
 				<executions>
@@ -321,6 +332,7 @@
 				<version>3.7.0</version>
 				<configuration>
 					<printSummary>false</printSummary>
+					<argLine>-Xshare:off -javaagent:${settings.localRepository}/org/mockito/mockito-core/5.25.0/mockito-core-5.25.0.jar</argLine>
 				</configuration>
 			</plugin>
 		</plugins>
@@ -377,7 +389,7 @@
 				<version>3.12.0</version>
 				<configuration>
 					<additionalOptions>
-						<additionalOption>-Xdoclint:none</additionalOption>
+						<additionalOption>-Xdoclint:all,-missing</additionalOption>
 					</additionalOptions>
 				</configuration>
 			</plugin>

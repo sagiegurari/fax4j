@@ -109,7 +109,7 @@ public class ReflectionHelperTest {
     @Test
     public void invokeMethodValidTest() throws Exception {
         Object output = ReflectionHelper.invokeMethod(String.class, "123", "substring",
-                new Class[] { int.class, int.class }, new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
+                new Class<?>[] { int.class, int.class }, new Object[] { Integer.valueOf(1), Integer.valueOf(2) });
         Assertions.assertEquals("2", output);
     }
 
@@ -122,7 +122,7 @@ public class ReflectionHelperTest {
     @Test
     public void invokeMethodNoSuchMethodTest() throws Exception {
         assertThrows(FaxException.class, () ->
-            ReflectionHelper.invokeMethod(String.class, "123", "not_found", new Class[]{int.class, int.class},
+            ReflectionHelper.invokeMethod(String.class, "123", "not_found", new Class<?>[]{int.class, int.class},
                     new Object[]{Integer.valueOf(1), Integer.valueOf(2)}));
     }
 
@@ -135,7 +135,7 @@ public class ReflectionHelperTest {
     @Test
     public void invokeMethodErrorInMethodTest() throws Exception {
         assertThrows(FaxException.class, () ->
-            ReflectionHelper.invokeMethod(String.class, null, "substring", new Class[]{int.class, int.class},
+            ReflectionHelper.invokeMethod(String.class, null, "substring", new Class<?>[]{int.class, int.class},
                     new Object[]{Integer.valueOf(1), Integer.valueOf(2)}));
     }
 

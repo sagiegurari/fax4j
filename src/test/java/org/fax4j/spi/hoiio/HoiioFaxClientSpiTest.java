@@ -124,7 +124,7 @@ public class HoiioFaxClientSpiTest {
         Assertions.assertEquals(JSONHTTPResponseHandler.class, output.getClass());
         Assertions.assertEquals("txn_ref",
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output, "getPathToResponseData",
-                        new Class[] { FaxActionType.class }, new Object[] { FaxActionType.SUBMIT_FAX_JOB }));
+                        new Class<?>[] { FaxActionType.class }, new Object[] { FaxActionType.SUBMIT_FAX_JOB }));
         Assertions.assertEquals("status",
                 ReflectionHelper.getField(AbstractMappingHTTPResponseHandler.class, "errorDetectionPath").get(output));
         Assertions.assertEquals("error_",
@@ -133,18 +133,18 @@ public class HoiioFaxClientSpiTest {
                 ReflectionHelper.getField(AbstractMappingHTTPResponseHandler.class, "errorMessagePath").get(output));
         Assertions.assertEquals("fax_status",
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output, "getPathToResponseData",
-                        new Class[] { FaxActionType.class }, new Object[] { FaxActionType.GET_FAX_JOB_STATUS }));
+                        new Class<?>[] { FaxActionType.class }, new Object[] { FaxActionType.GET_FAX_JOB_STATUS }));
         Assertions.assertEquals(FaxJobStatus.IN_PROGRESS,
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output,
-                        "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "ongoing" }));
+                        "getFaxJobStatusFromStatusString", new Class<?>[] { String.class }, new Object[] { "ongoing" }));
         Assertions.assertEquals(FaxJobStatus.ERROR,
                 ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class, output,
-                        "getFaxJobStatusFromStatusString", new Class[] { String.class },
+                        "getFaxJobStatusFromStatusString", new Class<?>[] { String.class },
                         new Object[] { "unanswered" }));
         Assertions.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
-                output, "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "failed" }));
+                output, "getFaxJobStatusFromStatusString", new Class<?>[] { String.class }, new Object[] { "failed" }));
         Assertions.assertEquals(FaxJobStatus.ERROR, ReflectionHelper.invokeMethod(AbstractMappingHTTPResponseHandler.class,
-                output, "getFaxJobStatusFromStatusString", new Class[] { String.class }, new Object[] { "busy" }));
+                output, "getFaxJobStatusFromStatusString", new Class<?>[] { String.class }, new Object[] { "busy" }));
     }
 
     /**

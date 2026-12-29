@@ -31,7 +31,8 @@ import org.fax4j.util.ReflectionHelper;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -238,7 +239,7 @@ public class RFaxFaxClientSpi extends AbstractFax4JClientSpi {
             // create fax producer
             faxProducer = ReflectionHelper.createInstance(classDefinition);
 
-            ReflectionHelper.invokeMethod(classDefinition, faxProducer, "setPDFFile", new Class[] { String.class },
+            ReflectionHelper.invokeMethod(classDefinition, faxProducer, "setPDFFile", new Class<?>[] { String.class },
                     new Object[] { faxJob.getFilePath() });
             Field field = ReflectionHelper.getField(classDefinition, "pageImage");
             field.set(faxProducer, image);
@@ -262,7 +263,7 @@ public class RFaxFaxClientSpi extends AbstractFax4JClientSpi {
         // init fax modem
         Class<?> faxModemClassDefinition = ReflectionHelper.getType("com.java4less.rfax.FaxModem");
         Object faxModem = ReflectionHelper.createInstance(faxModemClassDefinition);
-        ReflectionHelper.invokeMethod(faxModemClassDefinition, faxModem, "setPortName", new Class[] { String.class },
+        ReflectionHelper.invokeMethod(faxModemClassDefinition, faxModem, "setPortName", new Class<?>[] { String.class },
                 new Object[] { this.portName });
         Field field = ReflectionHelper.getField(faxModemClassDefinition, "faxClass");
         field.set(faxModem, Integer.valueOf(this.faxClass));
@@ -270,9 +271,9 @@ public class RFaxFaxClientSpi extends AbstractFax4JClientSpi {
         // send fax
         Class<?> faxProducerClassDefinition = ReflectionHelper.getType("com.java4less.rfax.FaxProducer");
         ReflectionHelper.invokeMethod(faxModemClassDefinition, faxModem, "open",
-                new Class[] { faxProducerClassDefinition }, new Object[] { faxProducer });
+                new Class<?>[] { faxProducerClassDefinition }, new Object[] { faxProducer });
         boolean faxSent = ((Boolean) ReflectionHelper.invokeMethod(faxModemClassDefinition, faxModem, "sendFax",
-                new Class[] { String.class }, new Object[] { faxJob.getTargetAddress() })).booleanValue();
+                new Class<?>[] { String.class }, new Object[] { faxJob.getTargetAddress() })).booleanValue();
 
         // release fax modem
         ReflectionHelper.invokeMethod(faxModemClassDefinition, faxModem, "close", null, null);

@@ -1,6 +1,7 @@
 package org.fax4j.spi.http;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
@@ -387,7 +388,7 @@ public class ApacheHTTPClientTest {
         HttpEntity output = this.client.createStringRequestContent(httpRequest);
         Assertions.assertNotNull(output);
         Assertions.assertInstanceOf(StringEntity.class, output);
-        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output));
+        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output, StandardCharsets.UTF_8, Integer.MAX_VALUE));
     }
 
     /**
@@ -417,7 +418,7 @@ public class ApacheHTTPClientTest {
         HttpEntity output = this.client.createBinaryRequestContent(httpRequest);
         Assertions.assertNotNull(output);
         Assertions.assertInstanceOf(ByteArrayEntity.class, output);
-        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output));
+        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output, Integer.MAX_VALUE));
     }
 
     /**
@@ -449,7 +450,7 @@ public class ApacheHTTPClientTest {
         IOHelper.writeFile(input, file);
 
         HTTPRequest httpRequest = new HTTPRequest();
-        ContentPart<?>[] parts = new ContentPart[5]; // make array bigger to simulate null parts
+        ContentPart<?>[] parts = new ContentPart<?>[5]; // make array bigger to simulate null parts
         parts[0] = new ContentPart<String>("string_part", "TEST_DATA", ContentPartType.STRING);
         parts[1] = new ContentPart<String>("string_part2", "TEST_DATA2", ContentPartType.STRING);
         parts[2] = new ContentPart<File>("file_part", file, ContentPartType.FILE);
@@ -493,7 +494,7 @@ public class ApacheHTTPClientTest {
         HttpEntity output = method.getEntity();
         Assertions.assertNotNull(output);
         Assertions.assertInstanceOf(StringEntity.class, output);
-        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output));
+        Assertions.assertEquals("TEST_DATA", EntityUtils.toString(output, StandardCharsets.UTF_8, Integer.MAX_VALUE));
     }
 
     /**
@@ -512,7 +513,7 @@ public class ApacheHTTPClientTest {
         HttpEntity output = method.getEntity();
         Assertions.assertNotNull(output);
         Assertions.assertInstanceOf(ByteArrayEntity.class, output);
-        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output));
+        Assertions.assertArrayEquals(data, EntityUtils.toByteArray(output, Integer.MAX_VALUE));
     }
 
     /**
@@ -524,7 +525,7 @@ public class ApacheHTTPClientTest {
     @Test
     public void setRequestContentMultiPartDataTest() throws Exception {
         HTTPRequest httpRequest = new HTTPRequest();
-        ContentPart<?>[] parts = new ContentPart[3]; // make array bigger to simulate null parts
+        ContentPart<?>[] parts = new ContentPart<?>[3]; // make array bigger to simulate null parts
         parts[0] = new ContentPart<String>("string_part", "TEST_DATA", ContentPartType.STRING);
         httpRequest.setContent(parts);
         HttpPost method = (HttpPost) this.client.createMethod("http://fax4j.org", HTTPMethod.POST);

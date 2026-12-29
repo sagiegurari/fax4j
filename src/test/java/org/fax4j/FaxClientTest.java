@@ -193,6 +193,29 @@ public class FaxClientTest {
         });
     }
 
+    @Test
+    public void closeTest() throws Exception {
+        class CloseTrackingFaxClientSpi extends EmptyFaxClientSpi {
+            private boolean closed;
+
+            CloseTrackingFaxClientSpi() {
+                super(true);
+            }
+
+            @Override
+            protected void closeImpl() {
+                this.closed = true;
+            }
+        }
+
+        CloseTrackingFaxClientSpi faxClientSpi = new CloseTrackingFaxClientSpi();
+        try (FaxClient faxClient = new FaxClient(faxClientSpi)) {
+            Assertions.assertNotNull(faxClient);
+        }
+
+        Assertions.assertTrue(faxClientSpi.closed);
+    }
+
     /**
      * Test
      * 

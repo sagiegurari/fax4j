@@ -152,7 +152,7 @@ public class HTTPRequestTest {
     @Test
     public void getContentTypeMultiPartDataTest() throws Exception {
         HTTPRequest request = new HTTPRequest();
-        request.setContent(new ContentPart[0]);
+        request.setContent(new ContentPart<?>[0]);
         ContentType output = request.getContentType();
         Assertions.assertEquals(ContentType.MULTI_PART, output);
     }

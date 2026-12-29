@@ -62,7 +62,7 @@ public final class ReflectionHelper {
         Object instance = null;
         try {
             // create instance
-            instance = type.newInstance();
+            instance = type.getConstructor().newInstance();
         } catch (Exception exception) {
             throw new FaxException("Unable to create new instance of type: " + type, exception);
         }

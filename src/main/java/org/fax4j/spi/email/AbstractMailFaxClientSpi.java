@@ -42,7 +42,8 @@ import org.fax4j.util.ReflectionHelper;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -214,21 +215,11 @@ public abstract class AbstractMailFaxClientSpi extends AbstractFax4JClientSpi {
         return factory;
     }
 
-    /**
-     * Releases the connection if open.
-     *
-     * @throws Throwable
-     *             Any throwable
-     */
     @Override
-    protected void finalize() throws Throwable {
-        // get reference
+    protected void closeImpl() throws IOException {
         Connection<MailResourcesHolder> mailConnection = this.connection;
-
-        // release connection
+        this.connection = null;
         this.closeMailConnection(mailConnection);
-
-        super.finalize();
     }
 
     /**

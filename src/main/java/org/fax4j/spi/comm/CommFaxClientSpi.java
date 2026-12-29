@@ -28,7 +28,8 @@ import org.fax4j.util.ReflectionHelper;
  * <br>
  * Below table describes the configuration values relevant for this class.<br>
  * <b>Configuration:</b>
- * <table summary="" border="1">
+ * <table border="1">
+ * <caption>Configuration</caption>
  * <tr>
  * <td>Name</td>
  * <td>Description</td>
@@ -207,18 +208,9 @@ public class CommFaxClientSpi extends AbstractFax4JClientSpi {
         return adapter;
     }
 
-    /**
-     * Releases the COMM port connection if open.
-     *
-     * @throws Throwable
-     *             Any throwable
-     */
     @Override
-    protected void finalize() throws Throwable {
-        // release connection
+    protected void closeImpl() {
         this.releaseCommPortConnection();
-
-        super.finalize();
     }
 
     /**

@@ -3,6 +3,7 @@ package org.fax4j.spi.http;
 import java.io.File;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.net.URLEncoder;
 import java.util.Iterator;
 import java.util.Map.Entry;
@@ -13,7 +14,6 @@ import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
@@ -390,33 +390,36 @@ public class ApacheHTTPClient extends AbstractHTTPClient {
         LoggerManager loggerManager = LoggerManager.getInstance();
         Logger logger = loggerManager.getLogger();
 
-        String responseContent = null;
-        int statusCode = -1;
         try {
             logger.logDebug(new Object[] { "Submitting HTTP request: ", httpMethodClient.getUri() }, null);
         } catch (URISyntaxException exception) {
             logger.logDebug(new Object[] { "Submitting HTTP request" }, null);
         }
-        try (CloseableHttpClient client = this.createHttpClient();
-                CloseableHttpResponse response = client.execute(httpMethodClient)) {
-            statusCode = response.getCode();
+        HTTPResponse httpResponse;
+        try (CloseableHttpClient client = this.createHttpClient()) {
+            httpResponse = client.execute(httpMethodClient, response -> {
+                int statusCode = response.getCode();
+                if (statusCode >= 400) {
+                    throw new FaxException("Error while invoking HTTP request, return status code: " + statusCode);
+                }
 
-            if (statusCode >= 400) {
-                throw new FaxException("Error while invoking HTTP request, return status code: " + statusCode);
-            }
-
-            // get response content
-            HttpEntity entity = response.getEntity();
-            responseContent = entity == null ? null : EntityUtils.toString(entity);
+                HttpEntity entity = response.getEntity();
+                String responseContent = entity == null ? null
+                        : EntityUtils.toString(entity, this.getEntityCharset(entity), Integer.MAX_VALUE);
+                return this.createHTTPResponse(statusCode, responseContent);
+            });
         } catch (FaxException exception) {
             throw exception;
         } catch (Exception exception) {
             throw new FaxException("Error while executing HTTP request.", exception);
         }
 
-        // create HTTP response
-        HTTPResponse httpResponse = this.createHTTPResponse(statusCode, responseContent);
-
         return httpResponse;
+    }
+
+    private Charset getEntityCharset(HttpEntity entity) {
+        org.apache.hc.core5.http.ContentType contentType = org.apache.hc.core5.http.ContentType
+                .parseLenient(entity.getContentType());
+        return contentType == null ? StandardCharsets.UTF_8 : contentType.getCharset(StandardCharsets.UTF_8);
     }
 }
