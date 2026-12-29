@@ -8,6 +8,29 @@
 	</properties>
 
 	<body>
+		<release version="0.46.0" date="2026-12-29" description="Java 17 and dependency modernization">
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Requires Java 17 or newer. This is a breaking change for applications running older Java versions.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Migrates mail APIs from javax.mail to Jakarta Mail (jakarta.mail), requiring integrations to update their mail API dependencies.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Updates CI, CodeQL, dependencies, Maven plugins, JSON, and JUnit; removes obsolete coverage and static-analysis plugins and legacy PowerMock usage.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Ensures the published jar contains uninstrumented classes and adds a packaged-jar regression check for issue #99.
+				]]>
+			</action>
+		</release>
+
 		<release version="0.45.0" date="2020-05-15">
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
