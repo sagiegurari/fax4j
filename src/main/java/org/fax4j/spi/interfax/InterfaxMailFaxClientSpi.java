@@ -1,6 +1,6 @@
 package org.fax4j.spi.interfax;
 
-import javax.mail.Message;
+import jakarta.mail.Message;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.spi.email.MailFaxClientSpi;

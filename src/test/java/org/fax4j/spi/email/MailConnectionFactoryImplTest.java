@@ -24,7 +24,7 @@ public class MailConnectionFactoryImplTest {
      */
     @Before
     public void setUp() throws Exception {
-        this.connectionFactory = new MailConnectionFactoryImpl();
+        this.connectionFactory = new TestUtil.TestMailConnectionFactory();
 
         Properties configuration = new Properties();
         configuration.setProperty("org.fax4j.spi.mail.address.template", "abc");

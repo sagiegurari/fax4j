@@ -13,8 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
-import javax.mail.Session;
-import javax.mail.Transport;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.HttpMethodBase;
@@ -50,11 +50,9 @@ import org.fax4j.spi.http.ApacheHTTPClient;
 import org.fax4j.spi.http.HTTPRequest;
 import org.fax4j.spi.hylafax.HylaFAXClientConnectionFactoryImpl;
 import org.fax4j.util.AbstractFax4JConnectionFactory;
-import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.jvnet.mock_javamail.Mailbox;
 import org.mockito.Mockito;
 
 /**
@@ -358,17 +356,6 @@ public final class TestUtil {
             this.configuration.setProperty("mail.smtp.host", "localhost");
             this.configuration.setProperty("mail.smtp.port", "123");
             this.faxClientSpi = (MailFaxClientSpi) TestUtil.createFaxClientSpi(this.spiClassName, this.configuration);
-        }
-
-        /**
-         * Releases the test objects.
-         * 
-         * @throws Exception
-         *             Any exception
-         */
-        @After
-        public void tearDown() throws Exception {
-            Mailbox.clearAll();
         }
 
         /**

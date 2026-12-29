@@ -1,8 +1,8 @@
 package org.fax4j.spi.email;
 
 import java.io.IOException;
-import javax.mail.Message;
-import javax.mail.Transport;
+import jakarta.mail.Message;
+import jakarta.mail.Transport;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.common.Logger;
