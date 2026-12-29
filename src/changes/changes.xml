@@ -16,7 +16,7 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
-					Migrates JavaMail 1.4.7 to Jakarta Mail API 2.1.5 with Angus Mail 2.0.5 and Jakarta Activation API 2.1.4, requiring integrations to update their mail API dependencies.
+					Breaking change: migrates JavaMail 1.4.7 (javax.mail) to Jakarta Mail API 2.1.5 (jakarta.mail) with Angus Mail 2.0.5 and Jakarta Activation API 2.1.4. Integrations must update their mail API dependencies and imports.
 				]]>
 			</action>
 			<action dev="Sagie Gur-Ari" type="update">
@@ -26,7 +26,22 @@
 			</action>
 			<action dev="Sagie Gur-Ari" type="fix">
 				<![CDATA[
-					Ensures the published jar contains uninstrumented classes and adds a packaged-jar regression check for issue #99.
+					Removes Cobertura instrumentation from the packaged jar and adds a verify-phase regression check that scans the built jar for coverage instrumentation (issue #99).
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Cleans up Java and Javadoc warnings, enables compiler -Xlint:all and -Werror, and uses the Java 17 release flag to build on Java 17 and 21. Javadoc doclint remains enabled except for missing documentation.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner.
+				]]>
+			</action>
+			<action dev="Sagie Gur-Ari" type="update">
+				<![CDATA[
+					Aligns the HttpClient SLF4J API and the test-only no-operation provider at version 2.0.20; the library does not include a runtime logging provider.
 				]]>
 			</action>
 		</release>
