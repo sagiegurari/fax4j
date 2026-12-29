@@ -263,6 +263,7 @@ Response getFaxJobStatus(LPCTSTR serverName,DWORD faxJobID)
 		logDebug(response.errorCode,response.errorMessage);
 		
 		lastErrorMessage=response.errorMessage;
+		FaxClose(faxServerHandle);
 
 		return response;
 	}
@@ -270,39 +271,18 @@ Response getFaxJobStatus(LPCTSTR serverName,DWORD faxJobID)
 	{
 		logDebug("Fax job info extracted.");
 
-		//get fax job status
-		response.value="";
-		DWORD status=faxJobInfo->QueueStatus;
-		switch(status)
+		if(faxJobInfo->JobId!=faxJobID)
 		{
-			case JS_PENDING:
-				response.value="JS_PENDING";
-				break;
-			case JS_INPROGRESS:
-				response.value="JS_INPROGRESS";
-				break;
-			case JS_DELETING:
-				response.value="JS_DELETING";
-				break;
-			case JS_FAILED:
-				response.value="JS_FAILED";
-				break;
-			case JS_PAUSED:
-				response.value="JS_PAUSED";
-				break;
-			case JS_NOLINE:
-				response.value="JS_NOLINE";
-				break;
-			case JS_RETRYING:
-				response.value="JS_RETRYING";
-				break;
-			case JS_RETRIES_EXCEEDED:
-				response.value="JS_RETRIES_EXCEEDED";
-				break;
+			response.errorMessage="FaxGetJob returned an unexpected fax job ID.";
+			FaxFreeBuffer(faxJobInfo);
+			FaxClose(faxServerHandle);
+			lastErrorMessage=response.errorMessage;
+			return response;
 		}
 
-		logDebug("Fax job status extracted:");
-		logDebug(response.value);
+		response.queueStatus=faxJobInfo->QueueStatus;
+		response.deviceStatus=faxJobInfo->Status;
+		FaxFreeBuffer(faxJobInfo);
 
 		response.result=true;
 	}

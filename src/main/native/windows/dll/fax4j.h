@@ -37,6 +37,10 @@ struct Response
 	bool result;
 	/**The fax job ID*/
 	DWORD faxJobID;
+	/**The fax job queue status*/
+	DWORD queueStatus;
+	/**The fax device status associated with the fax job*/
+	DWORD deviceStatus;
 	/**General value*/
 	const char* value;
 	/**The error code*/

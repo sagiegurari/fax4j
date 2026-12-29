@@ -226,7 +226,7 @@ public class WindowsJNIFaxClientSpi extends AbstractFax4JClientSpi {
 
         // get fax job status
         FaxJobStatus faxJobStatus = WindowsFaxClientSpiHelper
-                .getFaxJobStatusFromWindowsFaxJobStatusString(faxJobStatusStr);
+                .getFaxJobStatusFromWindowsFaxJobStatusResponse(faxJobStatusStr, faxJob);
 
         return faxJobStatus;
     }

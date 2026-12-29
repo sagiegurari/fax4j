@@ -85,7 +85,15 @@ public class WindowsFaxClientSpi extends AbstractAdapterFaxClientSpi {
      */
     public enum FaxJobExtendedPropertyConstants {
         /** Document name */
-        DOCUMENT_NAME_PROPERTY_KEY("document.name");
+        DOCUMENT_NAME_PROPERTY_KEY("document.name"),
+        /** Native fax queue status */
+        QUEUE_STATUS_PROPERTY_KEY("windows.queue.status"),
+        /** Native fax queue status code */
+        QUEUE_STATUS_CODE_PROPERTY_KEY("windows.queue.status.code"),
+        /** Native fax device status */
+        DEVICE_STATUS_PROPERTY_KEY("windows.device.status"),
+        /** Native fax device status code */
+        DEVICE_STATUS_CODE_PROPERTY_KEY("windows.device.status.code");
 
         /** The string value */
         private String value;

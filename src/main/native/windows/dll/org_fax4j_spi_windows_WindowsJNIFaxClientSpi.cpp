@@ -6,6 +6,7 @@
 
 #include "org_fax4j_spi_windows_WindowsJNIFaxClientSpi.h"
 #include "fax4j.h"
+#include <stdio.h>
 
 /**
  * This function converts and returns the LPCTSTR.
@@ -346,11 +347,12 @@ JNIEXPORT jstring JNICALL Java_org_fax4j_spi_windows_WindowsJNIFaxClientSpi_getF
 		throwException(jniEnv,response);
 	}
 
-	//get value
-	const char* statusCharArray=response.value;
+	//preserve both raw status codes for Java mapping and diagnostics
+	char statusBuffer[32];
+	sprintf_s(statusBuffer,sizeof(statusBuffer),"%lu|%lu",response.queueStatus,response.deviceStatus);
 
 	//create string
-	jstring status=createString(jniEnv,statusCharArray);
+	jstring status=createString(jniEnv,statusBuffer);
 
 	return status;
 }

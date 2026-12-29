@@ -44,6 +44,11 @@
 					Updates the Windows native build to generate JNI headers with javac -h instead of javah, removes the tools.jar dependency, and uses Visual Studio 2022 and the windows-2022 CI runner. Builds Release JNI DLLs for x86 and x86_64 with a static MSVC runtime, packages them separately, and verifies their architectures, exports, and runtime dependencies in CI. The Win32 executable continues to use the x86 DLL.
 				]]>
 			</action>
+			<action dev="Sagie Gur-Ari" type="fix">
+				<![CDATA[
+					Maps every documented WinFax queue status, including JS_DELETING, using the FAX_JOB_ENTRY QueueStatus code. Preserves raw queue and device Status codes and their symbolic names on the FaxJob for monitor-event diagnostics. The public FAX_JOB_ENTRY used by FaxGetJob has no ExtendedStatus or ExtendedStatusString fields.
+				]]>
+			</action>
 			<action dev="Sagie Gur-Ari" type="update">
 				<![CDATA[
 					Aligns the HttpClient SLF4J API and the test-only no-operation provider at version 2.0.20; the library does not include a runtime logging provider.

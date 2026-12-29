@@ -269,7 +269,8 @@ public final class WindowsFaxClientSpiHelper {
         FaxJobStatus faxJobStatus = FaxJobStatus.UNKNOWN;
         if (faxJobStatusStr != null && faxJobStatusStr.length() > 0) {
             if (faxJobStatusStr.equalsIgnoreCase("JS_PENDING") || faxJobStatusStr.equalsIgnoreCase("JS_PAUSED")
-                    || faxJobStatusStr.equalsIgnoreCase("JS_RETRYING")) {
+                    || faxJobStatusStr.equalsIgnoreCase("JS_RETRYING")
+                    || faxJobStatusStr.equalsIgnoreCase("JS_DELETING")) {
                 faxJobStatus = FaxJobStatus.PENDING;
             } else if (faxJobStatusStr.equalsIgnoreCase("JS_INPROGRESS")) {
                 faxJobStatus = FaxJobStatus.IN_PROGRESS;
@@ -280,6 +281,161 @@ public final class WindowsFaxClientSpiHelper {
         }
 
         return faxJobStatus;
+    }
+
+    static FaxJobStatus getFaxJobStatusFromWindowsFaxJobStatusResponse(String response, FaxJob faxJob) {
+        FaxJobStatus faxJobStatus = FaxJobStatus.UNKNOWN;
+        if (response != null && faxJob != null) {
+            String[] statusCodes = response.split("\\|", -1);
+            if (statusCodes.length == 2) {
+                try {
+                    long queueStatus = Long.parseLong(statusCodes[0]);
+                    long deviceStatus = Long.parseLong(statusCodes[1]);
+                    faxJob.setProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_PROPERTY_KEY
+                            .toString(), getWindowsFaxQueueStatusName(queueStatus));
+                    faxJob.setProperty(
+                            WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_CODE_PROPERTY_KEY
+                                    .toString(), formatWindowsFaxStatusCode(queueStatus));
+                    faxJob.setProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_PROPERTY_KEY
+                            .toString(), getWindowsFaxDeviceStatusName(deviceStatus));
+                    faxJob.setProperty(
+                            WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_CODE_PROPERTY_KEY
+                                    .toString(), formatWindowsFaxStatusCode(deviceStatus));
+                    faxJobStatus = getFaxJobStatusFromWindowsFaxJobQueueStatus(queueStatus);
+                } catch (NumberFormatException exception) {
+                    faxJobStatus = FaxJobStatus.UNKNOWN;
+                }
+            }
+        }
+
+        return faxJobStatus;
+    }
+
+    static FaxJobStatus getFaxJobStatusFromWindowsFaxJobQueueStatus(long queueStatus) {
+        FaxJobStatus faxJobStatus = FaxJobStatus.UNKNOWN;
+        if (queueStatus == 0 || queueStatus == 2 || queueStatus == 8 || queueStatus == 32) {
+            faxJobStatus = FaxJobStatus.PENDING;
+        } else if (queueStatus == 1) {
+            faxJobStatus = FaxJobStatus.IN_PROGRESS;
+        } else if (queueStatus == 4 || queueStatus == 16 || queueStatus == 64) {
+            faxJobStatus = FaxJobStatus.ERROR;
+        }
+
+        return faxJobStatus;
+    }
+
+    private static String getWindowsFaxQueueStatusName(long queueStatus) {
+        String status = "UNKNOWN";
+        switch ((int) queueStatus) {
+        case 0:
+            status = "JS_PENDING";
+            break;
+        case 1:
+            status = "JS_INPROGRESS";
+            break;
+        case 2:
+            status = "JS_DELETING";
+            break;
+        case 4:
+            status = "JS_FAILED";
+            break;
+        case 8:
+            status = "JS_PAUSED";
+            break;
+        case 16:
+            status = "JS_NOLINE";
+            break;
+        case 32:
+            status = "JS_RETRYING";
+            break;
+        case 64:
+            status = "JS_RETRIES_EXCEEDED";
+            break;
+        default:
+            break;
+        }
+
+        return status;
+    }
+
+    private static String getWindowsFaxDeviceStatusName(long deviceStatus) {
+        String status = "UNKNOWN";
+        switch ((int) deviceStatus) {
+        case 0x20000001:
+            status = "FPS_DIALING";
+            break;
+        case 0x20000002:
+            status = "FPS_SENDING";
+            break;
+        case 0x20000004:
+            status = "FPS_RECEIVING";
+            break;
+        case 0x20000008:
+            status = "FPS_COMPLETED";
+            break;
+        case 0x20000010:
+            status = "FPS_HANDLED";
+            break;
+        case 0x20000020:
+            status = "FPS_UNAVAILABLE";
+            break;
+        case 0x20000040:
+            status = "FPS_BUSY";
+            break;
+        case 0x20000080:
+            status = "FPS_NO_ANSWER";
+            break;
+        case 0x20000100:
+            status = "FPS_BAD_ADDRESS";
+            break;
+        case 0x20000200:
+            status = "FPS_NO_DIAL_TONE";
+            break;
+        case 0x20000400:
+            status = "FPS_DISCONNECTED";
+            break;
+        case 0x20000800:
+            status = "FPS_FATAL_ERROR";
+            break;
+        case 0x20001000:
+            status = "FPS_NOT_FAX_CALL";
+            break;
+        case 0x20002000:
+            status = "FPS_CALL_DELAYED";
+            break;
+        case 0x20004000:
+            status = "FPS_CALL_BLACKLISTED";
+            break;
+        case 0x20008000:
+            status = "FPS_INITIALIZING";
+            break;
+        case 0x20010000:
+            status = "FPS_OFFLINE";
+            break;
+        case 0x20020000:
+            status = "FPS_RINGING";
+            break;
+        case 0x20100000:
+            status = "FPS_AVAILABLE";
+            break;
+        case 0x20200000:
+            status = "FPS_ABORTING";
+            break;
+        case 0x20400000:
+            status = "FPS_ROUTING";
+            break;
+        case 0x20800000:
+            status = "FPS_ANSWERED";
+            break;
+        default:
+            break;
+        }
+
+        return status;
+    }
+
+    private static String formatWindowsFaxStatusCode(long statusCode) {
+        return String.format(Locale.ROOT, "0x%08X", statusCode);
     }
 
     /**

@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 import org.fax4j.FaxException;
 import org.fax4j.FaxJob;
 import org.fax4j.FaxJobStatus;
+import org.fax4j.FaxMonitorEvent;
 import org.fax4j.common.Logger;
 import org.fax4j.spi.FaxJobImpl;
 import org.fax4j.test.TestUtil;
@@ -469,5 +470,96 @@ public class WindowsFaxClientSpiHelperTest {
                 .getFaxJobStatusFromWindowsFaxJobStatusString("JS_RETRIES_EXCEEDED");
         Assertions.assertNotNull(faxJobStatus);
         Assertions.assertSame(FaxJobStatus.ERROR, faxJobStatus);
+    }
+
+    @Test
+    public void windowsQueueStatusCodesMapAndRemainAvailableOnMonitorEventTest() {
+        Object[][] statuses = {
+                { 0L, FaxJobStatus.PENDING, "JS_PENDING" },
+                { 1L, FaxJobStatus.IN_PROGRESS, "JS_INPROGRESS" },
+                { 2L, FaxJobStatus.PENDING, "JS_DELETING" },
+                { 4L, FaxJobStatus.ERROR, "JS_FAILED" },
+                { 8L, FaxJobStatus.PENDING, "JS_PAUSED" },
+                { 16L, FaxJobStatus.ERROR, "JS_NOLINE" },
+                { 32L, FaxJobStatus.PENDING, "JS_RETRYING" },
+                { 64L, FaxJobStatus.ERROR, "JS_RETRIES_EXCEEDED" },
+                { 65L, FaxJobStatus.UNKNOWN, "UNKNOWN" }
+        };
+        for (Object[] status : statuses) {
+            long queueStatus = (Long) status[0];
+            FaxJob job = new FaxJobImpl();
+            FaxJobStatus mapped = WindowsFaxClientSpiHelper
+                    .getFaxJobStatusFromWindowsFaxJobStatusResponse(queueStatus + "|536870920", job);
+            Assertions.assertSame(status[1], mapped, "Queue status code " + queueStatus);
+            Assertions.assertEquals(status[2],
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_PROPERTY_KEY
+                            .toString(), null));
+            Assertions.assertEquals(String.format(java.util.Locale.ROOT, "0x%08X", queueStatus),
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_CODE_PROPERTY_KEY
+                            .toString(), null));
+            Assertions.assertEquals("FPS_COMPLETED",
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_PROPERTY_KEY
+                            .toString(), null));
+            Assertions.assertEquals("0x20000008",
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_CODE_PROPERTY_KEY
+                            .toString(), null));
+            FaxMonitorEvent event = new FaxMonitorEvent(FaxMonitorEvent.FaxMonitorEventID.FAX_JOB_STATUS_CHANGE, job,
+                    mapped);
+            Assertions.assertEquals(String.format(java.util.Locale.ROOT, "0x%08X", queueStatus),
+                    event.getFaxJob().getProperty(
+                            WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_CODE_PROPERTY_KEY
+                                    .toString(), null));
+        }
+    }
+
+    @Test
+    public void windowsDeviceStatusNamesPreserveQueueLifecycleMappingTest() {
+        Object[][] statuses = {
+                { 0x20000001L, "FPS_DIALING" },
+                { 0x20000002L, "FPS_SENDING" },
+                { 0x20000004L, "FPS_RECEIVING" },
+                { 0x20000008L, "FPS_COMPLETED" },
+                { 0x20000010L, "FPS_HANDLED" },
+                { 0x20000020L, "FPS_UNAVAILABLE" },
+                { 0x20000040L, "FPS_BUSY" },
+                { 0x20000080L, "FPS_NO_ANSWER" },
+                { 0x20000100L, "FPS_BAD_ADDRESS" },
+                { 0x20000200L, "FPS_NO_DIAL_TONE" },
+                { 0x20000400L, "FPS_DISCONNECTED" },
+                { 0x20000800L, "FPS_FATAL_ERROR" },
+                { 0x20001000L, "FPS_NOT_FAX_CALL" },
+                { 0x20002000L, "FPS_CALL_DELAYED" },
+                { 0x20004000L, "FPS_CALL_BLACKLISTED" },
+                { 0x20008000L, "FPS_INITIALIZING" },
+                { 0x20010000L, "FPS_OFFLINE" },
+                { 0x20020000L, "FPS_RINGING" },
+                { 0x20100000L, "FPS_AVAILABLE" },
+                { 0x20200000L, "FPS_ABORTING" },
+                { 0x20400000L, "FPS_ROUTING" },
+                { 0x20800000L, "FPS_ANSWERED" },
+                { 0x12345678L, "UNKNOWN" }
+        };
+        for (Object[] status : statuses) {
+            long deviceStatus = (Long) status[0];
+            FaxJob job = new FaxJobImpl();
+            FaxJobStatus mapped = WindowsFaxClientSpiHelper
+                    .getFaxJobStatusFromWindowsFaxJobStatusResponse("0|" + deviceStatus, job);
+            Assertions.assertSame(FaxJobStatus.PENDING, mapped, "Device status code " + deviceStatus);
+            Assertions.assertEquals(status[1],
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_PROPERTY_KEY
+                            .toString(), null));
+            Assertions.assertEquals(String.format(java.util.Locale.ROOT, "0x%08X", deviceStatus),
+                    job.getProperty(WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.DEVICE_STATUS_CODE_PROPERTY_KEY
+                            .toString(), null));
+        }
+    }
+
+    @Test
+    public void malformedWindowsNativeStatusResponseIsUnknownTest() {
+        FaxJob job = new FaxJobImpl();
+        Assertions.assertSame(FaxJobStatus.UNKNOWN,
+                WindowsFaxClientSpiHelper.getFaxJobStatusFromWindowsFaxJobStatusResponse("not-a-code", job));
+        Assertions.assertNull(job.getProperty(
+                WindowsFaxClientSpi.FaxJobExtendedPropertyConstants.QUEUE_STATUS_CODE_PROPERTY_KEY.toString(), null));
     }
 }
