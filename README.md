@@ -1,7 +1,7 @@
 # fax4j
 
-[![Maven Version](https://img.shields.io/maven-central/v/net.sf.fax4j/fax4j.svg)](http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22net.sf.fax4j%22)
-[![CI](https://github.com/sagiegurari/fax4j/workflows/CI/badge.svg?branch=master)](https://github.com/sagiegurari/fax4j/actions)
+[![Maven Version](https://img.shields.io/maven-central/v/net.sf.fax4j/fax4j.svg)](https://central.sonatype.com/artifact/net.sf.fax4j/fax4j)
+[![CI](https://github.com/sagiegurari/fax4j/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sagiegurari/fax4j/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/sagiegurari/fax4j.svg?style=flat)](https://github.com/sagiegurari/fax4j/blob/master/LICENSE.txt)
 
 > Java fax library.
